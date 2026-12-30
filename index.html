@@ -1,3853 +1,1704 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Palm Coast: Afterglow — 9.0 Skyline</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- overflow:hidden;
- background:#081827;
- color:#fff;
- font:14px Arial,sans-serif
-}
-#world{
- position:fixed;
- inset:0;
- width:100%;
- height:100%;
- display:block
-}
-.hud{
- position:fixed;
- z-index:2;
- pointer-events:none;
- background:#101b28d9;
- border:1px solid #ffffff24;
- border-radius:12px;
- padding:12px 15px;
- box-shadow:0 6px 25px #0003
-}
-#mission{
- left:18px;
- top:18px;
- width:min(330px,80vw)
-}
-.brand{
- font-size:11px;
- letter-spacing:3px;
- color:#8ee4ff
-}
-h2{
- font-size:19px;
- margin:9px 0
-}
-#task{
- line-height:1.45;
- color:#ffe29b
-}
-#funds{
- margin-top:9px;
- color:#8cf0c9
-}
-#stats{
- right:18px;
- top:18px;
- text-align:right;
- line-height:1.6
-}
-#map{
- display:block;
- width:170px;
- height:170px;
- border-radius:8px;
- margin-top:8px;
- background:#233b3d
-}
-#hint{
- bottom:42px;
- left:50%;
- transform:translateX(-50%);
- text-align:center;
- min-width:220px;
- max-width:90vw
-}
-#keys{
- left:18px;
- bottom:18px;
- line-height:1.65;
- font-size:12px
-}
-#speed{
- right:18px;
- bottom:18px;
- text-align:right;
- font-size:24px;
- font-weight:bold
-}
-#notice{
- position:fixed;
- top:18%;
- left:50%;
- transform:translateX(-50%);
- background:#102637ed;
- padding:13px 22px;
- border-radius:9px;
- z-index:4;
- display:none;
- text-align:center;
- pointer-events:none;
- max-width:90vw
-}
-#panel,#loading{
- position:fixed;
- inset:0;
- z-index:10;
- display:flex;
- align-items:center;
- justify-content:center;
- background:#09121ddd;
- padding:18px
-}
-#panel[hidden],
-#loading[hidden],
-#error[hidden]{
- display:none
-}
-.card{
- background:#122335;
- max-width:760px;
- width:100%;
- max-height:88vh;
- overflow:auto;
- border:1px solid #ffffff28;
- border-radius:18px;
- padding:25px;
- box-shadow:0 22px 100px #0008
-}
-h1{
- font-size:clamp(24px,5vw,36px);
- margin:7px 0 15px
-}
-p{line-height:1.5}
-button,select{
- font:inherit;
- border:1px solid #ffffff30;
- color:#fff;
- border-radius:8px;
- background:#25465b;
- padding:10px 14px;
- cursor:pointer
-}
-button:hover{
- background:#37627b
-}
-button.primary{
- background:#ffd082;
- color:#172331;
- font-weight:bold
-}
-button:disabled{
- opacity:.5;
- cursor:default
-}
-#items{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
- gap:8px;
- margin:15px 0
-}
-.item{
- background:#1b3245;
- border:1px solid #ffffff13;
- border-radius:10px;
- padding:12px
-}
-.item button{
- margin-top:8px;
- width:100%
-}
-.swatch{
- display:inline-block;
- width:15px;
- height:15px;
- border-radius:50%;
- vertical-align:middle;
- border:1px solid #fff4
-}
-#floor{
- position:fixed;
- top:50%;
- left:50%;
- transform:translate(-50%,-50%);
- z-index:5;
- pointer-events:none;
- background:#101b28df;
- padding:20px 34px;
- border-radius:14px;
- text-align:center;
- font-size:24px
-}
-#floor[hidden]{display:none}
-#error{
- position:fixed;
- inset:15px;
- z-index:30;
- background:#381d24;
- color:white;
- white-space:pre-wrap;
- padding:18px;
- overflow:auto
-}
-@media(max-width:720px){
- #keys{display:none}
- #stats{
-  top:12px;
-  right:9px;
-  font-size:11px
- }
- #map{
-  width:95px;
-  height:95px
- }
- #mission{
-  left:9px;
-  top:12px;
-  width:calc(100% - 135px);
-  font-size:12px
- }
- #speed{font-size:17px}
- #hint{
-  bottom:14px;
-  min-width:0;
-  font-size:12px
- }
-}
-</style>
-</head>
-<body>
+/*
+ PALM COAST: AFTERGLOW
+ 9.5 — NEW YEAR & SKYLINE 670
 
-<div id="mission" class="hud">
- <div class="brand">PALM COAST / SKYLINE</div>
- <h2 id="heading">Загрузка мира</h2>
- <div id="task"></div>
- <div id="funds"></div>
-</div>
+ КАК УСТАНОВИТЬ:
 
-<div id="stats" class="hud">
- <span id="district">Palm Coast</span><br>
- <span id="fps">— FPS</span>
- <canvas id="map" width="180" height="180"></canvas>
-</div>
+ 1. Найди в старом коде:
 
-<div id="keys" class="hud">
- WASD — движение / вождение<br>
- Shift — бег · Space — прыжок<br>
- ПКМ — камера · Колесо — зум<br>
- E — автомобиль · F — взаимодействие<br>
- V — вид · N — день/ночь<br>
- Esc — настройки
-</div>
+    const FLOOR=321.6;
 
-<div id="speed" class="hud">0 км/ч</div>
-<div id="hint" class="hud">WASD — движение</div>
-<div id="notice"></div>
-<div id="floor" hidden></div>
+    Замени на:
 
-<div id="loading">
- <div class="card">
-  <div class="brand">AFTERGLOW STUDIO</div>
-  <h1>Palm Coast: Afterglow</h1>
-  <p>Skyline 9.0 — создание города…</p>
- </div>
-</div>
+    const FLOOR=2144;
 
-<div id="panel" hidden>
- <div class="card">
-  <div class="brand">PALM COAST</div>
-  <h1 id="panelTitle"></h1>
-  <p id="panelText"></p>
-  <div id="items"></div>
-  <button id="close" class="primary">
-   Продолжить
-  </button>
- </div>
-</div>
+ 2. Найди В САМОМ КОНЦЕ:
 
-<div id="error" hidden></div>
+    requestAnimationFrame(frame);
 
-<script>
-window.addEventListener("error",e=>{
- const el=document.getElementById("error");
- el.hidden=false;
- el.textContent=
-  "Ошибка игры\n"+
-  e.message+
-  "\nСтрока "+e.lineno;
-});
-</script>
+    })();
+    </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+ 3. Вставь весь этот код ПЕРЕД последним
+    requestAnimationFrame(frame);
 
-<script>
-(()=>{
-"use strict";
+ Старые текстуры и город сохраняются.
+ Модели процедурные. Обновление в браузере
+ пока не проверено.
+*/
 
-// =============================================
-//  PALM COAST: AFTERGLOW
-//  VERSION 9.0 — SKYLINE
-// =============================================
+// ==========================================
+// PALM COAST 9.5
+// ==========================================
 
-const $=id=>document.getElementById(id);
+document.title =
+ "Palm Coast: Afterglow — Winter Skyline 9.5";
 
-if(!window.THREE){
- $("loading").hidden=true;
- $("error").hidden=false;
- $("error").textContent=
-  "Не удалось загрузить Three.js. Проверь интернет.";
- return;
-}
+document.querySelector(".brand").textContent =
+ "PALM COAST / WINTER 9.5";
 
-const T=THREE;
-const PI=Math.PI;
-const TAU=PI*2;
-const clamp=T.MathUtils.clamp;
-const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const winter95 = {};
 
-const lerp=(a,b,t)=>a+(b-a)*t;
-
-const damp=(a,b,k,dt)=>
- lerp(a,b,1-Math.exp(-k*dt));
-
-const angle=(a,b)=>
- Math.atan2(Math.sin(b-a),Math.cos(b-a));
-
-const dist=(a,b)=>
- Math.hypot(a.x-b.x,a.z-b.z);
-
-let seed=82731;
-
-function random(){
- seed=(Math.imul(seed,1664525)+1013904223)>>>0;
- return seed/4294967296;
-}
-
-const rnd=(a,b)=>a+(b-a)*random();
-const pick=a=>a[Math.floor(random()*a.length)];
-
-// =============================================
-//  ГРАФИЧЕСКИЙ ДВИЖОК
-// =============================================
-
-const scene=new T.Scene();
-
-scene.fog=new T.Fog(
- 0xc5ddec,
- 400,
- 1700
-);
-
-const renderer=new T.WebGLRenderer({
- antialias:true,
- powerPreference:"high-performance"
-});
-
-renderer.domElement.id="world";
-document.body.prepend(renderer.domElement);
-
-renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.04;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
-
-const camera=new T.PerspectiveCamera(
- 67,
- innerWidth/innerHeight,
- .25,
- 3500
-);
-
-const hemi=new T.HemisphereLight(
- 0xc5e6ff,
- 0xa78a69,
- .98
-);
-
-scene.add(hemi);
-
-const sun=new T.DirectionalLight(
- 0xffe6c6,
- 1.75
-);
-
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-
-Object.assign(sun.shadow.camera,{
- left:-95,
- right:95,
- top:95,
- bottom:-95,
- near:1,
- far:300
-});
-
-sun.shadow.bias=-.00015;
-sun.shadow.normalBias=.35;
-
-scene.add(sun,sun.target);
-
-// =============================================
-//  АТМОСФЕРА И НЕБО
-// =============================================
-
-const sky=new T.Mesh(
- new T.SphereGeometry(2400,24,16),
- new T.ShaderMaterial({
-  side:T.BackSide,
-  depthWrite:false,
-  fog:false,
-  uniforms:{
-   night:{value:0}
-  },
-  vertexShader:
-   "varying vec3 v;"+
-   "void main(){"+
-   "v=position;"+
-   "gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);"+
-   "}",
-  fragmentShader:
-   "varying vec3 v;"+
-   "uniform float night;"+
-   "void main(){"+
-   "vec3 d=normalize(v);"+
-   "float h=max(d.y,0.);"+
-   "vec3 c=mix(vec3(.86,.91,.94),vec3(.17,.48,.78),pow(h,.48));"+
-   "vec3 s=normalize(vec3(-.65,.55,.42));"+
-   "float g=pow(max(dot(d,s),0.),18.);"+
-   "float disk=smoothstep(.9992,.99965,dot(d,s));"+
-   "c+=g*vec3(.65,.29,.07)+disk*vec3(2.,1.5,.9);"+
-   "vec3 n=mix(vec3(.07,.12,.23),vec3(.014,.025,.08),h);"+
-   "gl_FragColor=vec4(mix(c,n,night),1.);"+
-   "}"
- })
-);
-
-sky.renderOrder=-10;
-scene.add(sky);
-
-// =============================================
-//  ПРОЦЕДУРНЫЕ ТЕКСТУРЫ
-// =============================================
-
-function canvasTex(w,h,draw){
- const c=document.createElement("canvas");
- c.width=w;
- c.height=h;
-
- draw(c.getContext("2d"),w,h);
-
- const t=new T.CanvasTexture(c);
- t.encoding=T.sRGBEncoding;
-
- t.anisotropy=Math.min(
-  8,
-  renderer.capabilities.getMaxAnisotropy()
- );
-
- return t;
-}
-
-function grain(base,amount,lines=false){
- return canvasTex(128,128,(c,w,h)=>{
-  c.fillStyle=base;
-  c.fillRect(0,0,w,h);
-
-  for(let i=0;i<4200;i++){
-   const a=rnd(.025,amount);
-
-   c.fillStyle=random()<.5
-    ?"rgba(0,0,0,"+a+")"
-    :"rgba(255,255,255,"+a+")";
-
-   c.fillRect(
-    rnd(0,w),
-    rnd(0,h),
-    rnd(1,3),
-    rnd(1,3)
-   );
-  }
-
-  if(lines){
-   c.strokeStyle="#00000032";
-   c.lineWidth=1;
-
-   for(let i=0;i<=w;i+=32){
-    c.beginPath();
-    c.moveTo(i,0);
-    c.lineTo(i,h);
-    c.stroke();
-
-    c.beginPath();
-    c.moveTo(0,i);
-    c.lineTo(w,i);
-    c.stroke();
-   }
-  }
- });
-}
-
-const standard=(color,roughness=.8,extra={})=>
- new T.MeshStandardMaterial({
+const winterMaterial = (
+ color,
+ roughness=.65,
+ metalness=0
+)=>{
+ return new T.MeshStandardMaterial({
   color,
   roughness,
-  ...extra
+  metalness
  });
-
-const tile=(color,scale,lines=false)=>{
- const t=grain(color,.10,lines);
- t.wrapS=t.wrapT=T.RepeatWrapping;
- t.repeat.set(scale,scale);
- return t;
 };
 
-const mats={
- grass:standard(0xffffff,.99,{
-  map:tile("#587d49",70)
- }),
- road:standard(0xffffff,.93,{
-  map:tile("#40464b",3)
- }),
- walk:standard(0xffffff,.9,{
-  map:tile("#b4b2a7",3,true)
- }),
- sand:standard(0xffffff,.99,{
-  map:tile("#cbbd91",35)
- }),
- roof:standard(0x687078),
- white:standard(0xe9e5d7),
- yellow:standard(0xe4b45c),
- metal:standard(0x52636c,.32,{
-  metalness:.65
- }),
- dark:standard(0x172129,.6),
- glass:standard(0x365466,.24,{
-  metalness:.5
- }),
- rubber:standard(0x171b1e,1),
- trunk:standard(0x786052),
- leaf:standard(0x3e7647),
- leaf2:standard(0x699653),
- red:standard(0xbf534c),
- glow:new T.MeshBasicMaterial({
-  color:0x86e9ff
- }),
- light:new T.MeshBasicMaterial({
-  color:0xffe6ac
- }),
- tail:new T.MeshBasicMaterial({
-  color:0xf44354
- })
+const winterGlow = color=>{
+ return new T.MeshBasicMaterial({
+  color,
+  toneMapped:false
+ });
 };
 
-// =============================================
-//  ОПТИМИЗАЦИЯ ОБЪЕКТОВ
-// =============================================
+const winterWhite = winterGlow(0xfff1cc);
+const winterRed = winterGlow(0xff3048);
+const winterBlue = winterGlow(0x57cfff);
+const winterGold = winterGlow(0xffcb50);
+const winterGreen = winterGlow(0x53ffad);
 
-const boxGeo=new T.BoxGeometry(1,1,1);
-const sphereGeo=new T.SphereGeometry(1,10,8);
-const cylGeo=new T.CylinderGeometry(1,1,1,12);
-const coneGeo=new T.ConeGeometry(1,1,12);
+const winterChrome = winterMaterial(
+ 0xc3cbd3,.19,.85
+);
 
-function mesh(
- parent,geo,mat,
+const winterBlack = winterMaterial(
+ 0x14191f,.42,.25
+);
+
+const winterGlass = new T.MeshPhysicalMaterial({
+ color:0x233d50,
+ roughness:.14,
+ metalness:.50,
+ clearcoat:1,
+ clearcoatRoughness:.08,
+ envMapIntensity:1.15
+});
+
+const winterRubber = winterMaterial(
+ 0x101215,.94
+);
+
+// ==========================================
+// ВСПОМОГАТЕЛЬНАЯ ГЕОМЕТРИЯ
+// ==========================================
+
+const winterSphere = new T.SphereGeometry(
+ 1,20,14
+);
+
+function winterOval(
+ parent,material,
  x,y,z,
- sx=1,sy=1,sz=1,
- shadow=true
+ w,h,d
 ){
- const o=new T.Mesh(geo,mat);
-
- o.position.set(x,y,z);
- o.scale.set(sx,sy,sz);
- o.castShadow=shadow;
- o.receiveShadow=true;
-
- parent.add(o);
-
- return o;
-}
-
-const box=(p,m,x,y,z,w,h,d,s=true)=>
- mesh(p,boxGeo,m,x,y,z,w,h,d,s);
-
-const batches=new Map();
-const dummy=new T.Object3D();
-
-function batch(
- g,m,x,y,z,
- sx,sy,sz,
- rx=0,ry=0,rz=0
-){
- const key=g.uuid+":"+
-  (
-   Array.isArray(m)
-   ?m.map(a=>a.uuid).join(",")
-   :m.uuid
-  );
-
- if(!batches.has(key)){
-  batches.set(key,{
-   g,
-   m,
-   list:[]
-  });
- }
-
- dummy.position.set(x,y,z);
- dummy.scale.set(sx,sy,sz);
- dummy.rotation.set(rx,ry,rz);
- dummy.updateMatrix();
-
- batches.get(key).list.push(
-  dummy.matrix.clone()
- );
-}
-
-const B=(m,x,y,z,w,h,d,ry=0)=>
- batch(boxGeo,m,x,y,z,w,h,d,0,ry);
-
-function flush(){
- for(const {g,m,list} of batches.values()){
-  const o=new T.InstancedMesh(
-   g,m,list.length
-  );
-
-  list.forEach((v,i)=>{
-   o.setMatrixAt(i,v);
-  });
-
-  o.instanceMatrix.needsUpdate=true;
-  o.castShadow=true;
-  o.receiveShadow=true;
-  o.frustumCulled=false;
-
-  scene.add(o);
- }
-
- batches.clear();
-}
-
-// =============================================
-//  ТЕКСТУРЫ ФАСАДОВ
-// =============================================
-
-function facade(base,glass,style,rows=9){
- const tex=canvasTex(256,512,(c,w,h)=>{
-  c.fillStyle=base;
-  c.fillRect(0,0,w,h);
-
-  const cols=style===2?3:5;
-  const cw=w/cols;
-  const ch=h/rows;
-
-  for(let r=0;r<rows;r++){
-   for(let k=0;k<cols;k++){
-
-    const x=k*cw;
-    const y=r*ch;
-    const margin=style===1?4:8;
-
-    c.fillStyle="#00000035";
-    c.fillRect(x+2,y+3,cw-4,ch-6);
-
-    const grad=c.createLinearGradient(
-     x,y,x+cw,y+ch
-    );
-
-    grad.addColorStop(0,glass);
-    grad.addColorStop(.8,"#263e50");
-    grad.addColorStop(1,"#7498a9");
-
-    c.fillStyle=grad;
-    c.fillRect(
-     x+margin,
-     y+8,
-     cw-2*margin,
-     ch-17
-    );
-
-    if(random()<.18){
-     c.fillStyle="#d8c49c";
-
-     c.fillRect(
-      x+margin+2,
-      y+12,
-      cw-2*margin-4,
-      ch-25
-     );
-    }
-
-    c.fillStyle="#ffffff38";
-    c.fillRect(x+cw/2,y+8,2,ch-17);
-
-    c.fillStyle="#ffffff36";
-    c.fillRect(x,y+ch-4,cw,2);
-   }
-  }
- });
-
- return standard(0xffffff,.5,{
-  map:tex,
-  metalness:.12
- });
-}
-
-const facades=[
- facade("#d5c9b5","#7899aa",0,5),
- facade("#d8e6e7","#6195ac",1,14),
- facade("#b2a7a0","#7898a2",2,4),
- facade("#879da8","#7ca9c3",1,18),
- facade("#deaf9e","#54798b",0,5),
- facade("#cfdfc8","#729bb2",2,3),
- facade("#b6c4cf","#42768f",1,11)
-];
-
-const walls=facades.map(m=>[
- m,m,mats.roof,mats.roof,m,m
-]);
-
-// =============================================
-//  СТОЛКНОВЕНИЯ
-// =============================================
-
-const colliders=[];
-
-function collider(x,z,w,d,h=4){
- colliders.push({
-  x,
-  z,
-  w:w/2,
-  d:d/2,
-  h
- });
-}
-
-function blocked(x,z,r=.5){
- return colliders.some(b=>
-  Math.abs(x-b.x)<b.w+r&&
-  Math.abs(z-b.z)<b.d+r
- );
-}
-
-function resolveMove(p,dx,dz,r){
- const x=clamp(p.x+dx,-612,629);
- const z=clamp(p.z+dz,-610,610);
-
- const okX=!blocked(x,p.z,r);
-
- if(okX)p.x=x;
-
- const okZ=!blocked(p.x,z,r);
-
- if(okZ)p.z=z;
-
- return okX&&okZ;
-}
-
-// =============================================
-//  ОТКРЫТЫЙ МИР
-// =============================================
-
-const GRID=120;
-const COUNT=5;
-const LIMIT=600;
-
-box(
- scene,mats.grass,
- 0,-.55,0,
- 1255,1,1260,
- false
-);
-
-box(
- scene,mats.sand,
- 669,-.58,0,
- 134,1,1320,
- false
-);
-
-// Океан с движущимися волнами.
-
-const ocean=new T.Mesh(
- new T.PlaneGeometry(2500,2400),
- new T.ShaderMaterial({
-  uniforms:{
-   time:{value:0},
-   night:{value:0}
-  },
-  side:T.DoubleSide,
-  vertexShader:
-   "varying vec3 wp;"+
-   "void main(){"+
-   "wp=(modelMatrix*vec4(position,1.)).xyz;"+
-   "gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);"+
-   "}",
-  fragmentShader:
-   "varying vec3 wp;"+
-   "uniform float time;"+
-   "uniform float night;"+
-   "void main(){"+
-   "float a=sin(wp.x*.22+wp.z*.07+time*1.1);"+
-   "float b=sin(wp.z*.31-wp.x*.11-time*.9);"+
-   "float s=pow(max(0.,a*b),9.);"+
-   "vec3 c=mix(vec3(.14,.66,.68),vec3(.035,.23,.39),smoothstep(740.,1150.,wp.x));"+
-   "c+=s*.25;"+
-   "float f=1.-smoothstep(0.,14.,abs(wp.x-723.+a*2.));"+
-   "c=mix(c,vec3(.85,.96,.93),f*.7);"+
-   "gl_FragColor=vec4(c*(1.-night*.65),1.);"+
-   "}"
- })
-);
-
-ocean.rotation.x=-PI/2;
-ocean.position.set(1950,-.13,0);
-
-scene.add(ocean);
-
-// Дорожная сеть.
-
-for(let i=-COUNT;i<=COUNT;i++){
- const a=i*GRID;
-
- B(mats.road,0,.01,a,1220,.1,19);
- B(mats.road,a,.012,0,19,.1,1220);
-
- for(let j=-595;j<=595;j+=12){
-
-  if(
-   Math.abs(
-    j-Math.round(j/GRID)*GRID
-   )<14
-  )continue;
-
-  B(mats.yellow,j,.075,a,.1,.025,4,PI/2);
-  B(mats.yellow,a,.076,j,.1,.025,4);
- }
-}
-
-// =============================================
-//  РАСТИТЕЛЬНОСТЬ
-// =============================================
-
-function palm(x,z,size=1){
- const h=7*size;
-
- batch(
-  cylGeo,mats.trunk,
-  x,h/2,z,
-  .24*size,h,.24*size,
-  0,0,.06
- );
-
- for(let i=0;i<7;i++){
-  const a=i*TAU/7;
-
-  batch(
-   sphereGeo,
-   i%2?mats.leaf:mats.leaf2,
-   x+Math.sin(a)*1.6*size,
-   h+.1,
-   z+Math.cos(a)*1.6*size,
-   .38*size,
-   .16*size,
-   2.3*size,
-   .25,a,0
-  );
- }
-}
-
-function tree(x,z,size=1){
-
- B(
-  mats.trunk,
-  x,1.5*size,z,
-  .3*size,3*size,.3*size
- );
-
- batch(
-  sphereGeo,mats.leaf,
-  x,4*size,z,
-  2.1*size,2.4*size,2*size
- );
-
- batch(
-  sphereGeo,mats.leaf2,
-  x+size,4.7*size,z,
-  1.4*size,1.5*size,1.4*size
- );
-}
-
-function lamp(x,z){
- B(mats.metal,x,3,z,.15,6,.15);
-
- B(
-  mats.metal,
-  x+.65,5.9,z,
-  1.5,.15,.15
- );
-
- B(
-  mats.light,
-  x+1.25,5.8,z,
-  .45,.16,.3
- );
-}
-
-// =============================================
-//  РАСПОЛОЖЕНИЕ МЕСТ
-// =============================================
-
-const START=V(-82,0,94);
-const TRAIN=V(-65,.22,82);
-const FINISH=V(-40,.22,25);
-
-const TOWER=V(60,0,-60);
-const GARAGE=V(60,0,60);
-const SHOP=V(-60,0,-60);
-const PARK=V(180,0,-60);
-
-const FLOOR=321.6;
-
-function special(x,z){
- return [
-  V(-60,0,60),
-  TOWER,
-  GARAGE,
-  SHOP,
-  PARK
- ].some(p=>dist(p,{x,z})<1);
-}
-
-// =============================================
-//  ГЕНЕРАЦИЯ АРХИТЕКТУРЫ
-// =============================================
-
-function building(x,z,w,d,h,type){
-
- B(
-  walls[type],
-  x,h/2+.24,z,
+ return mesh(
+  parent,
+  winterSphere,
+  material,
+  x,y,z,
   w,h,d
  );
-
- B(
-  mats.roof,
-  x,h+.45,z,
-  w+.45,.45,d+.45
- );
-
- if(type===1||type===3){
-
-  B(
-   mats.metal,
-   x,h*.55,z,
-   w+.15,.48,d+.15
-  );
-
-  B(
-   mats.roof,
-   x,h+1.6,z,
-   w*.27,2.2,d*.3
-  );
-
-  if(h>75){
-   B(
-    walls[type],
-    x,h+5,z,
-    w*.67,10,d*.67
-   );
-
-   B(
-    mats.roof,
-    x,h+10.2,z,
-    w*.7,.4,d*.7
-   );
-  }
-
- }else if(type===4||type===5){
-
-  for(let y=4;y<h-1;y+=5){
-   B(
-    mats.white,
-    x,y,z+d/2+.5,
-    w*.8,.25,1.4
-   );
-  }
-
- }else{
-
-  B(
-   mats.white,
-   x,1.7,z,
-   w+.3,3,d+.3
-  );
-
-  B(
-   mats.glass,
-   x,1.65,z+d/2+.17,
-   w*.8,2.15,.12
-  );
-
-  B(
-   mats.roof,
-   x,3.55,z,
-   w+1,.25,d+1
-  );
- }
-
- collider(x,z,w,d,h+1);
 }
 
-for(let ix=-COUNT;ix<COUNT;ix++){
- for(let iz=-COUNT;iz<COUNT;iz++){
-
-  const x=ix*GRID+60;
-  const z=iz*GRID+60;
-
-  B(
-   mats.walk,
-   x,.07,z,
-   100,.18,100
-  );
-
-  for(const sx of [-1,1]){
-   for(const sz of [-1,1]){
-
-    palm(
-     x+sx*43,
-     z+sz*43,
-     rnd(.7,1.05)
-    );
-
-    lamp(
-     x+sx*46,
-     z+sz*42
-    );
-   }
-  }
-
-  if(special(x,z))continue;
-
-  const downtown=
-   Math.abs(x)<300&&Math.abs(z)<300;
-
-  const coast=x>350;
-  const industrial=z<-300;
-
-  if((ix+iz+20)%9===0&&!downtown){
-
-   B(
-    mats.grass,
-    x,.18,z,
-    82,.12,82
-   );
-
-   for(let n=0;n<10;n++){
-    tree(
-     x+rnd(-34,34),
-     z+rnd(-34,34),
-     rnd(.8,1.5)
-    );
-   }
-
-   continue;
-  }
-
-  for(const sx of [-1,1]){
-   for(const sz of [-1,1]){
-
-    const bx=x+sx*23;
-    const bz=z+sz*23;
-
-    const type=downtown
-     ?pick([1,3,6])
-     :coast
-      ?pick([0,4,5])
-      :industrial
-       ?2
-       :pick([0,2,4,5,6]);
-
-    const h=downtown
-     ?rnd(30,99)
-     :coast
-      ?rnd(12,37)
-      :industrial
-       ?rnd(7,16)
-       :rnd(13,42);
-
-    building(
-     bx,bz,
-     rnd(23,37),
-     rnd(24,38),
-     h,type
-    );
-   }
-  }
- }
-}
-
-// =============================================
-//  ПЛЯЖ И НАБЕРЕЖНАЯ
-// =============================================
-
-for(let z=-575;z<=575;z+=26){
- palm(614,z,1.23);
- lamp(603,z);
-}
-
-const umbrellaMats=[
- standard(0xe17265),
- standard(0x43a2be),
- standard(0xe3bc6f)
-];
-
-for(let i=0;i<30;i++){
- const x=651+i%3*17;
- const z=-530+i*36;
-
- B(mats.white,x,1.3,z,.09,2.6,.09);
-
- batch(
-  coneGeo,
-  umbrellaMats[i%3],
-  x,2.7,z,
-  2.5,.7,2.5
- );
-
- B(
-  mats.walk,
-  x+3,.22,z,
-  1.25,.25,2.8
- );
-}
-
-// Пешеходные переходы.
-
-for(let i=-5;i<=5;i++){
- for(let j=-5;j<=5;j++){
-
-  const x=i*120;
-  const z=j*120;
-
-  for(let k=-7;k<=7;k+=2.2){
-
-   B(
-    mats.white,
-    x+k,.085,z+11,
-    1.1,.019,3
-   );
-
-   B(
-    mats.white,
-    x+11,.085,z+k,
-    3,.019,1.1
-   );
-  }
- }
-}
-
-B(mats.walk,607,.03,0,9,.14,1200);
-
-// Площадка обучения.
-
-B(mats.road,-60,.105,60,88,.12,87);
-
-for(let i=0;i<6;i++){
- B(
-  mats.white,
-  -98+i*6,.19,100,
-  .12,.025,9
- );
-}
-
-// =============================================
-//  ВЫВЕСКИ
-// =============================================
-
-function sign(
- text,x,y,z,w,h,
- back="#102c3b",
- front="#fff1cd"
+function winterCylinder(
+ parent,
+ material,
+ upper,
+ lower,
+ height,
+ x,y,z,
+ segments=18
 ){
- const t=canvasTex(512,128,(c,W,H)=>{
-
-  c.fillStyle=back;
-  c.fillRect(0,0,W,H);
-
-  c.font="bold 44px Arial";
-  c.fillStyle=front;
-  c.textAlign="center";
-  c.textBaseline="middle";
-
-  c.fillText(text,W/2,H/2,W-16);
- });
-
- const p=new T.Mesh(
-  new T.PlaneGeometry(w,h),
-  new T.MeshBasicMaterial({map:t})
+ const geometry=new T.CylinderGeometry(
+  upper,
+  lower,
+  height,
+  segments
  );
 
- p.position.set(x,y,z);
- scene.add(p);
+ const object=new T.Mesh(
+  geometry,
+  material
+ );
 
- return p;
+ object.position.set(x,y,z);
+
+ object.castShadow=true;
+ object.receiveShadow=true;
+
+ parent.add(object);
+
+ return object;
 }
 
-// =============================================
-//  АВТОСАЛОН И МАГАЗИН
-// =============================================
-
-function storefront(pos,name,color){
-
- const x=pos.x;
- const z=pos.z;
-
- B(
-  mats.walk,
-  x,.17,z,
-  68,.22,50
+function winterRoundedBox(
+ parent,
+ material,
+ x,y,z,
+ w,h,d,
+ radius=.08
+){
+ const geometry=new T.BoxGeometry(
+  w,h,d,
+  5,4,5
  );
 
- B(
-  mats.white,
-  x,3.6,z-8,
-  43,7,22
+ const position=geometry.attributes.position;
+
+ const r=Math.min(
+  radius,
+  w*.48,
+  h*.48,
+  d*.48
  );
 
- B(
-  mats.glass,
-  x,3,z+3.12,
-  38,5.1,.22
- );
+ const point=new T.Vector3();
+ const center=new T.Vector3();
 
- B(
-  mats.roof,
-  x,7.3,z-8,
-  45,.55,24
- );
+ for(let i=0;i<position.count;i++){
 
- const mm=standard(color);
+  point.fromBufferAttribute(position,i);
 
- B(
-  mm,
-  x,5.9,z+3.3,
-  43,1.3,.3
- );
+  center.set(
+   clamp(point.x,-w/2+r,w/2-r),
+   clamp(point.y,-h/2+r,h/2-r),
+   clamp(point.z,-d/2+r,d/2-r)
+  );
 
- sign(
-  name,
-  x,5.95,z+3.5,
-  26,2
- );
+  point.sub(center)
+   .normalize()
+   .multiplyScalar(r)
+   .add(center);
 
- collider(x,z-8,43,22,8);
-
- for(const a of [-1,1]){
-  palm(x+a*27,z+15,1);
+  position.setXYZ(
+   i,
+   point.x,
+   point.y,
+   point.z
+  );
  }
-}
 
-storefront(
- GARAGE,
- "AFTERGLOW MOTORS",
- 0x255e70
-);
+ geometry.computeVertexNormals();
 
-storefront(
- SHOP,
- "LUMEN / GADGETS",
- 0x614d8a
-);
-
-const garagePoint=V(60,0,77);
-const shopPoint=V(-60,0,-43);
-
-// =============================================
-//  ЗИМНИЙ ПАРК
-// =============================================
-
-const landing=V(180,0,-60);
-
-B(
- mats.grass,
- 180,.2,-60,
- 86,.15,86
-);
-
-B(
- mats.walk,
- 180,.3,-60,
- 56,.15,56
-);
-
-for(let i=0;i<8;i++){
- const a=i*TAU/8;
-
- tree(
-  180+Math.cos(a)*38,
-  -60+Math.sin(a)*38,
-  1.4
- );
-}
-
-const festivalTree=new T.Group();
-festivalTree.position.set(204,0,-77);
-
-scene.add(festivalTree);
-
-mesh(
- festivalTree,cylGeo,mats.trunk,
- 0,2,0,
- .6,4,.6
-);
-
-for(let i=0;i<4;i++){
-
- mesh(
-  festivalTree,
-  coneGeo,
-  standard(i%2?0x476d50:0x2d5947),
-  0,4+i*2.25,0,
-  5-i*.95,
-  5,
-  5-i*.95
- );
-}
-
-mesh(
- festivalTree,
- sphereGeo,mats.light,
- 0,13,0,
- .8,.8,.8
-);
-
-const gifts=[];
-
-for(let i=0;i<8;i++){
-
- const a=i*TAU/8;
- const g=new T.Group();
-
- g.position.set(
-  204+Math.cos(a)*8.5,
-  .8,
-  -77+Math.sin(a)*8.5
+ const object=new T.Mesh(
+  geometry,
+  material
  );
 
- box(
-  g,
-  standard(i%2?0xb64561:0x2c8a9a),
-  0,0,0,1.3,1.3,1.3
- );
+ object.position.set(x,y,z);
 
- box(g,mats.yellow,0,.68,0,.25,.12,1.35);
- box(g,mats.yellow,0,.69,0,1.35,.12,.25);
+ object.castShadow=true;
+ object.receiveShadow=true;
 
- scene.add(g);
- gifts.push(g);
+ parent.add(object);
+
+ return object;
 }
 
-// =============================================
-//  SKYLINE TOWER — 67 ЭТАЖЕЙ
-// =============================================
+// ==========================================
+// НОВЫЙ ПЕРСОНАЖ
+// ==========================================
 
-const tx=TOWER.x;
-const tz=TOWER.z;
+human.clear();
 
-const towerMat=facade(
- "#7196ab",
- "#7bc0d6",
- 1,16
+const winterJacket=winterMaterial(
+ 0x26394c,.83
 );
 
-towerMat.map.wrapS=
- towerMat.map.wrapT=
- T.RepeatWrapping;
+const winterJacketLight=winterMaterial(
+ 0x39536b,.79
+);
 
-towerMat.map.repeat.set(2,5);
+const winterJeans=winterMaterial(
+ 0x253447,.94
+);
 
-const towerWalls=[
- towerMat,towerMat,
- mats.roof,mats.roof,
- towerMat,towerMat
+const winterBoots=winterMaterial(
+ 0x24272b,.78
+);
+
+const winterSole=winterMaterial(
+ 0xd7d8d5,.85
+);
+
+const winterSkin=winterMaterial(
+ 0xd5a17c,.78
+);
+
+const winterHair=winterMaterial(
+ 0x30251f,.97
+);
+
+const winterScarf=winterMaterial(
+ 0x9c2338,.87
+);
+
+const winterHat=winterMaterial(
+ 0xb42738,.91
+);
+
+const winterFur=winterMaterial(
+ 0xf1ede2,1
+);
+
+const winterEyes=winterMaterial(
+ 0x302820,.5
+);
+
+const winterBody=new T.Group();
+human.add(winterBody);
+
+// Таз.
+
+winterOval(
+ winterBody,winterJeans,
+ 0,.91,0,
+ .235,.17,.155
+);
+
+// Куртка.
+
+winterRoundedBox(
+ winterBody,winterJacket,
+ 0,1.235,0,
+ .49,.61,.32,
+ .13
+);
+
+winterOval(
+ winterBody,winterJacketLight,
+ 0,1.43,.015,
+ .275,.145,.17
+);
+
+// Нижняя часть куртки.
+
+winterRoundedBox(
+ winterBody,winterJacketLight,
+ 0,.995,0,
+ .49,.095,.33,
+ .035
+);
+
+// Молния.
+
+box(
+ winterBody,winterChrome,
+ 0,1.235,-.165,
+ .013,.46,.012
+);
+
+// Карманы.
+
+for(const side of [-1,1]){
+
+ const pocket=winterRoundedBox(
+  winterBody,winterJacketLight,
+  side*.139,1.13,-.166,
+  .129,.13,.027,
+  .012
+ );
+
+ pocket.rotation.z=side*.14;
+}
+
+// Шея.
+
+winterCylinder(
+ winterBody,winterSkin,
+ .079,.086,.16,
+ 0,1.545,0
+);
+
+// Шарф.
+
+winterCylinder(
+ winterBody,winterScarf,
+ .17,.185,.115,
+ 0,1.52,0
+);
+
+const scarfEnd=winterRoundedBox(
+ winterBody,winterScarf,
+ .116,1.395,-.176,
+ .09,.225,.035,
+ .015
+);
+
+scarfEnd.rotation.z=-.12;
+
+// Голова.
+
+const winterHead=new T.Group();
+
+winterHead.position.set(
+ 0,1.73,-.012
+);
+
+winterBody.add(winterHead);
+
+winterOval(
+ winterHead,winterSkin,
+ 0,0,0,
+ .144,.184,.146
+);
+
+// Подбородок.
+
+winterOval(
+ winterHead,winterSkin,
+ 0,-.078,-.027,
+ .117,.104,.119
+);
+
+// Волосы.
+
+winterOval(
+ winterHead,winterHair,
+ 0,.084,.026,
+ .152,.136,.144
+);
+
+// Уши.
+
+for(const side of [-1,1]){
+
+ winterOval(
+  winterHead,winterSkin,
+  side*.141,-.024,0,
+  .025,.047,.025
+ );
+
+ winterOval(
+  winterHead,winterEyes,
+  side*.057,.007,-.137,
+  .012,.009,.009
+ );
+
+ const brow=box(
+  winterHead,winterHair,
+  side*.057,.034,-.136,
+  .043,.008,.009
+ );
+
+ brow.rotation.z=side*.07;
+}
+
+// Нос.
+
+winterOval(
+ winterHead,winterSkin,
+ 0,-.028,-.145,
+ .019,.026,.021
+);
+
+// Новогодняя шапка.
+
+winterOval(
+ winterHead,winterHat,
+ 0,.132,.012,
+ .164,.139,.161
+);
+
+winterCylinder(
+ winterHead,winterFur,
+ .162,.16,.055,
+ 0,.094,.008
+);
+
+winterOval(
+ winterHead,winterFur,
+ .035,.264,.018,
+ .045,.045,.045
+);
+
+// ==========================================
+// НОВЫЕ РУКИ И НОГИ
+// ==========================================
+
+function winterArm(side){
+
+ const shoulder=new T.Group();
+
+ shoulder.position.set(
+  side*.267,1.437,0
+ );
+
+ winterBody.add(shoulder);
+
+ winterCylinder(
+  shoulder,winterJacket,
+  .093,.073,.30,
+  0,-.145,0
+ );
+
+ winterOval(
+  shoulder,winterJacket,
+  0,-.012,0,
+  .096,.101,.105
+ );
+
+ const elbow=new T.Group();
+
+ elbow.position.y=-.298;
+
+ shoulder.add(elbow);
+
+ winterCylinder(
+  elbow,winterJacketLight,
+  .075,.058,.263,
+  0,-.124,0
+ );
+
+ winterCylinder(
+  elbow,winterJacket,
+  .061,.059,.046,
+  0,-.251,0
+ );
+
+ winterOval(
+  elbow,winterBoots,
+  0,-.307,-.012,
+  .056,.078,.057
+ );
+
+ return {
+  shoulder,
+  elbow
+ };
+}
+
+function winterLeg(side){
+
+ const hip=new T.Group();
+
+ hip.position.set(
+  side*.119,.908,0
+ );
+
+ winterBody.add(hip);
+
+ winterCylinder(
+  hip,winterJeans,
+  .11,.084,.41,
+  0,-.204,0
+ );
+
+ const knee=new T.Group();
+
+ knee.position.y=-.414;
+ hip.add(knee);
+
+ winterOval(
+  knee,winterJeans,
+  0,0,0,
+  .085,.091,.092
+ );
+
+ winterCylinder(
+  knee,winterJeans,
+  .083,.066,.358,
+  0,-.18,.006
+ );
+
+ const foot=new T.Group();
+
+ foot.position.set(
+  0,-.367,-.031
+ );
+
+ knee.add(foot);
+
+ winterRoundedBox(
+  foot,winterBoots,
+  0,-.025,-.027,
+  .157,.123,.285,
+  .045
+ );
+
+ winterRoundedBox(
+  foot,winterSole,
+  0,-.087,-.027,
+  .163,.035,.291,
+  .014
+ );
+
+ return {
+  hip,
+  knee,
+  foot
+ };
+}
+
+const winterArms=[
+ winterArm(-1),
+ winterArm(1)
 ];
 
-B(
- mats.walk,
- tx,.18,tz,
- 78,.24,75
-);
-
-B(
- towerWalls,
- tx,(FLOOR+7)/2,tz,
- 34,FLOOR-7,34
-);
-
-for(let i=1;i<=16;i++){
-
- B(
-  mats.metal,
-  tx,7+i*(FLOOR-8)/17,tz,
-  34.4,.4,34.4
- );
-}
-
-// Вестибюль.
-
-B(
- mats.white,
- tx,7,tz,
- 44,.7,36
-);
-
-B(
- mats.walk,
- tx,.2,tz,
- 44,.28,36
-);
-
-for(const x of [-20,20]){
- for(const z of [-15,15]){
-  B(
-   mats.metal,
-   tx+x,3.6,tz+z,
-   1.5,7.2,1.5
-  );
- }
-}
-
-B(
- mats.glass,
- tx-21,3.3,tz,
- .3,6.6,32
-);
-
-collider(tx-21,tz,.5,32,7);
-
-B(
- mats.glass,
- tx,3.3,tz-17,
- 42,6.6,.3
-);
-
-collider(tx,tz-17,42,.5,7);
-
-for(const x of [-14,14]){
-
- B(
-  mats.glass,
-  tx+x,3.3,tz+17,
-  13,6.6,.3
- );
-
- collider(
-  tx+x,tz+17,
-  13,.5,7
- );
-}
-
-B(
- mats.dark,
- tx-12,1.1,tz-9,
- 9,2.1,2.5
-);
-
-collider(
- tx-12,tz-9,
- 9,2.5,2.1
-);
-
-sign(
- "SKYLINE 67",
- tx,5.5,tz+17.25,
- 22,2
-);
-
-// =============================================
-//  ПАНОРАМНЫЙ ЛИФТ
-// =============================================
-
-const liftPoint=V(tx+20,0,tz);
-
-const lift=new T.Group();
-lift.position.copy(liftPoint);
-
-scene.add(lift);
-
-box(
- lift,mats.metal,
- 0,.12,0,
- 5,.25,6
-);
-
-box(
- lift,mats.metal,
- 0,4.1,0,
- 5,.3,6
-);
-
-for(const x of [-2.4,2.4]){
- for(const z of [-2.9,2.9]){
-
-  box(
-   lift,mats.metal,
-   x,2.1,z,
-   .16,4.2,.16
-  );
- }
-}
-
-const liftGlass=new T.MeshStandardMaterial({
- color:0x89c9e8,
- transparent:true,
- opacity:.22,
- roughness:.2,
- depthWrite:false,
- side:T.DoubleSide
-});
-
-box(
- lift,liftGlass,
- 2.45,2.1,0,
- .05,4,6,
- false
-);
-
-box(
- lift,liftGlass,
- 0,2.1,-2.95,
- 5,4,.06,
- false
-);
-
-for(const z of [-3.4,3.4]){
-
- B(
-  mats.metal,
-  tx+23,FLOOR/2+2,tz+z,
-  .25,FLOOR+4,.25
- );
-}
-
-// =============================================
-//  СМОТРОВАЯ ПЛОЩАДКА
-// =============================================
-
-B(
- mats.walk,
- tx,FLOOR-.23,tz,
- 48,.46,42
-);
-
-B(
- mats.roof,
- tx,FLOOR+7,tz-6,
- 30,.6,23
-);
-
-for(const x of [-14,14]){
- for(const z of [-16,4]){
-
-  B(
-   mats.metal,
-   tx+x,FLOOR+3.5,tz+z,
-   .65,7,.65
-  );
- }
-}
-
-for(const x of [-23.8,23.8]){
-
- B(
-  mats.metal,
-  tx+x,FLOOR+.6,tz,
-  .23,1.2,42
- );
-}
-
-for(const z of [-20.8,20.8]){
-
- B(
-  mats.metal,
-  tx,FLOOR+.6,tz+z,
-  48,1.2,.23
- );
-}
-
-sign(
- "67 / OBSERVATORY",
- tx,FLOOR+4.5,tz+5.7,
- 20,2
-);
-
-const flightPoint=V(
- tx,FLOOR,tz+14
-);
-
-for(let i=0;i<8;i++){
-
- B(
-  mats.glow,
-  tx-4+i,
-  FLOOR+.055,
-  tz+17,
-  .55,.12,.5
- );
-}
-
-// Создаём оптимизированную статическую геометрию.
-
-flush();
-
-// =============================================
-//  ОБЛАКА НИЖЕ 67 ЭТАЖА
-// =============================================
-
-const cloudMap=canvasTex(
- 256,256,(c,w,h)=>{
-
-  for(let i=0;i<22;i++){
-
-   let x=rnd(48,208);
-   let y=rnd(65,191);
-   let r=rnd(25,63);
-
-   const g=c.createRadialGradient(
-    x,y,0,x,y,r
-   );
-
-   g.addColorStop(
-    0,
-    "rgba(255,255,255,.55)"
-   );
-
-   g.addColorStop(
-    1,
-    "rgba(255,255,255,0)"
-   );
-
-   c.fillStyle=g;
-
-   c.fillRect(
-    x-r,y-r,
-    2*r,2*r
-   );
-  }
- }
-);
-
-const cloudMat=new T.MeshBasicMaterial({
- map:cloudMap,
- transparent:true,
- depthWrite:false,
- side:T.DoubleSide,
- opacity:.86
-});
-
-const clouds=[];
-
-for(let i=0;i<32;i++){
-
- const m=new T.Mesh(
-  new T.PlaneGeometry(
-   rnd(140,310),
-   rnd(90,200)
-  ),
-  cloudMat
- );
-
- m.rotation.x=-PI/2;
-
- m.position.set(
-  rnd(-900,1000),
-  rnd(160,220),
-  rnd(-900,900)
- );
-
- scene.add(m);
- clouds.push(m);
-}
-
-// =============================================
-//  СНЕГ
-// =============================================
-
-const snowGeo=new T.BufferGeometry();
-const snowArray=new Float32Array(420*3);
-
-for(let i=0;i<snowArray.length;i+=3){
- snowArray[i]=rnd(-65,65);
- snowArray[i+1]=rnd(0,50);
- snowArray[i+2]=rnd(-65,65);
-}
-
-snowGeo.setAttribute(
- "position",
- new T.BufferAttribute(snowArray,3)
-);
-
-const snow=new T.Points(
- snowGeo,
- new T.PointsMaterial({
-  color:0xffffff,
-  size:.16,
-  transparent:true,
-  opacity:.8,
-  depthWrite:false
- })
-);
-
-scene.add(snow);
-snow.visible=false;
-
-// =============================================
-//  ПЕРСОНАЖ
-// =============================================
-
-const player=new T.Group();
-scene.add(player);
-
-player.position.copy(START);
-
-const human=new T.Group();
-player.add(human);
-
-const shirt=standard(0x304c70);
-const pants=standard(0x232e3b);
-const skin=standard(0xd0a47d);
-const shoe=standard(0x26292d);
-const hair=standard(0x372b24);
-
-mesh(
- human,sphereGeo,shirt,
- 0,1.52,0,
- .37,.49,.23
-);
-
-mesh(
- human,sphereGeo,skin,
- 0,2.18,0,
- .23,.28,.22
-);
-
-mesh(
- human,sphereGeo,hair,
- 0,2.32,.025,
- .235,.13,.225
-);
-
-function limb(x,y,upper,lower,arm){
-
- const a=new T.Group();
-
- human.add(a);
- a.position.set(x,y,0);
-
- mesh(
-  a,sphereGeo,upper,
-  0,-.22,0,
-  arm?.105:.147,
-  .29,
-  arm?.11:.14
- );
-
- const b=new T.Group();
- b.position.y=-.44;
-
- a.add(b);
-
- mesh(
-  b,sphereGeo,lower,
-  0,-.19,0,
-  arm?.085:.13,
-  .25,
-  arm?.09:.13
- );
-
- if(!arm){
-  box(
-   b,shoe,
-   0,-.43,-.06,
-   .22,.15,.34
-  );
- }
-
- return {a,b};
-}
-
-const arms=[
- limb(-.43,1.84,shirt,skin,true),
- limb(.43,1.84,shirt,skin,true)
+const winterLegs=[
+ winterLeg(-1),
+ winterLeg(1)
 ];
 
-const legs=[
- limb(-.19,1.03,pants,pants,false),
- limb(.19,1.03,pants,pants,false)
-];
+// ==========================================
+// ЕСТЕСТВЕННАЯ АНИМАЦИЯ
+// ==========================================
 
-let walkPhase=0;
-let walkBlend=0;
-let playerYaw=0;
-let jumpY=0;
-let jumpV=0;
+let winterPhase=0;
+let winterWalking=0;
+let winterRunning=0;
 
-function pose(dt,moving,running=false){
+let winterPreviousPosition=
+ player.position.clone();
 
- walkBlend=damp(
-  walkBlend,
-  moving?1:0,
-  12,dt
+pose=function(dt,moving,running=false){
+
+ const distanceMoved=Math.hypot(
+  player.position.x-winterPreviousPosition.x,
+  player.position.z-winterPreviousPosition.z
  );
 
- if(moving){
-  walkPhase+=dt*(running?13:8);
+ winterPreviousPosition.copy(
+  player.position
+ );
+
+ const actuallyMoving=
+  moving&&distanceMoved>.00015;
+
+ winterWalking=damp(
+  winterWalking,
+  actuallyMoving?1:0,
+  15,dt
+ );
+
+ winterRunning=damp(
+  winterRunning,
+  running&&actuallyMoving?1:0,
+  9,dt
+ );
+
+ if(actuallyMoving){
+
+  winterPhase+=Math.min(
+   distanceMoved,
+   .4
+  )*(
+   3.7-winterRunning*.75
+  );
  }
+
+ const strength=
+  winterWalking*
+  (.48+winterRunning*.24);
 
  for(let i=0;i<2;i++){
 
-  const wave=
-   Math.sin(walkPhase+i*PI)*walkBlend;
+  const phase=
+   winterPhase+i*Math.PI;
 
-  legs[i].a.rotation.x=wave*.62;
-  legs[i].b.rotation.x=Math.max(0,-wave)*.52;
+  const wave=Math.sin(phase);
+  const stride=wave*strength;
 
-  arms[i].a.rotation.x=-wave*.48;
-  arms[i].b.rotation.x=-.12*walkBlend;
+  const leg=winterLegs[i];
+  const arm=winterArms[i];
+
+  leg.hip.rotation.x=stride;
+
+  leg.knee.rotation.x=
+   -Math.max(
+    0,
+    Math.cos(phase)
+   )*
+   winterWalking*
+   (.49+winterRunning*.44);
+
+  leg.foot.rotation.x=
+   -leg.hip.rotation.x*.33-
+   leg.knee.rotation.x*.45;
+
+  arm.shoulder.rotation.x=
+   -stride*.82;
+
+  arm.shoulder.rotation.z=
+   (i===0?-1:1)*.075;
+
+  arm.elbow.rotation.x=
+   .09+winterRunning*.75+
+   Math.max(0,-wave)*.13*
+   winterWalking;
  }
+
+ winterBody.rotation.z=
+  Math.sin(winterPhase)*
+  .025*winterWalking;
+
+ winterBody.rotation.x=
+  -winterRunning*.105;
+
+ winterBody.rotation.y=
+  Math.sin(winterPhase)*
+  .075*winterWalking;
 
  human.position.y=
+  .14+
   jumpY+
-  Math.abs(Math.sin(walkPhase))*.045*walkBlend;
+  Math.abs(Math.sin(winterPhase))*
+  .036*winterWalking;
 
  human.rotation.y+=
-  angle(human.rotation.y,playerYaw)*
-  (1-Math.exp(-13*dt));
-}
+  angle(
+   human.rotation.y,
+   playerYaw
+  )*
+  (1-Math.exp(-14*dt));
 
-// =============================================
-//  КАТАЛОГ ИЗ 120 АВТОМОБИЛЕЙ
-// =============================================
+ if(jumpY>.05){
 
-const bodies=[
- ["Sable","Седан",2.0,4.5,1.48,31,11,"sedan"],
- ["Solara","Купе",1.94,4.35,1.36,35,13,"coupe"],
- ["Velocity","Спорткар",2.1,4.55,1.11,43,17,"sport"],
- ["Breeze","Родстер",1.86,3.98,1.18,36,14,"roadster"],
- ["Metro","Хэтчбек",1.72,3.6,1.51,25,10,"hatch"],
- ["Dune","Кроссовер",2.04,4.35,1.69,30,11,"suv"],
- ["Terra","Внедорожник",2.17,4.9,1.91,28,10,"offroad"],
- ["Harbor","Пикап",2.18,5.35,1.78,29,11,"pickup"],
- ["Cargo","Фургон",2.13,5.05,2.04,23,8,"van"],
- ["Voyager","Микроавтобус",2.23,5.45,2.17,25,8,"bus"],
- ["Lagoon","Универсал",1.96,4.8,1.53,30,11,"wagon"],
- ["Pulse","Городской компакт",1.62,3.15,1.62,22,9,"compact"]
-];
+  winterLegs[0].hip.rotation.x=.25;
+  winterLegs[1].hip.rotation.x=-.18;
 
-const trims=[
- ["Coral",0xc34252],
- ["Pearl",0xf4eee2],
- ["Onyx",0x252a32],
- ["Azure",0x267dba],
- ["Mint",0x51b5a0],
- ["Amber",0xe5a34d],
- ["Violet",0x845dba],
- ["Steel",0x9caab5],
- ["Sunset",0xe47740],
- ["Forest",0x3c7254]
-];
-
-const catalog=bodies.flatMap(
- (b,i)=>trims.map(
-  (t,j)=>({
-   id:i*10+j,
-   name:b[0]+" "+t[0],
-   type:b[1],
-   w:b[2]*(.98+j*.004),
-   l:b[3]*(.98+j*.005),
-   h:b[4]*(.97+j*.006),
-   max:b[5]*(.96+j*.009),
-   acc:b[6]*(.95+j*.012),
-   shape:b[7],
-   color:t[1],
-   trim:j
-  })
- )
-);
-
-// =============================================
-//  ОТРАЖЕНИЯ
-// =============================================
-
-const envImages=[];
-
-for(let k=0;k<6;k++){
-
- const c=document.createElement("canvas");
-
- c.width=c.height=64;
-
- const ctx=c.getContext("2d");
- const g=ctx.createLinearGradient(0,0,0,64);
-
- g.addColorStop(0,"#a4d6fa");
- g.addColorStop(.47,"#e8e4d7");
- g.addColorStop(.53,"#52675f");
- g.addColorStop(1,"#253d42");
-
- ctx.fillStyle=g;
- ctx.fillRect(0,0,64,64);
-
- envImages.push(c);
-}
-
-const env=new T.CubeTexture(envImages);
-
-env.encoding=T.sRGBEncoding;
-env.needsUpdate=true;
-
-scene.environment=env;
-
-// =============================================
-//  ГЕОМЕТРИЯ МАШИН
-// =============================================
-
-const wheelGeo=new T.CylinderGeometry(
- 1,1,1,20
-);
-
-wheelGeo.rotateZ(PI/2);
-
-const carGeos=new Map();
-const paintCache=new Map();
-
-function paint(color){
-
- if(!paintCache.has(color)){
-
-  paintCache.set(
-   color,
-   new T.MeshPhysicalMaterial({
-    color,
-    metalness:.55,
-    roughness:.27,
-    clearcoat:1,
-    clearcoatRoughness:.2,
-    envMapIntensity:.85
-   })
-  );
+  winterLegs[0].knee.rotation.x=-.37;
+  winterLegs[1].knee.rotation.x=-.24;
  }
 
- return paintCache.get(color);
-}
+ if(flight){
 
-function loft(sections){
+  winterArms[0].shoulder.rotation.x=2.4;
+  winterArms[1].shoulder.rotation.x=2.4;
 
- const v=[];
- const idx=[];
-
- for(const [z,hw,y0,y1] of sections){
-
-  const bevel=hw*.15;
-
-  v.push(
-   -hw,y0,z,
-   hw,y0,z,
-   hw,y1-.10,z,
-   hw-bevel,y1,z,
-   -hw+bevel,y1,z,
-   -hw,y1-.10,z
-  );
+  winterLegs[0].hip.rotation.x=.38;
+  winterLegs[1].hip.rotation.x=.38;
  }
+};
 
- for(let k=0;k<sections.length-1;k++){
+// ==========================================
+// НОВЫЕ КУЗОВА АВТОМОБИЛЕЙ
+// ==========================================
 
-  for(let j=0;j<6;j++){
+function winterCarBody(spec){
 
-   const a=k*6+j;
-   const b=k*6+(j+1)%6;
+ const w=spec.w*.5;
+ const l=spec.l*.5;
+ const h=spec.h;
 
-   idx.push(
-    a,b,b+6,
-    a,b+6,a+6
-   );
-  }
- }
+ const sport=[
+  "sport",
+  "coupe",
+  "roadster"
+ ].includes(spec.shape);
 
- for(let j=1;j<5;j++){
-
-  idx.push(0,j+1,j);
-
-  let end=(sections.length-1)*6;
-
-  idx.push(
-   end,end+j,end+j+1
-  );
- }
-
- const geo=new T.BufferGeometry();
-
- geo.setAttribute(
-  "position",
-  new T.Float32BufferAttribute(v,3)
- );
-
- geo.setIndex(idx);
- geo.computeVertexNormals();
-
- return geo;
-}
-
-function vehicleGeos(s){
-
- if(carGeos.has(s.id)){
-  return carGeos.get(s.id);
- }
-
- const w=s.w/2;
- const l=s.l/2;
- const h=s.h;
-
- const high=[
+ const tall=[
   "suv",
   "offroad",
   "van",
   "bus",
   "pickup"
- ].includes(s.shape);
+ ].includes(spec.shape);
 
- const base=loft([
-  [-l,w*.78,.35,.60],
-  [-l*.8,w,.29,h*.57],
-  [l*.72,w,.29,h*.58],
-  [l,w*.83,.39,.66]
- ]);
+ const frontHeight=
+  sport?h*.50:h*.565;
 
- let front=-l*.43;
- let back=l*.55;
- let top=h;
+ const rearHeight=
+  tall?h*.62:h*.555;
 
- if(
-  s.shape==="sport"||
-  s.shape==="coupe"
- ){
-  front=-l*.34;
-  back=l*.63;
- }
+ const sections=[
 
- if([
-  "wagon",
-  "hatch",
-  "van",
-  "bus",
-  "compact",
-  "offroad",
-  "suv"
- ].includes(s.shape)){
-  back=l*.89;
- }
+  [
+   -l,
+   w*.775,
+   .275,
+   frontHeight*.81
+  ],
 
- if(s.shape==="pickup"){
-  back=l*.19;
- }
+  [
+   -l*.955,
+   w*.895,
+   .226,
+   frontHeight*.97
+  ],
 
- if(s.shape==="roadster"){
-  top=h*.87;
- }
+  [
+   -l*.755,
+   w*.975,
+   .221,
+   frontHeight
+  ],
 
- const cabin=loft([
-  [front,w*.78,h*.53,h*.65],
-  [front+l*.32,w*.67,h*.54,top],
-  [back-l*.15,w*.68,h*.54,top],
-  [back,w*.79,h*.53,h*(high?.79:.65)]
- ]);
+  [
+   -l*.42,
+   w,
+   .213,
+   h*.59
+  ],
 
- const data={
-  base,
-  cabin,
-  front,
-  back,
-  top
- };
+  [
+   0,
+   w,
+   .205,
+   h*.585
+  ],
 
- carGeos.set(s.id,data);
+  [
+   l*.52,
+   w*.995,
+   .218,
+   rearHeight
+  ],
 
- return data;
+  [
+   l*.82,
+   w*.965,
+   .249,
+   rearHeight*.985
+  ],
+
+  [
+   l*.98,
+   w*.896,
+   .292,
+   rearHeight*.94
+  ],
+
+  [
+   l,
+   w*.835,
+   .335,
+   rearHeight*.83
+  ]
+ ];
+
+ return loft(sections);
 }
 
-// =============================================
-//  СОЗДАНИЕ АВТОМОБИЛЯ
-// =============================================
+function winterCabin(spec){
 
-const vehicles=[];
+ const w=spec.w*.5;
+ const l=spec.l*.5;
+ const h=spec.h;
 
-function createCar(
- spec,x,z,yaw=0,traffic=false
+ let a=-.47;
+ let b=-.18;
+ let c=.31;
+ let d=.65;
+
+ switch(spec.shape){
+
+  case "sport":
+   a=-.47;
+   b=-.095;
+   c=.22;
+   d=.64;
+   break;
+
+  case "coupe":
+   a=-.47;
+   b=-.12;
+   c=.28;
+   d=.67;
+   break;
+
+  case "hatch":
+  case "compact":
+   a=-.57;
+   b=-.28;
+   c=.58;
+   d=.86;
+   break;
+
+  case "wagon":
+  case "suv":
+   a=-.54;
+   b=-.27;
+   c=.65;
+   d=.87;
+   break;
+
+  case "offroad":
+   a=-.51;
+   b=-.32;
+   c=.71;
+   d=.87;
+   break;
+
+  case "van":
+  case "bus":
+   a=-.79;
+   b=-.60;
+   c=.78;
+   d=.91;
+   break;
+
+  case "pickup":
+   a=-.49;
+   b=-.23;
+   c=.12;
+   d=.235;
+   break;
+
+  case "roadster":
+   a=-.45;
+   b=-.15;
+   c=.015;
+   d=.19;
+   break;
+ }
+
+ const geometry=loft([
+
+  [
+   l*a,
+   w*.865,
+   h*.54,
+   h*.61
+  ],
+
+  [
+   l*b,
+   w*.755,
+   h*.55,
+   h*.955
+  ],
+
+  [
+   l*(b+.07),
+   w*.735,
+   h*.55,
+   h
+  ],
+
+  [
+   l*(c-.075),
+   w*.735,
+   h*.55,
+   h
+  ],
+
+  [
+   l*c,
+   w*.75,
+   h*.55,
+   h*.964
+  ],
+
+  [
+   l*d,
+   w*.851,
+   h*.55,
+   h*.623
+  ]
+
+ ]);
+
+ return {
+  geometry,
+  a,b,c,d
+ };
+}
+
+// ==========================================
+// ДЕТАЛИЗИРОВАННЫЕ КОЛЁСА
+// ==========================================
+
+function winterWheel(
+ parent,
+ x,z,r,
+ front,
+ detailed=true
 ){
 
- const g=new T.Group();
+ const pivot=new T.Group();
 
- g.position.set(x,.12,z);
- g.rotation.y=yaw;
+ pivot.position.set(
+  x,r,z
+ );
 
- scene.add(g);
+ parent.add(pivot);
 
- const body=new T.Group();
- g.add(body);
+ const roll=new T.Group();
 
- const {
-  base,cabin,
-  front,back,top
- }=vehicleGeos(spec);
+ pivot.add(roll);
 
+ const tire=new T.Mesh(
+  new T.CylinderGeometry(
+   r,r,.255,32
+  ),
+  winterRubber
+ );
+
+ tire.rotation.z=PI/2;
+ tire.castShadow=true;
+
+ roll.add(tire);
+
+ const direction=Math.sign(x);
+
+ const rim=new T.Mesh(
+  new T.CylinderGeometry(
+   r*.68,r*.68,.268,28
+  ),
+  winterChrome
+ );
+
+ rim.rotation.z=PI/2;
+
+ roll.add(rim);
+
+ const inner=new T.Mesh(
+  new T.CylinderGeometry(
+   r*.535,r*.535,.276,24
+  ),
+  winterBlack
+ );
+
+ inner.rotation.z=PI/2;
+
+ roll.add(inner);
+
+ if(detailed){
+
+  for(let i=0;i<5;i++){
+
+   const a=i*TAU/5;
+
+   const spoke=box(
+    roll,
+    winterChrome,
+
+    direction*.144,
+    Math.cos(a)*r*.275,
+    Math.sin(a)*r*.275,
+
+    .022,
+    r*.52,
+    .048
+   );
+
+   spoke.rotation.x=a;
+  }
+
+  const hub=new T.Mesh(
+   new T.CylinderGeometry(
+    r*.175,
+    r*.175,
+    .30,
+    20
+   ),
+   winterChrome
+  );
+
+  hub.rotation.z=PI/2;
+
+  roll.add(hub);
+ }
+
+ return {
+  pivot,
+  roll,
+  front,
+  r
+ };
+}
+
+// ==========================================
+// ОБНОВЛЕНИЕ МОДЕЛИ МАШИНЫ
+// ==========================================
+
+function winterUpgradeCar(c){
+
+ if(c.winterUpgraded)return;
+
+ c.winterUpgraded=true;
+
+ const spec=c.spec;
  const w=spec.w;
  const l=spec.l;
  const h=spec.h;
 
+ const body=c.body;
+
+ body.clear();
+
+ for(const wheel of c.wheels){
+
+  c.g.remove(wheel.pivot);
+ }
+
+ c.wheels=[];
+
+ const color=paint(spec.color);
+
+ const sport=[
+  "sport",
+  "coupe",
+  "roadster"
+ ].includes(spec.shape);
+
+ const tall=[
+  "suv",
+  "offroad",
+  "van",
+  "pickup",
+  "bus"
+ ].includes(spec.shape);
+
+ const detailed=!c.traffic;
+
+ const lower=winterCarBody(spec);
+
  mesh(
-  body,base,
-  paint(spec.color),
+  body,
+  lower,
+  color,
   0,0,0
  );
 
+ const cab=winterCabin(spec);
+
  mesh(
-  body,cabin,
-  mats.glass,
+  body,
+  cab.geometry,
+  winterGlass,
   0,0,0
  );
 
  if(spec.shape!=="roadster"){
 
-  box(
+  const roofLength=
+   Math.max(
+    .30,
+    (cab.c-cab.b)*l*.5
+   );
+
+  winterRoundedBox(
    body,
-   paint(spec.color),
-   0,top-.035,(front+back)/2+.14,
-   w*.64,.09,
-   Math.max(.35,back-front-l*.30)
+   color,
+   0,
+   h-.018,
+   (cab.c+cab.b)*l*.25,
+   w*.713,
+   .087,
+   roofLength,
+   .042
   );
  }
+
+ // Передний бампер.
+
+ winterRoundedBox(
+  body,
+  color,
+  0,.385,-l*.485,
+  w*.877,.265,.19,
+  .072
+ );
+
+ // Задний бампер.
+
+ winterRoundedBox(
+  body,
+  color,
+  0,.405,l*.485,
+  w*.879,.275,.185,
+  .071
+ );
+
+ // Решётка радиатора.
+
+ winterRoundedBox(
+  body,
+  winterBlack,
+  0,.419,-l*.508,
+  w*.52,.184,.045,
+  .019
+ );
+
+ if(detailed){
+
+  for(let i=0;i<5;i++){
+
+   box(
+    body,winterChrome,
+    0,.358+i*.034,-l*.514,
+    w*.47,.009,.014
+   );
+  }
+ }
+
+ // Передние фары.
+
+ for(const side of [-1,1]){
+
+  const headlight=winterRoundedBox(
+   body,
+   winterWhite,
+
+   side*w*.319,
+   h*.451,
+   -l*.478,
+
+   w*.249,
+   sport?.094:.127,
+   .088,
+   .034
+  );
+
+  headlight.rotation.y=
+   -side*.19;
+
+  const rear=winterRoundedBox(
+   body,
+   winterRed,
+
+   side*w*.316,
+   h*.454,
+   l*.489,
+
+   w*.25,
+   .107,
+   .071,
+   .03
+  );
+
+  rear.rotation.y=side*.13;
+
+  // Нижние пороги.
+
+  box(
+   body,
+   winterBlack,
+
+   side*w*.485,
+   .262,
+   0,
+
+   .065,.089,l*.57
+  );
+
+  // Боковые зеркала.
+
+  winterRoundedBox(
+   body,
+   color,
+
+   side*w*.533,
+   h*.626,
+   -l*.163,
+
+   .225,.118,.181,
+   .051
+  );
+
+  if(detailed){
+
+   box(
+    body,
+    winterBlack,
+
+    side*w*.475,
+    h*.603,
+    -l*.16,
+
+    .129,.052,.066
+   );
+
+   // Ручки дверей.
+
+   for(const z of [-.08,.165]){
+
+    winterRoundedBox(
+     body,
+     winterChrome,
+
+     side*w*.495,
+     h*.492,
+     l*z,
+
+     .024,.037,.164,
+     .011
+    );
+   }
+
+   // Стойки дверей.
+
+   box(
+    body,
+    color,
+
+    side*w*.369,
+    h*.762,
+    l*.035,
+
+    .054,
+    h*.379,
+    .076
+   );
+  }
+ }
+
+ // Номер автомобиля.
+
+ if(detailed){
+
+  winterRoundedBox(
+   body,
+   mats.white,
+
+   0,.505,l*.511,
+
+   .47,.129,.027,
+   .012
+  );
+
+  // Выхлопные декоративные элементы.
+
+  for(const side of [-1,1]){
+
+   const exhaust=winterCylinder(
+    body,
+    winterChrome,
+    .056,.056,.145,
+    side*w*.282,
+    .286,
+    l*.496
+   );
+
+   exhaust.rotation.x=PI/2;
+  }
+ }
+
+ // Спойлер спорткара.
+
+ if(
+  spec.shape==="sport"||
+  spec.trim===8
+ ){
+
+  for(const side of [-1,1]){
+
+   box(
+    body,
+    winterBlack,
+
+    side*w*.266,
+    h*.64,
+    l*.39,
+
+    .046,.175,.094
+   );
+  }
+
+  winterRoundedBox(
+   body,
+   color,
+
+   0,h*.714,l*.398,
+
+   w*.81,.067,.219,
+   .031
+  );
+ }
+
+ // Кузов пикапа.
 
  if(spec.shape==="pickup"){
 
   box(
-   body,mats.dark,
-   0,h*.53,l*.28,
-   w*.78,.08,l*.36
+   body,
+   winterBlack,
+
+   0,h*.621,l*.287,
+
+   w*.78,.062,l*.313
   );
- }
 
- if(
-  spec.shape==="sport"||
-  spec.trim===3||
-  spec.trim===8
- ){
-
-  box(
-   body,paint(spec.color),
-   0,h*.69,l*.44,
-   w*.84,.09,.38
-  );
- }
-
- if(spec.trim===1||spec.trim===7){
-
-  box(
-   body,mats.metal,
-   0,top+.025,(front+back)/2,
-   w*.56,.07,.45
-  );
- }
-
- if(spec.trim===2||spec.trim===6){
-
-  box(
-   body,mats.dark,
-   0,h*.57,-l*.28,
-   w*.09,.035,l*.22
-  );
- }
-
- if(spec.trim===4||spec.trim===9){
-
-  for(const a of [-1,1]){
+  for(const side of [-1,1]){
 
    box(
-    body,mats.metal,
-    a*w*.4,top+.09,(front+back)/2,
-    .06,.12,
-    Math.max(.4,back-front-l*.2)
+    body,
+    color,
+
+    side*w*.431,
+    h*.642,
+    l*.296,
+
+    .123,.189,l*.356
    );
   }
  }
 
- box(
-  body,mats.dark,
-  0,.43,-l*.5,
-  .92*w,.25,.12
- );
+ // Рейлинги.
 
- box(
-  body,mats.metal,
-  0,.37,l*.5,
-  w*.9,.14,.12
- );
+ if(tall&&spec.shape!=="pickup"){
 
- for(const a of [-1,1]){
+  for(const side of [-1,1]){
 
-  box(
-   body,mats.light,
-   a*w*.32,.66,-l*.503,
-   w*.23,.17,.08
-  );
+   box(
+    body,
+    winterChrome,
 
-  box(
-   body,mats.tail,
-   a*w*.34,.66,l*.503,
-   w*.20,.17,.08
-  );
+    side*w*.305,
+    h+.035,
+    .12,
 
-  box(
-   body,paint(spec.color),
-   a*w*.55,h*.73,-l*.15,
-   .22,.15,.32
-  );
- }
-
- const wheels=[];
- const r=spec.h>1.7?.43:.34;
-
- for(const a of [-1,1]){
-  for(const b of [-1,1]){
-
-   const pivot=new T.Group();
-
-   pivot.position.set(
-    a*w*.49,
-    r,
-    b*l*.34
+    .046,.055,l*.441
    );
-
-   g.add(pivot);
-
-   const roll=new T.Group();
-   pivot.add(roll);
-
-   mesh(
-    roll,wheelGeo,mats.rubber,
-    0,0,0,
-    .30,r,r
-   );
-
-   mesh(
-    roll,wheelGeo,mats.metal,
-    0,0,0,
-    .315,r*.61,r*.61
-   );
-
-   wheels.push({
-    pivot,
-    roll,
-    front:b===-1,
-    r
-   });
   }
  }
 
- const c={
-  g,
-  body,
-  wheels,
-  spec,
-  speed:0,
-  steer:0,
-  traffic,
-  axis:0,
-  direction:1
- };
+ // Колёса.
 
- vehicles.push(c);
+ const r=tall?.401:sport?.316:.347;
 
- return c;
-}
+ for(const side of [-1,1]){
 
-// =============================================
-//  СОХРАНЕНИЕ ПРОГРЕССА
-// =============================================
+  for(const direction of [-1,1]){
 
-let stage=0;
-let unlocked=false;
-let credits=400;
-let selected=0;
-let gadget=0;
-let night=false;
-let snowOn=false;
-let quality="medium";
+   c.wheels.push(
 
-try{
+    winterWheel(
+     c.g,
 
- const save=JSON.parse(
-  localStorage.getItem("palm9-save")||"null"
- );
+     side*w*.469,
+     direction*l*.319,
 
- if(save){
-
-  unlocked=!!save.unlocked;
-  stage=unlocked?3:0;
-
-  credits=Math.max(
-   0,
-   Number(save.credits)||400
-  );
-
-  selected=clamp(
-   Number(save.selected)||0,
-   0,119
-  )|0;
-
-  gadget=clamp(
-   Number(save.gadget)||0,
-   0,3
-  )|0;
-
-  quality=[
-   "low",
-   "medium",
-   "high"
-  ].includes(save.quality)
-   ?save.quality
-   :"medium";
- }
-
-}catch(e){}
-
-function save(){
-
- try{
-
-  localStorage.setItem(
-   "palm9-save",
-   JSON.stringify({
-    unlocked,
-    credits,
-    selected,
-    gadget,
-    quality
-   })
-  );
-
- }catch(e){}
-}
-
-let starter=createCar(
- catalog[selected],
- -40,65
-);
-
-let activeCar=null;
-
-// =============================================
-//  ГОРОДСКОЙ ТРАФИК
-// =============================================
-
-for(let i=0;i<22;i++){
-
- const axis=i%2;
- const dir=i%4<2?1:-1;
-
- const lane=
-  (Math.floor(i/2)%9-4)*GRID;
-
- const pos=
-  -550+((i*137)%1090);
-
- const c=createCar(
-  catalog[(i*17+10)%120],
-  axis?lane+dir*4.8:pos,
-  axis?pos:lane-dir*4.8,
-  axis
-   ?(dir>0?PI:0)
-   :(dir>0?-PI/2:PI/2),
-  true
- );
-
- c.axis=axis;
- c.direction=dir;
- c.speed=8+i%6;
-}
-
-// =============================================
-//  ПЕШЕХОДЫ
-// =============================================
-
-const peds=[];
-
-for(let i=0;i<20;i++){
-
- const g=new T.Group();
-
- const lane=
-  (i%8-4)*120+14;
-
- g.position.set(
-  lane,
-  0,
-  -500+(i*79)%990
- );
-
- scene.add(g);
-
- mesh(
-  g,sphereGeo,
-  standard(
-   pick([
-    0xa96a5f,
-    0x566d8b,
-    0x688467,
-    0xd4ac55
-   ])
-  ),
-  0,1.22,0,
-  .25,.52,.19,
-  false
- );
-
- mesh(
-  g,sphereGeo,skin,
-  0,1.9,0,
-  .18,.22,.18,
-  false
- );
-
- const pair=[];
-
- for(const x of [-.11,.11]){
-
-  const a=new T.Group();
-
-  a.position.set(x,.82,0);
-
-  g.add(a);
-
-  box(
-   a,pants,
-   0,-.35,0,
-   .17,.7,.2,
-   false
-  );
-
-  pair.push(a);
- }
-
- peds.push({
-  g,
-  pair,
-  phase:rnd(0,TAU),
-  dir:i%2?1:-1
- });
-}
-
-// =============================================
-//  МАРКЕРЫ МИССИЙ
-// =============================================
-
-function marker(p,color,r=2){
-
- const g=new T.Group();
-
- g.position.copy(p);
-
- const m=new T.MeshBasicMaterial({
-  color,
-  transparent:true,
-  opacity:.82,
-  depthWrite:false
- });
-
- const ring=new T.Mesh(
-  new T.TorusGeometry(r,.13,8,40),
-  m
- );
-
- ring.rotation.x=-PI/2;
- g.add(ring);
-
- const pole=new T.Mesh(
-  new T.CylinderGeometry(
-   r*.65,r*.65,
-   2.8,32,1,true
-  ),
-  new T.MeshBasicMaterial({
-   color,
-   transparent:true,
-   opacity:.10,
-   depthWrite:false,
-   side:T.DoubleSide
-  })
- );
-
- pole.position.y=1.4;
-
- g.add(pole);
- scene.add(g);
-
- return g;
-}
-
-const tutorialMark=marker(
- TRAIN,0xffd25c
-);
-
-const finishMark=marker(
- FINISH,0x66ffc8,3
-);
-
-marker(
- V(garagePoint.x,.24,garagePoint.z),
- 0x6ab8ff
-);
-
-marker(
- V(shopPoint.x,.24,shopPoint.z),
- 0xcb9bff
-);
-
-marker(
- V(liftPoint.x,.35,liftPoint.z),
- 0x8be8ff
-);
-
-marker(
- V(liftPoint.x,FLOOR+.15,liftPoint.z),
- 0x8be8ff
-);
-
-marker(
- V(flightPoint.x,FLOOR+.15,flightPoint.z),
- 0xffcf78
-);
-
-// =============================================
-//  СВЕТОВЫЕ ГАДЖЕТЫ И МИШЕНИ
-// =============================================
-
-const targets=[];
-
-for(let i=0;i<6;i++){
-
- const p=V(
-  161+i*7,
-  2.5,
-  -39
- );
-
- const o=mesh(
-  scene,
-  sphereGeo,
-  new T.MeshBasicMaterial({
-   color:0x6deaff
-  }),
-  p.x,p.y,p.z,
-  .8,.8,.8,
-  false
- );
-
- targets.push({
-  o,
-  cool:0
- });
-}
-
-const gadgets=[
- "Световой маяк",
- "Полярное сияние",
- "Звёздный проектор",
- "Кристальный луч"
-];
-
-const gadgetColors=[
- 0x69edff,
- 0xc0a1ff,
- 0xffd068,
- 0x72ffd0
-];
-
-const effects=[];
-
-function activateGadget(){
-
- if(
-  !unlocked||
-  activeCar||
-  flight||
-  elevator||
-  !$("panel").hidden
- )return;
-
- const t=targets.filter(t=>
-  t.cool===0&&
-  dist(player.position,t.o.position)<12&&
-  Math.abs(
-   player.position.y-t.o.position.y
-  )<6
- ).sort((a,b)=>
-  dist(player.position,a.o.position)-
-  dist(player.position,b.o.position)
- )[0];
-
- if(!t){
-
-  notify(
-   "Световые мишени находятся в парке."
-  );
-
-  return;
- }
-
- t.cool=3;
-
- t.o.material.color.setHex(
-  gadgetColors[gadget]
- );
-
- credits+=35;
-
- save();
-
- notify("+35 за световое шоу");
-
- const origin=player.position.clone().add(
-  V(0,1.5,0)
- );
-
- const end=t.o.position.clone();
-
- const line=new T.Line(
-  new T.BufferGeometry().setFromPoints([
-   origin,end
-  ]),
-  new T.LineBasicMaterial({
-   color:gadgetColors[gadget],
-   transparent:true,
-   opacity:1
-  })
- );
-
- scene.add(line);
-
- effects.push({
-  line,
-  t:.55
- });
-}
-
-// =============================================
-//  ВОЗДУШНЫЙ ТУР
-// =============================================
-
-const canopy=new T.Group();
-
-player.add(canopy);
-canopy.visible=false;
-
-mesh(
- canopy,
- new T.SphereGeometry(
-  1,24,12,
-  0,TAU,
-  0,PI*.48
- ),
- new T.MeshBasicMaterial({
-  color:0xffb067,
-  side:T.DoubleSide
- }),
- 0,4.5,0,
- 3.4,1.9,2.1,
- false
-);
-
-for(const x of [-2.5,2.5]){
-
- const line=new T.Line(
-  new T.BufferGeometry().setFromPoints([
-   V(x,4.6,0),
-   V(.3*Math.sign(x),1.7,0)
-  ]),
-  new T.LineBasicMaterial({
-   color:0xffffff
-  })
- );
-
- canopy.add(line);
-}
-
-let elevator=null;
-let flight=null;
-let zone="ground";
-let noticeTime=0;
-
-function notify(s){
-
- $("notice").textContent=s;
- $("notice").style.display="block";
-
- noticeTime=3.5;
-}
-
-// =============================================
-//  ФУНКЦИОНАЛ ЛИФТА
-// =============================================
-
-function startLift(){
-
- if(elevator||flight||activeCar)return;
-
- const to=
-  zone==="deck"?0:FLOOR;
-
- lift.position.y=player.position.y;
-
- elevator={
-  from:lift.position.y,
-  to,
-  t:0
- };
-
- player.position.set(
-  liftPoint.x,
-  lift.position.y,
-  liftPoint.z
- );
-
- jumpY=jumpV=0;
-
- zone="lift";
-
- $("floor").hidden=false;
-}
-
-function stepLift(dt){
-
- elevator.t+=dt/7;
-
- const q=clamp(elevator.t,0,1);
- const e=q*q*(3-2*q);
-
- lift.position.y=lerp(
-  elevator.from,
-  elevator.to,
-  e
- );
-
- player.position.y=lift.position.y;
-
- $("floor").textContent=
-  "ЭТАЖ "+
-  clamp(
-   Math.round(
-    lift.position.y/FLOOR*66
-   )+1,
-   1,67
-  );
-
- if(q>=1){
-
-  zone=elevator.to>0
-   ?"deck"
-   :"ground";
-
-  elevator=null;
-
-  $("floor").hidden=true;
-
-  player.position.x=liftPoint.x-4;
-
-  if(zone==="deck"){
-   targetYaw=-PI/2;
-   playerYaw=-PI/2;
+     r,
+     direction===-1,
+     detailed
+    )
+   );
   }
+ }
 
-  notify(
-   zone==="deck"
-    ?"67 этаж — панорама Palm Coast"
-    :"Лобби Skyline"
-  );
+ c.g.position.y=.12;
+
+ c.speed=0;
+ c.steer=0;
+
+ c.winterThrottle=0;
+ c.winterReverseDelay=0;
+
+ c.winterWheelBase=l*.638;
+
+ c.winterRoll=0;
+ c.winterPitch=0;
+}
+
+// Обновляем существующие машины.
+
+for(const car95 of vehicles){
+
+ const previousSpeed=car95.speed;
+
+ winterUpgradeCar(car95);
+
+ if(car95.traffic){
+
+  car95.speed=previousSpeed;
  }
 }
 
-function startFlight(){
+// Обновляем будущие машины из автосалона.
 
- flight={
-  t:0,
-  offset:0
- };
+const originalCreateCar95=createCar;
 
- zone="flight";
- canopy.visible=true;
-
- jumpY=jumpV=0;
-
- player.position.set(
-  tx,FLOOR,tz+23
- );
-
- targetYaw=0;
-
- notify(
-  "Небесный тур: A / D — обзор маршрута"
- );
-}
-
-function stepFlight(dt){
-
- flight.t+=dt/24;
-
- flight.offset=damp(
-  flight.offset,
-  (
-   (keys.KeyD?1:0)-
-   (keys.KeyA?1:0)
-  )*30,
-  2,dt
- );
-
- const q=clamp(flight.t,0,1);
- const e=q*q*(3-2*q);
-
- player.position.set(
-  lerp(tx,landing.x,e)+
-   Math.sin(q*PI)*flight.offset,
-
-  lerp(FLOOR,0,e),
-
-  lerp(tz+23,landing.z,e)+
-   Math.sin(q*PI)*105
- );
-
- playerYaw=-PI/2;
-
- if(q>=1){
-
-  player.position.copy(landing);
-
-  zone="ground";
-  flight=null;
-  canopy.visible=false;
-
-  credits+=150;
-
-  save();
-
-  notify(
-   "Небесный тур завершён: +150"
-  );
- }
-}
-
-// =============================================
-//  ОБУЧАЮЩИЕ МИССИИ
-// =============================================
-
-function mission(){
-
- const h=$("heading");
- const t=$("task");
-
- if(stage===0){
-
-  h.textContent="Обучение · 1/3";
-
-  t.textContent=
-   "Дойди до жёлтой отметки.";
-
- }else if(stage===1){
-
-  h.textContent="Обучение · 2/3";
-
-  t.textContent=
-   "Подойди к красной машине и нажми E.";
-
- }else if(stage===2){
-
-  h.textContent="Обучение · 3/3";
-
-  t.textContent=
-   "Доедь до зелёного кольца.";
-
- }else{
-
-  h.textContent="Открытый мир";
-
-  t.textContent=
-   "Посети Skyline 67, автосалон, Lumen или зимний парк.";
- }
-
- tutorialMark.visible=stage===0;
- finishMark.visible=stage===2;
-}
-
-// =============================================
-//  ИНТЕРФЕЙС
-// =============================================
-
-function panel(title,text){
-
- $("panelTitle").textContent=title;
- $("panelText").textContent=text;
-
- $("items").replaceChildren();
-
- $("panel").hidden=false;
-
- clearKeys();
-}
-
-function item(
- title,
- description,
- button,
- action,
- color
+createCar=function(
+ spec,x,z,yaw=0,traffic=false
 ){
 
- const card=document.createElement("div");
- card.className="item";
-
- const h=document.createElement("strong");
-
- if(color!==undefined){
-
-  const sw=document.createElement("span");
-
-  sw.className="swatch";
-
-  sw.style.background=
-   "#"+
-   color.toString(16).padStart(6,"0");
-
-  h.append(
-   sw,
-   document.createTextNode(" ")
-  );
- }
-
- h.append(
-  document.createTextNode(title)
+ const c=originalCreateCar95(
+  spec,x,z,yaw,traffic
  );
 
- const p=document.createElement("p");
- p.textContent=description;
+ winterUpgradeCar(c);
 
- const b=document.createElement("button");
+ return c;
+};
 
- b.textContent=button;
- b.onclick=action;
+// ==========================================
+// НОВАЯ ФИЗИКА АВТОМОБИЛЯ
+// ==========================================
 
- card.append(h,p,b);
+function winterCarBlocked(c,x,z,yaw){
 
- $("items").append(card);
+ const length=c.spec.l;
+ const width=c.spec.w;
 
- return b;
-}
+ const forwardX=-Math.sin(yaw);
+ const forwardZ=-Math.cos(yaw);
 
-function closePanel(){
+ const rightX=Math.cos(yaw);
+ const rightZ=-Math.sin(yaw);
 
- $("panel").hidden=true;
+ const halfLength=length*.405;
+ const halfWidth=width*.393;
 
- clearKeys();
-}
+ const points=[
+  [0,0],
+  [halfLength,halfWidth],
+  [halfLength,-halfWidth],
+  [-halfLength,halfWidth],
+  [-halfLength,-halfWidth]
+ ];
 
-$("close").onclick=closePanel;
+ for(const [a,b] of points){
 
-// =============================================
-//  НАСТРОЙКИ ГРАФИКИ
-// =============================================
+  const px=
+   x+forwardX*a+rightX*b;
 
-function setQuality(q){
-
- quality=q;
-
- const high=q==="high";
- const low=q==="low";
-
- renderer.setPixelRatio(
-  Math.min(
-   devicePixelRatio,
-   high?1.75:low?.8:1.15
-  )
- );
-
- renderer.setSize(
-  innerWidth,
-  innerHeight
- );
-
- renderer.shadowMap.enabled=!low;
-
- sun.shadow.mapSize.set(
-  high?2048:1024,
-  high?2048:1024
- );
-
- if(sun.shadow.map){
-
-  sun.shadow.map.dispose();
-  sun.shadow.map=null;
- }
-
- sun.shadow.needsUpdate=true;
-
- clouds.forEach((c,i)=>{
-  c.visible=!low||i%3===0;
- });
-
- save();
-}
-
-function settings(){
-
- panel(
-  "Настройки",
-  "Выбери качество под свой компьютер."
- );
-
- for(const [q,n,d] of [
-  [
-   "low",
-   "Низкое",
-   "Без динамических теней, меньше облаков."
-  ],
-  [
-   "medium",
-   "Среднее",
-   "Тени и баланс качества."
-  ],
-  [
-   "high",
-   "Высокое",
-   "Чёткие тени и повышенное разрешение."
-  ]
- ]){
-
-  item(
-   n,
-   d,
-   quality===q?"Выбрано":"Выбрать",
-   ()=>{
-    setQuality(q);
-    settings();
-   }
-  );
- }
-
- item(
-  "Время суток",
-  night?"Ночь":"День",
-  "Переключить",
-  ()=>{
-   setNight(!night);
-   settings();
-  }
- );
-
- item(
-  "Зимняя погода",
-  snowOn?"Снег включён":"Снег выключен",
-  "Переключить",
-  ()=>{
-   snowOn=!snowOn;
-   snow.visible=snowOn;
-   settings();
-  }
- );
-
- item(
-  "Возврат",
-  "Вернуться на стартовую площадку.",
-  "Вернуться",
-  ()=>{
-   resetPosition();
-   closePanel();
-  }
- );
-}
-
-// =============================================
-//  МЕНЮ АВТОСАЛОНА
-// =============================================
-
-function showroom(){
-
- panel(
-  "Afterglow Motors",
-  "120 комплектаций · 12 типов кузова × 10 комплектаций. Выбор бесплатный."
- );
-
- for(const c of catalog){
-
-  item(
-   c.name,
-
-   c.type+" · "+
-    Math.round(c.max*3.6)+
-    " км/ч",
-
-   selected===c.id
-    ?"Выбран"
-    :"Получить",
-
-   ()=>{
-
-    selected=c.id;
-
-    if(starter){
-
-     scene.remove(starter.g);
-
-     vehicles.splice(
-      vehicles.indexOf(starter),
-      1
-     );
-    }
-
-    starter=createCar(
-     c,
-     garagePoint.x+8,
-     garagePoint.z,
-     0
-    );
-
-    save();
-    closePanel();
-
-    notify(
-     c.name+" ждёт на парковке"
-    );
-   },
-
-   c.color
-  );
- }
-}
-
-// =============================================
-//  МЕНЮ МАГАЗИНА
-// =============================================
-
-function shop(){
-
- panel(
-  "Lumen Gadgets",
-  "Фантастические световые устройства для шоу на мишенях в зимнем парке. Игровые монеты."
- );
-
- gadgets.forEach((name,i)=>{
-
-  item(
-   name,
-
-   i===0
-    ?"Базовый гаджет"
-    :(i*100)+" монет",
-
-   gadget===i
-    ?"Выбран"
-    :"Выбрать",
-
-   ()=>{
-
-    if(gadget!==i&&credits<i*100){
-
-     notify("Не хватает монет");
-     return;
-    }
-
-    if(gadget!==i){
-
-     credits-=i*100;
-     gadget=i;
-
-     save();
-    }
-
-    closePanel();
-
-    notify(name+" · G в парке");
-   },
-
-   gadgetColors[i]
-  );
- });
-}
-
-// =============================================
-//  ДЕНЬ И НОЧЬ
-// =============================================
-
-function setNight(v){
-
- night=v;
-
- sky.material.uniforms.night.value=v?1:0;
-
- ocean.material.uniforms.night.value=v?1:0;
-
- sun.intensity=v?.15:1.75;
- hemi.intensity=v?.62:.98;
-
- scene.fog.color.setHex(
-  v?0x26374d:0xc5ddec
- );
-
- renderer.toneMappingExposure=
-  v?1.05:1.04;
-}
-
-// =============================================
-//  УПРАВЛЕНИЕ
-// =============================================
-
-const keys={};
-
-let dragging=false;
-
-let targetYaw=0;
-let camYaw=0;
-
-let targetPitch=.29;
-let camPitch=.29;
-
-let targetDistance=8;
-let camDistance=8;
-
-let first=false;
-let lastOrbit=0;
-
-function clearKeys(){
-
- for(const k in keys){
-  keys[k]=false;
- }
-
- dragging=false;
-}
-
-const canvas=renderer.domElement;
-
-canvas.addEventListener(
- "contextmenu",
- e=>e.preventDefault()
-);
-
-canvas.addEventListener(
- "pointerdown",
- e=>{
-
-  if(e.button===2){
-
-   dragging=true;
-   lastOrbit=3;
-
-   canvas.setPointerCapture(
-    e.pointerId
-   );
-  }
- }
-);
-
-canvas.addEventListener(
- "pointermove",
- e=>{
-
-  if(dragging){
-
-   targetYaw-=
-    e.movementX*.0028;
-
-   targetPitch=clamp(
-    targetPitch+e.movementY*.0023,
-    -.12,
-    1.15
-   );
-
-   lastOrbit=3;
-  }
- }
-);
-
-canvas.addEventListener(
- "pointerup",
- ()=>dragging=false
-);
-
-canvas.addEventListener(
- "pointercancel",
- ()=>dragging=false
-);
-
-canvas.addEventListener(
- "lostpointercapture",
- ()=>dragging=false
-);
-
-canvas.addEventListener(
- "wheel",
- e=>{
-
-  e.preventDefault();
-
-  targetDistance=clamp(
-   targetDistance+e.deltaY*.008,
-   3.5,
-   17
-  );
- },
- {passive:false}
-);
-
-window.addEventListener(
- "blur",
- clearKeys
-);
-
-window.addEventListener(
- "keydown",
- e=>{
-
-  if([
-   "Space",
-   "ArrowUp",
-   "ArrowDown",
-   "ArrowLeft",
-   "ArrowRight"
-  ].includes(e.code)){
-   e.preventDefault();
-  }
+  const pz=
+   z+forwardZ*a+rightZ*b;
 
   if(
-   e.code==="Escape"&&
-   !e.repeat
+   px<-610||
+   px>628||
+   pz<-608||
+   pz>608
   ){
-
-   if($("panel").hidden){
-    settings();
-   }else{
-    closePanel();
-   }
-
-   return;
+   return true;
   }
 
-  if(!$("panel").hidden)return;
-
-  keys[e.code]=true;
-
-  if(e.repeat)return;
-
-  if(e.code==="KeyE"){
-   enterExit();
-  }
-
-  if(e.code==="KeyF"){
-   interact();
-  }
-
-  if(e.code==="KeyV"){
-   first=!first;
-  }
-
-  if(e.code==="KeyN"){
-   setNight(!night);
-  }
-
-  if(e.code==="KeyG"){
-   activateGadget();
-  }
-
-  if(
-   e.code==="Space"&&
-   !activeCar&&
-   !elevator&&
-   !flight&&
-   jumpY<=.01
-  ){
-   jumpV=6.2;
-  }
- }
-);
-
-window.addEventListener(
- "keyup",
- e=>keys[e.code]=false
-);
-
-// =============================================
-//  ПОСАДКА В АВТОМОБИЛЬ
-// =============================================
-
-function enterExit(){
-
- if(
-  elevator||
-  flight||
-  zone!=="ground"
- )return;
-
- if(activeCar){
-
-  const c=activeCar;
-
-  if(Math.abs(c.speed)>2.5){
-
-   notify("Останови автомобиль");
-
-   return;
-  }
-
-  const side=V(
-   Math.cos(c.g.rotation.y),
-   0,
-   -Math.sin(c.g.rotation.y)
-  );
-
-  let p=c.g.position.clone()
-   .addScaledVector(side,2.5);
-
-  if(blocked(p.x,p.z,.5)){
-
-   p=c.g.position.clone()
-    .addScaledVector(side,-2.5);
-  }
-
-  if(blocked(p.x,p.z,.5)){
-
-   notify("Нет места для выхода");
-
-   return;
-  }
-
-  player.position.set(
-   p.x,0,p.z
-  );
-
-  player.visible=true;
-  activeCar=null;
-  first=false;
-  c.speed=0;
-
-  return;
- }
-
- if(stage===0)return;
-
- const c=vehicles.filter(c=>
-  !c.traffic&&
-  dist(c.g.position,player.position)<4.5
- ).sort((a,b)=>
-  dist(a.g.position,player.position)-
-  dist(b.g.position,player.position)
- )[0];
-
- if(!c)return;
-
- activeCar=c;
-
- player.visible=false;
-
- jumpY=jumpV=0;
-
- targetYaw=c.g.rotation.y;
-
- first=false;
-
- if(stage===1){
-
-  stage=2;
-  mission();
- }
-}
-
-// =============================================
-//  ВЗАИМОДЕЙСТВИЕ С ГОРОДОМ
-// =============================================
-
-function interact(){
-
- if(
-  !unlocked||
-  activeCar||
-  elevator||
-  flight
- )return;
-
- if(zone==="deck"){
-
-  if(dist(player.position,liftPoint)<5){
-
-   startLift();
-
-   return;
-  }
-
-  if(dist(player.position,flightPoint)<5){
-
-   startFlight();
-
-   return;
-  }
-
-  return;
- }
-
- if(dist(player.position,liftPoint)<5){
-
-  startLift();
-
-  return;
- }
-
- if(dist(player.position,garagePoint)<6){
-
-  showroom();
-
-  return;
- }
-
- if(dist(player.position,shopPoint)<6){
-
-  shop();
-
-  return;
- }
-}
-
-function resetPosition(){
-
- if(elevator){
-
-  elevator=null;
-
-  $("floor").hidden=true;
- }
-
- if(flight){
-
-  flight=null;
-
-  canopy.visible=false;
- }
-
- if(activeCar){
-
-  activeCar.speed=0;
-  activeCar=null;
- }
-
- zone="ground";
-
- player.visible=true;
- player.position.copy(START);
-
- jumpY=jumpV=0;
-
- lift.position.y=0;
-
- first=false;
-
- targetYaw=0;
-}
-
-// =============================================
-//  ФИЗИКА ПЕРСОНАЖА
-// =============================================
-
-function updatePlayer(dt){
-
- const f=
-  (keys.KeyW?1:0)-
-  (keys.KeyS?1:0);
-
- const s=
-  (keys.KeyD?1:0)-
-  (keys.KeyA?1:0);
-
- const x=
-  Math.cos(camYaw)*s-
-  Math.sin(camYaw)*f;
-
- const z=
-  -Math.sin(camYaw)*s-
-  Math.cos(camYaw)*f;
-
- const len=Math.hypot(x,z);
-
- const run=
-  keys.ShiftLeft||
-  keys.ShiftRight;
-
- let moving=len>0;
-
- if(moving){
-
-  const sp=run?8.3:4.7;
-
-  const dx=x/len*sp*dt;
-  const dz=z/len*sp*dt;
-
-  playerYaw=Math.atan2(-x,-z);
-
-  if(zone==="deck"){
-
-   player.position.x=clamp(
-    player.position.x+dx,
-    tx-22.8,
-    tx+22.8
-   );
-
-   player.position.z=clamp(
-    player.position.z+dz,
-    tz-19.8,
-    tz+19.8
-   );
-
-  }else{
-
-   resolveMove(
-    player.position,
-    dx,dz,.48
-   );
-
-   if(!unlocked){
-
-    player.position.x=clamp(
-     player.position.x,
-     -105,-15
-    );
-
-    player.position.z=clamp(
-     player.position.z,
-     14,106
-    );
-   }
-  }
- }
-
- if(jumpV!==0||jumpY>0){
-
-  jumpV-=17*dt;
-
-  jumpY=Math.max(
-   0,
-   jumpY+jumpV*dt
-  );
-
-  if(jumpY===0){
-   jumpV=0;
-  }
- }
-
- pose(
-  dt,
-  moving,
-  run
- );
-
- if(
-  stage===0&&
-  dist(player.position,TRAIN)<2.8
- ){
-
-  stage=1;
-
-  mission();
-
-  notify(
-   "Отлично! Найди машину."
-  );
- }
-
- if(
-  unlocked&&
-  zone==="ground"
- ){
-
-  for(const g of gifts){
+  if(!unlocked){
 
    if(
-    g.visible&&
-    dist(player.position,g.position)<2.1
+    px<-105||
+    px>-15||
+    pz<14||
+    pz>106
    ){
-
-    g.visible=false;
-
-    credits+=50;
-
-    save();
-
-    notify("Подарок: +50");
+    return true;
    }
   }
- }
-}
 
-// =============================================
-//  ФИЗИКА АВТОМОБИЛЕЙ
-// =============================================
+  if(blocked(px,pz,.16)){
 
-function spin(c,dt){
-
- for(const w of c.wheels){
-
-  if(w.front){
-   w.pivot.rotation.y=c.steer;
+   return true;
   }
-
-  w.roll.rotation.x-=
-   c.speed*dt/w.r;
  }
+
+ return false;
 }
 
-function updateCar(dt){
+updateCar=function(dt){
+
+ if(!activeCar)return;
 
  const c=activeCar;
 
- const w=keys.KeyW;
- const s=keys.KeyS;
+ const steps=Math.max(
+  1,
+  Math.ceil(dt/.012)
+ );
 
- const steer=
+ const step=dt/steps;
+
+ const forward=!!keys.KeyW;
+ const backward=!!keys.KeyS;
+
+ const steering=
   (keys.KeyA?1:0)-
   (keys.KeyD?1:0);
 
- // Разгон и торможение.
+ for(let i=0;i<steps;i++){
 
- if(w&&!s){
+  const oldSpeed=c.speed;
 
-  c.speed+=dt*
-   (
-    c.speed<0
-     ?22
-     :c.spec.acc
-   );
+  // Плавная работа двигателя.
 
- }else if(s&&!w){
+  if(forward&&!backward){
 
-  c.speed-=dt*
-   (
-    c.speed>0
-     ?24
-     :7
-   );
+   c.winterReverseDelay=0;
 
- }else{
+   if(c.speed<0){
 
-  c.speed*=Math.exp(-1.25*dt);
- }
+    c.speed=Math.min(
+     0,
+     c.speed+22*step
+    );
 
- if(keys.Space){
+   }else{
 
-  c.speed*=Math.exp(-7*dt);
- }
+    const ratio=clamp(
+     c.speed/c.spec.max,
+     0,1
+    );
 
- c.speed=clamp(
-  c.speed,
-  -8,
-  c.spec.max
- );
+    const power=
+     c.spec.acc*
+     (1-.68*ratio*ratio);
 
- if(Math.abs(c.speed)<.035){
-  c.speed=0;
- }
+    c.speed+=power*step;
+   }
 
- // Чем выше скорость, тем меньше угол руля.
+  }else if(backward&&!forward){
 
- c.steer=damp(
-  c.steer,
+   if(c.speed>.02){
 
-  steer*lerp(
-   .54,
-   .18,
+    c.speed=Math.max(
+     0,
+     c.speed-21*step
+    );
+
+    c.winterReverseDelay=.27;
+
+   }else{
+
+    c.winterReverseDelay=Math.max(
+     0,
+     c.winterReverseDelay-step
+    );
+
+    if(c.winterReverseDelay===0){
+
+     c.speed-=5.9*step;
+    }
+   }
+
+  }else{
+
+   c.winterReverseDelay=0;
+
+   const resistance=
+    1.15+
+    Math.abs(c.speed)*.074+
+    c.speed*c.speed*.0019;
+
+   c.speed=
+    Math.sign(c.speed)*
+    Math.max(
+     0,
+     Math.abs(c.speed)-resistance*step
+    );
+  }
+
+  if(keys.Space){
+
+   c.speed=
+    Math.sign(c.speed)*
+    Math.max(
+     0,
+     Math.abs(c.speed)-29*step
+    );
+  }
+
+  c.speed=clamp(
+   c.speed,
+   -7.5,
+   c.spec.max
+  );
+
+  if(
+   Math.abs(c.speed)<.018&&
+   !forward&&
+   !backward
+  ){
+   c.speed=0;
+  }
+
+  // Угол поворота зависит от скорости.
+
+  const speedAbs=Math.abs(c.speed);
+
+  const maxSteer=
+   .105+
+   .425/
+   (1+speedAbs*speedAbs*.006);
+
+  c.steer=damp(
+   c.steer,
+   steering*maxSteer,
+   steering===0?10:7.5,
+   step
+  );
+
+  const yaw=c.g.rotation.y;
+
+  const yawRate=
+   c.speed/
+   c.winterWheelBase*
+   Math.tan(c.steer);
+
+  const turn=
    clamp(
-    Math.abs(c.speed)/c.spec.max,
-    0,1
+    yawRate,
+    -1.32,
+    1.32
+   )*step;
+
+  const nextYaw=yaw+turn;
+
+  const travelYaw=
+   yaw+turn*.5;
+
+  const nextX=
+   c.g.position.x-
+   Math.sin(travelYaw)*
+   c.speed*step;
+
+  const nextZ=
+   c.g.position.z-
+   Math.cos(travelYaw)*
+   c.speed*step;
+
+  if(
+   !winterCarBlocked(
+    c,
+    nextX,
+    nextZ,
+    nextYaw
    )
-  ),
+  ){
 
-  8,
-  dt
- );
+   c.g.position.x=nextX;
+   c.g.position.z=nextZ;
 
- const old=c.g.position.clone();
+   c.g.rotation.y=nextYaw;
 
- const oldYaw=c.g.rotation.y;
+  }else{
 
- c.g.rotation.y+=
-  c.speed/(c.spec.l*.63)*
-  Math.tan(c.steer)*dt;
+   c.speed=0;
+  }
 
- const yaw=c.g.rotation.y;
+  // Подвеска и наклон кузова.
 
- // Направление движения совпадает с кузовом.
+  const acceleration=
+   (c.speed-oldSpeed)/
+   Math.max(step,.001);
 
- const dx=
-  -Math.sin(yaw)*
-  c.speed*dt;
-
- const dz=
-  -Math.cos(yaw)*
-  c.speed*dt;
-
- if(!resolveMove(c.g.position,dx,dz,.97)){
-
-  c.speed*=.23;
-
-  c.g.rotation.y=oldYaw;
- }
-
- if(!unlocked){
-
-  c.g.position.x=clamp(
-   c.g.position.x,
-   -105,-15
+  c.winterPitch=damp(
+   c.winterPitch,
+   clamp(
+    acceleration*.0021,
+    -.039,.029
+   ),
+   6,step
   );
 
-  c.g.position.z=clamp(
-   c.g.position.z,
-   14,106
+  c.winterRoll=damp(
+   c.winterRoll,
+   clamp(
+    -yawRate*c.speed*.0023,
+    -.052,.052
+   ),
+   5.5,step
   );
+
+  c.body.rotation.z=
+   c.winterRoll;
+
+  c.body.rotation.x=
+   c.winterPitch;
+
+  spin(c,step);
  }
 
- if(dist(old,c.g.position)<.001){
-
-  c.speed*=.8;
- }
-
- // Мягкий наклон кузова.
-
- c.body.rotation.z=damp(
-  c.body.rotation.z,
-
-  -c.steer*
-  Math.min(
-   Math.abs(c.speed)/15,
-   1
-  )*.07,
-
-  5,
-  dt
- );
-
- spin(c,dt);
+ // Завершение обучения.
 
  if(
   stage===2&&
@@ -3857,107 +1708,1151 @@ function updateCar(dt){
   stage=3;
   unlocked=true;
 
+  c.speed=0;
+
   credits+=200;
 
   mission();
   save();
 
   panel(
-   "Обучение пройдено",
-   "Город открыт. Исследуй новые районы, Skyline 67 и автосалон."
+   "Обучение завершено",
+   "Добро пожаловать в зимний Palm Coast! "+
+   "Посети автосалон и башню Skyline 670."
+  );
+ }
+};
+
+// ==========================================
+// ИСПРАВЛЕНИЕ ПОСАДКИ И ВЫХОДА
+// ==========================================
+
+const originalEnterExit95=enterExit;
+
+enterExit=function(){
+
+ const before=activeCar;
+
+ originalEnterExit95();
+
+ if(activeCar&&!before){
+
+  activeCar.winterReverseDelay=0;
+
+  activeCar.steer=0;
+
+  targetYaw=activeCar.g.rotation.y;
+
+  lastOrbit=0;
+
+  targetPitch=.245;
+
+  targetDistance=6.9;
+
+  clearKeys();
+ }
+
+ if(before&&!activeCar){
+
+  before.speed=0;
+
+  before.steer=0;
+
+  before.body.rotation.set(0,0,0);
+
+  targetDistance=6.4;
+
+  targetPitch=.245;
+
+  winterPreviousPosition.copy(
+   player.position
+  );
+
+  winterWalking=0;
+
+  clearKeys();
+ }
+};
+
+// ==========================================
+// НОВОГОДНЯЯ АТМОСФЕРА
+// ==========================================
+
+snowOn=true;
+snow.visible=true;
+
+snow.material.size=.105;
+snow.material.opacity=.78;
+
+scene.fog.color.setHex(0xc5d5e5);
+
+hemi.color.setHex(0xd8eaff);
+hemi.groundColor.setHex(0x9ca6b7);
+
+sun.color.setHex(0xffdfb0);
+
+const winterSnowMaterial=
+ winterMaterial(0xe4edf5,.96);
+
+const winterPineMaterial=
+ winterMaterial(0x184b38,.91);
+
+const winterPineLight=
+ winterMaterial(0x27664c,.94);
+
+const winterLights=[
+ winterRed,
+ winterBlue,
+ winterGold,
+ winterGreen,
+ winterWhite
+];
+
+function winterPine(x,z,height=8){
+
+ B(
+  mats.trunk,
+  x,height*.16,z,
+  height*.065,
+  height*.32,
+  height*.065
+ );
+
+ for(let i=0;i<4;i++){
+
+  const radius=
+   height*(.29-i*.047);
+
+  const y=
+   height*(.32+i*.17);
+
+  batch(
+   coneGeo,
+   i%2
+    ?winterPineMaterial
+    :winterPineLight,
+
+   x,y,z,
+
+   radius,
+   height*.41,
+   radius
+  );
+
+  batch(
+   coneGeo,
+   winterSnowMaterial,
+
+   x,y+height*.065,z,
+
+   radius*.74,
+   height*.30,
+   radius*.74
+  );
+ }
+
+ batch(
+  sphereGeo,
+  winterGold,
+
+  x,height*1.04,z,
+
+  .23,.23,.23
+ );
+}
+
+// Ёлки возле стартовой площадки.
+
+for(let i=0;i<5;i++){
+
+ winterPine(
+  -102,
+  26+i*17,
+  6.4+i*.44
+ );
+
+ winterPine(
+  -18,
+  26+i*17,
+  7.1+i*.36
+ );
+}
+
+// Ёлки возле главной башни.
+
+for(const side of [-1,1]){
+
+ winterPine(
+  tx+side*28,
+  tz+25,
+  12
+ );
+
+ winterPine(
+  tx+side*34,
+  tz-22,
+  10
+ );
+}
+
+// Праздничные деревья в городе.
+
+for(let i=-4;i<=4;i++){
+
+ for(let j=-4;j<=4;j++){
+
+  if((i+j)%3!==0)continue;
+
+  winterPine(
+   i*120+15,
+   j*120+15,
+   5.8+random()*3
   );
  }
 }
 
-// =============================================
-//  ОБНОВЛЕНИЕ ТРАФИКА
-// =============================================
+// ==========================================
+// ГИРЛЯНДЫ
+// ==========================================
 
-function trafficStep(dt){
+function winterGarland(
+ x1,z1,x2,z2,
+ height,
+ count=18
+){
 
- for(const c of vehicles){
+ const points=[];
 
-  if(!c.traffic)continue;
+ for(let i=0;i<=count;i++){
 
-  const p=c.g.position;
+  const t=i/count;
 
-  if(c.axis){
+  const x=lerp(x1,x2,t);
+  const z=lerp(z1,z2,t);
 
-   p.z+=c.direction*c.speed*dt;
+  const y=
+   height-
+   Math.sin(t*PI)*1.15;
 
-   if(Math.abs(p.z)>602){
+  points.push(V(x,y,z));
 
-    p.z=-Math.sign(p.z)*600;
-   }
+  batch(
+   sphereGeo,
 
-  }else{
+   winterLights[
+    i%winterLights.length
+   ],
 
-   p.x+=c.direction*c.speed*dt;
+   x,y-.085,z,
 
-   if(Math.abs(p.x)>602){
-
-    p.x=-Math.sign(p.x)*600;
-   }
-  }
-
-  spin(c,dt);
-
-  c.g.visible=
-   dist(
-    p,
-    activeCar
-     ?activeCar.g.position
-     :player.position
-   )<
-   (
-    quality==="low"?160:360
-   )||
-   zone==="deck"||
-   !!flight;
+   .112,.152,.112
+  );
  }
 
- for(const a of peds){
+ const wire=new T.Line(
+  new T.BufferGeometry()
+   .setFromPoints(points),
 
-  a.g.position.z+=
-   a.dir*1.25*dt;
+  new T.LineBasicMaterial({
+   color:0x293d39
+  })
+ );
 
-  if(Math.abs(a.g.position.z)>585){
+ scene.add(wire);
+}
 
-   a.dir*=-1;
-  }
+for(let i=-4;i<=4;i++){
 
-  a.g.rotation.y=
-   a.dir>0?PI:0;
+ const z=i*120;
 
-  a.phase+=dt*6;
+ for(let k=-2;k<=2;k++){
 
-  a.pair[0].rotation.x=
-   Math.sin(a.phase)*.42;
+  const x=k*120;
 
-  a.pair[1].rotation.x=
-   -a.pair[0].rotation.x;
+  B(
+   mats.metal,
+   x-11,4.2,z+20,
+   .14,8.4,.14
+  );
 
-  a.g.visible=
-   dist(
-    a.g.position,
-    player.position
-   )<160;
+  B(
+   mats.metal,
+   x+11,4.2,z+20,
+   .14,8.4,.14
+  );
+
+  winterGarland(
+   x-11,z+20,
+   x+11,z+20,
+   8.3,18
+  );
  }
 }
 
-// =============================================
-//  ПЛАВНАЯ КАМЕРА 9.0
-// =============================================
+// Гирлянды на площадке обучения.
 
-const focus=V();
-const desired=V();
-const look=V();
+for(const z of [22,104]){
 
-function updateCamera(dt,snap=false){
+ for(const x of [-103,-60,-17]){
+
+  B(
+   mats.metal,
+   x,4.7,z,
+   .17,9.4,.17
+  );
+ }
+
+ winterGarland(
+  -103,z,
+  -60,z,
+  9.3,34
+ );
+
+ winterGarland(
+  -60,z,
+  -17,z,
+  9.3,34
+ );
+}
+
+// Гирлянды главной ёлки.
+
+for(let i=0;i<145;i++){
+
+ const t=i/145;
+
+ const a=t*TAU*7;
+
+ const radius=
+  4.65*(1-t)+.25;
+
+ const y=2.55+t*9.5;
+
+ batch(
+  sphereGeo,
+
+  winterLights[
+   i%winterLights.length
+  ],
+
+  204+Math.sin(a)*radius,
+  y,
+  -77+Math.cos(a)*radius,
+
+  .142,.142,.142
+ );
+}
+
+// Новогодняя надпись.
+
+sign(
+ "HAPPY NEW YEAR 2027",
+ -60,
+ 7.4,
+ 21.7,
+ 29,
+ 4,
+ "#173e35",
+ "#ffe39b"
+);
+
+sign(
+ "WINTER FESTIVAL",
+ 180,
+ 5.2,
+ -34,
+ 23,
+ 3.3,
+ "#62223a",
+ "#fff0ce"
+);
+
+// Снежные сугробы.
+
+for(let i=0;i<230;i++){
+
+ const ix=Math.floor(
+  rnd(-5,5)
+ );
+
+ const iz=Math.floor(
+  rnd(-5,5)
+ );
+
+ const x=
+  ix*120+60+rnd(-37,37);
+
+ const z=
+  iz*120+60+
+  (random()<.5?-1:1)*46;
+
+ batch(
+  sphereGeo,
+  winterSnowMaterial,
+
+  x,.13,z,
+
+  rnd(.9,2.4),
+  rnd(.18,.46),
+  rnd(.55,1.48)
+ );
+}
+
+flush();
+
+// ==========================================
+// НОВОГОДНИЕ СВЕТОВЫЕ ЭФФЕКТЫ
+// ==========================================
+
+const sparkleCount=170;
+
+const sparkleArray=
+ new Float32Array(sparkleCount*3);
+
+const sparkleColors=
+ new Float32Array(sparkleCount*3);
+
+const sparkleData=[];
+
+for(let i=0;i<sparkleCount;i++){
+
+ const a=random()*TAU;
+
+ const radius=rnd(2,12);
+
+ sparkleData.push({
+  a,
+  radius,
+  height:rnd(1.7,15),
+  phase:random()*TAU
+ });
+
+ const color=new T.Color(
+  pick([
+   0xffc868,
+   0xffffff,
+   0x68ebff,
+   0xff7c99
+  ])
+ );
+
+ sparkleColors[i*3]=color.r;
+ sparkleColors[i*3+1]=color.g;
+ sparkleColors[i*3+2]=color.b;
+}
+
+const sparkleGeometry=
+ new T.BufferGeometry();
+
+sparkleGeometry.setAttribute(
+ "position",
+ new T.BufferAttribute(
+  sparkleArray,3
+ )
+);
+
+sparkleGeometry.setAttribute(
+ "color",
+ new T.BufferAttribute(
+  sparkleColors,3
+ )
+);
+
+const sparkles=new T.Points(
+ sparkleGeometry,
+
+ new T.PointsMaterial({
+  size:.155,
+  vertexColors:true,
+  transparent:true,
+  opacity:.88,
+  depthWrite:false,
+  blending:T.AdditiveBlending
+ })
+);
+
+sparkles.position.set(
+ 204,0,-77
+);
+
+sparkles.frustumCulled=false;
+
+scene.add(sparkles);
+
+function updateWinterSparkles(time){
+
+ const p=activeCar
+  ?activeCar.g.position
+  :player.position;
+
+ sparkles.visible=
+  dist(p,festivalTree.position)<175;
+
+ if(!sparkles.visible)return;
+
+ for(let i=0;i<sparkleCount;i++){
+
+  const d=sparkleData[i];
+
+  const a=
+   d.a+time*.075;
+
+  sparkleArray[i*3]=
+   Math.cos(a)*d.radius;
+
+  sparkleArray[i*3+1]=
+   d.height+
+   Math.sin(time*1.2+d.phase)*.38;
+
+  sparkleArray[i*3+2]=
+   Math.sin(a)*d.radius;
+ }
+
+ sparkleGeometry.attributes.position
+  .needsUpdate=true;
+}
+
+// ==========================================
+// БАШНЯ SKYLINE 670
+// ==========================================
+
+camera.far=8500;
+camera.near=.15;
+
+camera.updateProjectionMatrix();
+
+sky.scale.setScalar(3);
+
+towerMat.map.repeat.set(
+ 2,42
+);
+
+towerMat.map.needsUpdate=true;
+
+// Вертикальная архитектурная подсветка.
+
+const towerLight95=
+ winterGlow(0x94dfff);
+
+for(const x of [-16.94,16.94]){
+
+ for(const z of [-16.94,16.94]){
+
+  B(
+   towerLight95,
+
+   tx+x,
+   FLOOR*.5+3.5,
+   tz+z,
+
+   .27,
+   FLOOR-7,
+   .27
+  );
+ }
+}
+
+// Полосы между этажами.
+
+for(let i=1;i<670;i+=5){
+
+ const y=
+  7+(FLOOR-7)*i/670;
+
+ B(
+  mats.metal,
+
+  tx,
+  y,
+  tz,
+
+  34.24,
+  .23,
+  34.24
+ );
+}
+
+for(let i=1;i<670;i+=50){
+
+ const y=
+  7+(FLOOR-7)*i/670;
+
+ B(
+  towerLight95,
+
+  tx,
+  y,
+  tz,
+
+  34.38,
+  .39,
+  34.38
+ );
+}
+
+flush();
+
+// Новая вывеска перекрывает старую.
+
+sign(
+ "SKYLINE 670",
+ tx,
+ 5.5,
+ tz+17.29,
+ 22.2,
+ 2.1,
+ "#10273e",
+ "#a9eaff"
+);
+
+sign(
+ "670 / OBSERVATORY",
+ tx,
+ FLOOR+4.5,
+ tz+5.75,
+ 20.5,
+ 2.2,
+ "#10273e",
+ "#ffe0a6"
+);
+
+// ==========================================
+// РАСШИРЕННЫЙ ГОРИЗОНТ
+// ==========================================
+
+const distantGround=new T.Mesh(
+ new T.PlaneGeometry(
+  6500,
+  6500
+ ),
+ winterMaterial(
+  0x587a69,.99
+ )
+);
+
+distantGround.rotation.x=-PI/2;
+distantGround.position.set(
+ -2540,-2.5,0
+);
+
+scene.add(distantGround);
+
+const distantSea=new T.Mesh(
+ new T.PlaneGeometry(
+  10000,
+  10000
+ ),
+ new T.MeshBasicMaterial({
+  color:0x397d99
+ })
+);
+
+distantSea.rotation.x=-PI/2;
+distantSea.position.y=-5;
+
+scene.add(distantSea);
+
+// Дальние кварталы для панорамного вида.
+
+const distantCity=new T.Group();
+
+scene.add(distantCity);
+
+const distantGeometry=
+ new T.BoxGeometry(1,1,1);
+
+const distantMaterial=
+ new T.MeshStandardMaterial({
+  color:0xffffff,
+  roughness:.86
+ });
+
+const distantMatrices=[];
+const distantColors=[];
+
+for(let ix=-17;ix<=5;ix++){
+
+ for(let iz=-16;iz<=16;iz++){
+
+  const x=ix*120+60;
+  const z=iz*120+60;
+
+  if(
+   Math.abs(x)<620&&
+   Math.abs(z)<620
+  )continue;
+
+  if(x>620)continue;
+
+  for(let i=0;i<3;i++){
+
+   const h=rnd(12,86);
+
+   dummy.position.set(
+    x+rnd(-29,29),
+    h/2-2,
+    z+rnd(-29,29)
+   );
+
+   dummy.scale.set(
+    rnd(18,38),
+    h,
+    rnd(18,38)
+   );
+
+   dummy.rotation.set(0,0,0);
+
+   dummy.updateMatrix();
+
+   distantMatrices.push(
+    dummy.matrix.clone()
+   );
+
+   distantColors.push(
+    new T.Color(
+     pick([
+      0x8c9fa7,
+      0xc0b5a3,
+      0x748e9c,
+      0xb8c8ce,
+      0x91a7b3,
+      0xd1c4b8
+     ])
+    )
+   );
+  }
+ }
+}
+
+const distantBuildings=
+ new T.InstancedMesh(
+  distantGeometry,
+  distantMaterial,
+  distantMatrices.length
+ );
+
+for(let i=0;i<distantMatrices.length;i++){
+
+ distantBuildings.setMatrixAt(
+  i,
+  distantMatrices[i]
+ );
+
+ distantBuildings.setColorAt(
+  i,
+  distantColors[i]
+ );
+}
+
+distantBuildings.frustumCulled=false;
+
+distantBuildings.castShadow=false;
+distantBuildings.receiveShadow=false;
+
+distantCity.add(distantBuildings);
+
+// ==========================================
+// ЛИФТ НА 670 ЭТАЖ
+// ==========================================
+
+startLift=function(){
+
+ if(
+  elevator||
+  flight||
+  activeCar
+ )return;
+
+ const destination=
+  zone==="deck"?0:FLOOR;
+
+ const start=
+  zone==="deck"?FLOOR:0;
+
+ lift.position.y=start;
+
+ elevator={
+  from:start,
+  to:destination,
+  t:0
+ };
+
+ player.position.set(
+  liftPoint.x,
+  start,
+  liftPoint.z
+ );
+
+ jumpY=0;
+ jumpV=0;
+
+ first=false;
+
+ zone="lift";
+
+ $("floor").hidden=false;
+
+ clearKeys();
+};
+
+stepLift=function(dt){
+
+ if(!elevator)return;
+
+ elevator.t+=dt/12;
+
+ const progress=clamp(
+  elevator.t,
+  0,1
+ );
+
+ const easing=
+  progress*progress*
+  (3-2*progress);
+
+ const height=lerp(
+  elevator.from,
+  elevator.to,
+  easing
+ );
+
+ lift.position.y=height;
+
+ player.position.y=height;
+
+ const currentFloor=clamp(
+  Math.round(
+   height/FLOOR*669
+  )+1,
+  1,670
+ );
+
+ $("floor").textContent=
+  "SKYLINE · "+
+  currentFloor+
+  " / 670";
+
+ if(progress>=1){
+
+  const upstairs=
+   elevator.to>0;
+
+  zone=upstairs
+   ?"deck"
+   :"ground";
+
+  elevator=null;
+
+  $("floor").hidden=true;
+
+  player.position.set(
+   liftPoint.x-4,
+   upstairs?FLOOR:0,
+   liftPoint.z
+  );
+
+  if(upstairs){
+
+   targetYaw=-PI/2;
+   camYaw=targetYaw;
+
+   targetPitch=.32;
+   camPitch=.32;
+
+   playerYaw=-PI/2;
+
+   winter95.panorama=true;
+   winter95.panYaw=-PI/2;
+   winter95.panPitch=.99;
+   winter95.panZoom=38;
+
+   notify(
+    "670 этаж · Панорамный обзор"
+   );
+
+  }else{
+
+   winter95.panorama=false;
+
+   targetPitch=.24;
+   camPitch=.24;
+
+   notify(
+    "Первый этаж · Skyline Tower"
+   );
+  }
+
+  look.copy(player.position);
+
+  clearKeys();
+ }
+};
+
+// ==========================================
+// ПАНОРАМНАЯ КАМЕРА С 670 ЭТАЖА
+// ==========================================
+
+winter95.panorama=false;
+winter95.panYaw=-PI/2;
+winter95.panPitch=.99;
+winter95.panZoom=38;
+
+let winterPanDragging=false;
+
+canvas.addEventListener(
+ "pointerdown",
+ e=>{
+
+  if(
+   e.button===2&&
+   zone==="deck"&&
+   winter95.panorama
+  ){
+
+   winterPanDragging=true;
+  }
+ }
+);
+
+canvas.addEventListener(
+ "pointermove",
+ e=>{
+
+  if(
+   !winterPanDragging||
+   zone!=="deck"||
+   !winter95.panorama
+  )return;
+
+  winter95.panYaw-=
+   e.movementX*.00235;
+
+  winter95.panPitch=clamp(
+   winter95.panPitch+
+   e.movementY*.0019,
+   .18,
+   1.54
+  );
+ }
+);
+
+window.addEventListener(
+ "pointerup",
+ ()=>{
+  winterPanDragging=false;
+ }
+);
+
+window.addEventListener(
+ "blur",
+ ()=>{
+  winterPanDragging=false;
+ }
+);
+
+canvas.addEventListener(
+ "wheel",
+ e=>{
+
+  if(
+   zone==="deck"&&
+   winter95.panorama
+  ){
+
+   winter95.panZoom=clamp(
+    winter95.panZoom+
+    e.deltaY*.025,
+    12,
+    70
+   );
+  }
+ },
+ {passive:true}
+);
+
+window.addEventListener(
+ "keydown",
+ e=>{
+
+  if(e.repeat)return;
+
+  if(
+   e.code==="KeyP"&&
+   zone==="deck"&&
+   $("panel").hidden
+  ){
+
+   winter95.panorama=
+    !winter95.panorama;
+
+   first=false;
+
+   targetPitch=.27;
+
+   targetYaw=-PI/2;
+
+   look.copy(player.position);
+
+   notify(
+    winter95.panorama
+     ?"Панорамный обзор"
+     :"Прогулка по 670 этажу"
+   );
+  }
+ }
+);
+
+// ==========================================
+// НОВАЯ КАМЕРА ПЕРСОНАЖА И АВТОМОБИЛЯ
+// ==========================================
+
+const winterCameraFocus=V();
+const winterCameraDesired=V();
+const winterCameraDirection=V();
+
+const winterOriginalCamera95=updateCamera;
+
+updateCamera=function(dt,snap=false){
+
+ const highAltitude=
+  player.position.y>180&&
+  !activeCar;
+
+ const panorama=
+  zone==="deck"&&
+  winter95.panorama;
+
+ // На высоте туман больше не закрывает город.
+
+ scene.fog.near=damp(
+  scene.fog.near,
+  highAltitude?2900:400,
+  4,dt
+ );
+
+ scene.fog.far=damp(
+  scene.fog.far,
+  highAltitude?7000:1700,
+  4,dt
+ );
+
+ distantCity.visible=highAltitude;
+
+ // Уменьшаем плотность облаков сверху.
+
+ cloudMat.opacity=damp(
+  cloudMat.opacity,
+  highAltitude?.18:.76,
+  3,dt
+ );
+
+ // Снег не перекрывает панорамный обзор.
+
+ snow.visible=
+  snowOn&&!highAltitude;
+
+ if(panorama){
+
+  player.visible=false;
+
+  const yaw=winter95.panYaw;
+  const pitch=winter95.panPitch;
+
+  const outwardX=-Math.sin(yaw);
+  const outwardZ=-Math.cos(yaw);
+
+  // Камера находится за ограждением,
+  // поэтому балкон не загораживает картинку.
+
+  camera.position.set(
+   tx+outwardX*37,
+   FLOOR+3.7,
+   tz+outwardZ*37
+  );
+
+  winterCameraDirection.set(
+   -Math.sin(yaw)*Math.cos(pitch),
+   -Math.sin(pitch),
+   -Math.cos(yaw)*Math.cos(pitch)
+  );
+
+  camera.lookAt(
+   camera.position.clone().add(
+    winterCameraDirection
+   )
+  );
+
+  camera.fov=damp(
+   camera.fov,
+   winter95.panZoom,
+   9,dt
+  );
+
+  camera.updateProjectionMatrix();
+
+  sky.position.copy(
+   camera.position
+  );
+
+  sun.target.position.set(
+   0,0,0
+  );
+
+  sun.position.set(
+   -65,110,55
+  );
+
+  updateWinterSparkles(
+   performance.now()*.001
+  );
+
+  return;
+ }
+
+ // Лифт и воздушный тур.
+
+ if(elevator||flight){
+
+  camera.fov=damp(
+   camera.fov,
+   64,
+   7,dt
+  );
+
+  camera.updateProjectionMatrix();
+
+  winterOriginalCamera95(
+   dt,snap
+  );
+
+  if(elevator){
+
+   const elevation=
+    player.position.y;
+
+   camera.position.set(
+    tx+32,
+    elevation+4.6,
+    tz+8.8
+   );
+
+   camera.lookAt(
+    tx+19,
+    elevation+1.6,
+    tz
+   );
+
+   sky.position.copy(
+    camera.position
+   );
+  }
+
+  return;
+ }
 
  const car=activeCar;
 
- const body=car
+ const object=car
   ?car.g
   :player;
 
@@ -3966,88 +2861,131 @@ function updateCamera(dt,snap=false){
   lastOrbit-dt
  );
 
- // Автоматическое сопровождение машины.
+ // Камера следует за автомобилем.
 
  if(
   car&&
-  lastOrbit===0&&
   !dragging&&
-  !first
+  lastOrbit<=0
  ){
+
+  const speed=Math.abs(car.speed);
+
+  const follow=clamp(
+   speed/6,
+   .23,
+   1
+  );
 
   targetYaw+=
    angle(
     targetYaw,
     car.g.rotation.y
    )*
-   (1-Math.exp(-2.2*dt));
+   (
+    1-Math.exp(
+     -4.1*follow*dt
+    )
+   );
  }
 
  camYaw+=
   angle(camYaw,targetYaw)*
   (
-   snap
-    ?1
-    :1-Math.exp(-12*dt)
+   snap?1:
+   1-Math.exp(-13*dt)
   );
 
  camPitch=damp(
   camPitch,
   targetPitch,
-  10,dt
+  12,dt
  );
 
  camDistance=damp(
   camDistance,
   targetDistance,
-  8,dt
+  9,dt
  );
 
- focus.copy(body.position);
+ const carSpeed=car
+  ?Math.abs(car.speed)
+  :0;
 
- focus.y+=
-  car
-   ?1.3
-   :1.55+jumpY*.7;
+ const desiredFov=car
+  ?65+clamp(carSpeed*.29,0,10)
+  :62;
 
- if(snap){
+ camera.fov=damp(
+  camera.fov,
+  desiredFov,
+  5,dt
+ );
 
-  look.copy(focus);
+ camera.updateProjectionMatrix();
+
+ winterCameraFocus.copy(
+  object.position
+ );
+
+ winterCameraFocus.y+=car
+  ?car.spec.h*.76+.23
+  :1.38+jumpY*.65;
+
+ if(car){
+
+  const anticipation=clamp(
+   carSpeed*.065,
+   0,
+   2
+  );
+
+  winterCameraFocus.x-=
+   Math.sin(car.g.rotation.y)*
+   anticipation;
+
+  winterCameraFocus.z-=
+   Math.cos(car.g.rotation.y)*
+   anticipation;
+ }
+
+ if(
+  snap||
+  look.distanceTo(
+   winterCameraFocus
+  )>30
+ ){
+
+  look.copy(
+   winterCameraFocus
+  );
 
  }else{
 
   look.lerp(
-   focus,
-   1-Math.exp(-12*dt)
+   winterCameraFocus,
+   1-Math.exp(
+    -(car?15:19)*dt
+   )
   );
  }
 
  // Вид от первого лица.
 
- if(first&&!flight&&!elevator){
+ if(first){
 
   player.visible=false;
 
-  desired.copy(focus).add(
-   V(0,car?.35:.6,0)
+  camera.position.copy(
+   object.position
   );
 
-  if(car){
-
-   desired.addScaledVector(
-    V(
-     -Math.sin(body.rotation.y),
-     0,
-     -Math.cos(body.rotation.y)
-    ),
-    .24
-   );
-  }
-
-  camera.position.copy(desired);
+  camera.position.y+=car
+   ?car.spec.h+.19
+   :1.82+jumpY;
 
   camera.lookAt(
-   desired.clone().add(
+   camera.position.clone().add(
     V(
      -Math.sin(camYaw)*
       Math.cos(camPitch),
@@ -4062,80 +3000,106 @@ function updateCamera(dt,snap=false){
 
  }else{
 
-  // Вид от третьего лица.
-
   player.visible=!car;
 
-  const d=camDistance+(car?2:0);
+  const distance=car
+   ?camDistance+
+    car.spec.l*.38+
+    carSpeed*.032
+   :camDistance;
 
-  desired.copy(look).add(
-   V(
-    Math.sin(camYaw)*
-     Math.cos(camPitch)*d,
+  const horizontal=
+   Math.cos(camPitch)*distance;
 
-    Math.sin(camPitch)*d,
+  winterCameraDesired.set(
 
-    Math.cos(camYaw)*
-     Math.cos(camPitch)*d
-   )
+   look.x+
+   Math.sin(camYaw)*
+   horizontal,
+
+   look.y+
+   Math.sin(camPitch)*
+   distance+
+   (car?.48:.12),
+
+   look.z+
+   Math.cos(camYaw)*
+   horizontal
   );
 
-  desired.y=Math.max(
+  winterCameraDesired.y=Math.max(
    zone==="deck"
-    ?FLOOR+.85
-    :1.2,
+    ?FLOOR+.8
+    :.72,
 
-   desired.y
+   winterCameraDesired.y
   );
 
-  // Камера не должна проходить внутрь зданий.
+  // Проверка стен вдоль всей линии взгляда.
 
-  if(
-   zone==="ground"&&
-   !elevator&&
-   !flight
-  ){
+  if(zone==="ground"){
 
-   for(
-    let i=0;
-    i<9&&blocked(
-     desired.x,
-     desired.z,
-     .35
+   const safe=look.clone();
+
+   for(let i=1;i<=16;i++){
+
+    const point=look.clone().lerp(
+     winterCameraDesired,
+     i/16
     );
-    i++
-   ){
 
-    desired.lerp(look,.18);
+    const collision=colliders.some(b=>
+     point.y<b.h+.1&&
+     Math.abs(point.x-b.x)<b.w+.23&&
+     Math.abs(point.z-b.z)<b.d+.23
+    );
+
+    if(collision){
+
+     winterCameraDesired.copy(
+      safe
+     );
+
+     break;
+    }
+
+    safe.copy(point);
    }
   }
 
-  if(snap){
+  const cameraDistanceError=
+   camera.position.distanceTo(
+    winterCameraDesired
+   );
 
-   camera.position.copy(desired);
+  if(
+   snap||
+   cameraDistanceError>27
+  ){
+
+   camera.position.copy(
+    winterCameraDesired
+   );
 
   }else{
 
    camera.position.lerp(
-    desired,
-    1-Math.exp(-15*dt)
+    winterCameraDesired,
+    1-Math.exp(
+     -(car?14:18)*dt
+    )
    );
   }
 
   camera.lookAt(look);
  }
 
- sky.position.copy(camera.position);
+ sky.position.copy(
+  camera.position
+ );
 
- // Тени следуют за активной областью игры.
-
- sun.target.position.set(
-  body.position.x,
-  Math.max(
-   0,
-   body.position.y-10
-  ),
-  body.position.z
+ sun.target.position.copy(
+  object.position
  );
 
  sun.position.copy(
@@ -4143,425 +3107,364 @@ function updateCamera(dt,snap=false){
  ).add(
   V(-65,110,55)
  );
-}
 
-// =============================================
-//  МИНИ-КАРТА
-// =============================================
-
-const ctx=$("map").getContext("2d");
-
-function mapDraw(){
-
- const w=180;
-
- const scale=w/1280;
-
- const px=x=>90+x*scale;
- const pz=z=>90+z*scale;
-
- ctx.fillStyle="#48655b";
- ctx.fillRect(0,0,w,w);
-
- ctx.fillStyle="#277e9b";
-
- ctx.fillRect(
-  px(630),
-  0,
-  w-px(630),
-  w
+ updateWinterSparkles(
+  performance.now()*.001
  );
+};
 
- ctx.strokeStyle="#a6aeb0";
- ctx.lineWidth=2;
+// ==========================================
+// ПАНОРАМА БЕЗ СЛУЧАЙНОГО ДВИЖЕНИЯ
+// ==========================================
 
- for(let i=-5;i<=5;i++){
+const winterOriginalPlayer95=updatePlayer;
 
-  const n=px(i*120);
+updatePlayer=function(dt){
 
-  ctx.beginPath();
+ if(
+  zone==="deck"&&
+  winter95.panorama
+ ){
 
-  ctx.moveTo(n,5);
-  ctx.lineTo(n,175);
+  pose(dt,false,false);
 
-  ctx.moveTo(5,n);
-  ctx.lineTo(175,n);
-
-  ctx.stroke();
+  return;
  }
 
- function dot(p,color,r){
+ winterOriginalPlayer95(dt);
+};
 
-  ctx.beginPath();
+// ==========================================
+// НОВОГОДНЕЕ ОСВЕЩЕНИЕ
+// ==========================================
 
-  ctx.fillStyle=color;
+const winterOriginalNight95=setNight;
 
-  ctx.arc(
-   px(p.x),
-   pz(p.z),
-   r,
-   0,
-   TAU
+setNight=function(value){
+
+ winterOriginalNight95(value);
+
+ if(value){
+
+  hemi.intensity=.68;
+
+  hemi.color.setHex(
+   0x9fbfff
   );
 
-  ctx.fill();
- }
+  sun.intensity=.22;
 
- dot(TOWER,"#8be8ff",4);
- dot(GARAGE,"#6ab8ff",3);
- dot(SHOP,"#ce9bff",3);
- dot(PARK,"#7ce4a0",3);
-
- if(stage===0){
-
-  dot(TRAIN,"#ffd25c",4);
- }
-
- if(stage===1){
-
-  dot(
-   starter.g.position,
-   "#ff7b78",
-   4
+  sun.color.setHex(
+   0xb4ccff
   );
- }
 
- if(stage===2){
+  renderer.toneMappingExposure=1.16;
 
-  dot(FINISH,"#66ffc8",4);
- }
+  scene.fog.color.setHex(
+   0x253957
+  );
 
- const p=activeCar
-  ?activeCar.g.position
-  :player.position;
+  for(const material of facades){
 
- dot(p,"#fff",3);
-}
+   material.emissive.setHex(
+    0x253849
+   );
 
-// =============================================
-//  HUD И ПОДСКАЗКИ
-// =============================================
+   material.emissiveIntensity=.36;
+  }
 
-function hud(){
+ }else{
 
- const p=activeCar
-  ?activeCar.g.position
-  :player.position;
+  hemi.intensity=1.04;
 
- $("funds").textContent=
-  "Монеты: "+credits;
+  hemi.color.setHex(
+   0xd8eaff
+  );
 
- $("speed").textContent=
-  activeCar
-   ?Math.round(
-     Math.abs(activeCar.speed)*3.6
-    )+" км/ч"
-   :zone==="deck"
-    ?"67 этаж"
-    :flight
-     ?"Skyline Tour"
-     :"Пешком";
+  sun.intensity=1.75;
 
- $("district").textContent=
-  zone==="deck"
-   ?"Skyline / 67"
-   :zone==="lift"
-    ?"Skyline / лифт"
-    :p.x>350
-     ?"Ocean District"
-     :p.z<-300
-      ?"Harbor District"
-      :
-       Math.abs(p.x)<300&&
-       Math.abs(p.z)<300
-       ?"Downtown"
-       :"Palm District";
+  sun.color.setHex(
+   0xffdfb0
+  );
 
- let hint=activeCar
-  ?"W/S — газ и тормоз · A/D — руль"
-  :stage===0
-   ?"Дойди до жёлтого кольца"
-   :"ПКМ — камера";
+  renderer.toneMappingExposure=1.04;
 
- if(elevator){
+  scene.fog.color.setHex(
+   0xc5d5e5
+  );
 
-  hint="Лифт Skyline";
+  for(const material of facades){
 
- }else if(flight){
-
-  hint="Небесный тур · A/D";
-
- }else if(!activeCar){
-
-  if(zone==="deck"){
-
-   hint=dist(p,liftPoint)<5
-    ?"F — лифт вниз"
-    :dist(p,flightPoint)<5
-     ?"F — небесный тур"
-     :"V — вид от первого лица · Панорама";
-
-  }else if(
-   unlocked&&
-   dist(p,liftPoint)<5
-  ){
-
-   hint="F — лифт на 67 этаж";
-
-  }else if(
-   unlocked&&
-   dist(p,garagePoint)<6
-  ){
-
-   hint="F — автосалон";
-
-  }else if(
-   unlocked&&
-   dist(p,shopPoint)<6
-  ){
-
-   hint="F — магазин гаджетов";
-
-  }else if(
-   vehicles.some(c=>
-    !c.traffic&&
-    dist(p,c.g.position)<4.5
-   )
-  ){
-
-   hint="E — сесть в автомобиль";
-
-  }else if(
-   unlocked&&
-   dist(p,PARK)<45
-  ){
-
-   hint=
-    "G — световые мишени · Собери подарки";
+   material.emissive.setHex(
+    0x000000
+   );
   }
  }
+};
 
- $("hint").textContent=hint;
+// ==========================================
+// ОБНОВЛЁННЫЙ ИНТЕРФЕЙС
+// ==========================================
 
- mapDraw();
-}
+const winterOriginalHud95=hud;
 
-// =============================================
-//  ЗАПУСК ИГРЫ
-// =============================================
+hud=function(){
 
-setQuality(quality);
+ winterOriginalHud95();
 
-mission();
+ if(zone==="deck"){
 
-updateCamera(1,true);
+  $("district").textContent=
+   "SKYLINE / 670";
 
-$("loading").hidden=true;
+  $("speed").textContent=
+   "670 ЭТАЖ";
 
-let prev=performance.now();
+  if(winter95.panorama){
 
-let frameCount=0;
-let fpsTime=0;
-let hudTime=0;
-let clock=0;
+   $("hint").textContent=
+    "ПКМ — обзор · Колесо — приближение · P — выйти из панорамы";
 
-function frame(now){
+  }else if(
+   dist(player.position,liftPoint)<5
+  ){
 
- requestAnimationFrame(frame);
+   $("hint").textContent=
+    "F — лифт вниз · P — панорама";
 
- const dt=clamp(
-  (now-prev)/1000,
-  0,.05
- );
+  }else if(
+   dist(player.position,flightPoint)<5
+  ){
 
- prev=now;
-
- clock+=dt;
-
- if($("panel").hidden){
-
-  if(elevator){
-
-   stepLift(dt);
-   pose(dt,false);
-
-  }else if(flight){
-
-   stepFlight(dt);
-   pose(dt,false);
-
-  }else if(activeCar){
-
-   updateCar(dt);
+   $("hint").textContent=
+    "F — небесный тур · P — панорама";
 
   }else{
 
-   updatePlayer(dt);
-  }
-
-  trafficStep(dt);
-
-  // Обновление световых мишеней.
-
-  for(const t of targets){
-
-   if(t.cool>0){
-
-    t.cool=Math.max(
-     0,t.cool-dt
-    );
-
-    if(t.cool===0){
-
-     t.o.material.color.setHex(
-      0x6deaff
-     );
-    }
-   }
-  }
-
-  // Удаление временных эффектов.
-
-  for(
-   let i=effects.length-1;
-   i>=0;
-   i--
-  ){
-
-   const a=effects[i];
-
-   a.t-=dt;
-
-   a.line.material.opacity=
-    Math.max(
-     0,a.t/.55
-    );
-
-   if(a.t<=0){
-
-    scene.remove(a.line);
-
-    a.line.geometry.dispose();
-    a.line.material.dispose();
-
-    effects.splice(i,1);
-   }
+   $("hint").textContent=
+    "P — панорамный обзор города";
   }
  }
 
- if(noticeTime>0){
+ if(
+  zone==="ground"&&
+  unlocked&&
+  !activeCar&&
+  dist(player.position,liftPoint)<5
+ ){
 
-  noticeTime-=dt;
-
-  if(noticeTime<=0){
-
-   $("notice").style.display="none";
-  }
+  $("hint").textContent=
+   "F — подняться на 670 этаж";
  }
 
- // Анимация океана.
+ if(activeCar){
 
- ocean.material.uniforms.time.value=
-  clock;
-
- // Облака движутся над городом.
-
- for(const c of clouds){
-
-  c.position.x+=dt*1.2;
-
-  if(c.position.x>1150){
-
-   c.position.x=-1150;
-  }
- }
-
- // Зимняя погода.
-
- if(snowOn){
-
-  snow.position.copy(
-   activeCar
-    ?activeCar.g.position
-    :player.position
-  );
-
-  for(
-   let i=1;
-   i<snowArray.length;
-   i+=3
-  ){
-
-   snowArray[i]-=dt*3;
-
-   if(snowArray[i]<0){
-
-    snowArray[i]+=50;
-   }
-  }
-
-  snowGeo.attributes.position.needsUpdate=true;
- }
-
- updateCamera(dt);
-
- hudTime+=dt;
-
- if(hudTime>.1){
-
-  hudTime=0;
-
-  hud();
- }
-
- // Счётчик FPS.
-
- frameCount++;
-
- fpsTime+=
-  (now-(frame.last||now))/1000;
-
- frame.last=now;
-
- if(fpsTime>=.8){
-
-  $("fps").textContent=
+  $("speed").innerHTML=
+   "<div style='font-size:11px;"+
+   "font-weight:normal;"+
+   "letter-spacing:1px;"+
+   "color:#9fe6ff;"+
+   "margin-bottom:5px'>"+
+   activeCar.spec.name.toUpperCase()+
+   "</div>"+
    Math.round(
-    frameCount/fpsTime
+    Math.abs(activeCar.speed)*3.6
    )+
-   " FPS";
-
-  frameCount=0;
-  fpsTime=0;
+   " км/ч";
  }
+};
 
- renderer.render(
-  scene,
-  camera
+const winterOriginalMission95=mission;
+
+mission=function(){
+
+ winterOriginalMission95();
+
+ if(unlocked){
+
+  $("heading").textContent=
+   "Зимний Palm Coast";
+
+  $("task").textContent=
+   "Посети Skyline 670, выбери автомобиль "+
+   "и найди подарки в зимнем парке.";
+ }
+};
+
+// ==========================================
+// ОБНОВЛЕНИЕ СТИЛЯ
+// ==========================================
+
+const winterStyle=
+ document.createElement("style");
+
+winterStyle.textContent=`
+
+.hud{
+ background:linear-gradient(
+  135deg,
+  rgba(8,21,35,.89),
+  rgba(16,37,52,.78)
  );
+ border:1px solid rgba(165,219,255,.22);
+ border-radius:14px;
+ box-shadow:0 12px 35px rgba(0,0,0,.24);
+ backdrop-filter:blur(8px);
 }
 
-// Изменение размера окна.
+#mission{
+ border-left:3px solid #78dfff;
+}
 
-window.addEventListener(
- "resize",
- ()=>{
+.brand{
+ color:#a0e9ff;
+ font-weight:700;
+ letter-spacing:2.5px;
+}
 
-  camera.aspect=
-   innerWidth/innerHeight;
+#heading{
+ color:#ffffff;
+ font-weight:700;
+ font-size:20px;
+}
 
-  camera.updateProjectionMatrix();
+#task{
+ color:#ffe4a3;
+}
 
-  renderer.setSize(
-   innerWidth,
-   innerHeight
-  );
- }
+#funds{
+ color:#87f5cf;
+ font-weight:700;
+}
+
+#map{
+ border-radius:50%;
+ border:2px solid rgba(255,255,255,.42);
+ box-shadow:0 0 16px rgba(63,189,255,.16);
+}
+
+#speed{
+ min-width:155px;
+ font-size:27px;
+ padding:17px 21px;
+ border-bottom:3px solid #7fe4ff;
+}
+
+#hint{
+ background:rgba(7,20,33,.88);
+ border-radius:24px;
+ padding:12px 22px;
+}
+
+#floor{
+ background:rgba(6,19,32,.91);
+ border:1px solid rgba(137,224,255,.4);
+ font-size:29px;
+ letter-spacing:3px;
+ color:#a4ecff;
+ box-shadow:0 0 40px rgba(76,166,255,.24);
+}
+
+#notice{
+ background:linear-gradient(
+  120deg,
+  #113c48,
+  #142d41
+ );
+ border:1px solid #70c7e866;
+ color:#fff1cf;
+ font-weight:600;
+}
+
+.card{
+ background:linear-gradient(
+  145deg,
+  #102638,
+  #091a2b
+ );
+ border:1px solid #78b9e044;
+}
+
+.item{
+ transition:
+  background .18s,
+  transform .18s;
+}
+
+.item:hover{
+ background:#24475d;
+ transform:translateY(-2px);
+}
+
+button.primary{
+ background:linear-gradient(
+  120deg,
+  #9be8ff,
+  #70c4fa
+ );
+ color:#092338;
+}
+
+`;
+
+document.head.appendChild(
+ winterStyle
 );
 
-requestAnimationFrame(frame);
+$("keys").innerHTML=
+ "WASD — движение / вождение<br>"+
+ "Shift — бег · Space — прыжок / тормоз<br>"+
+ "ПКМ — плавная камера<br>"+
+ "Колесо — приближение<br>"+
+ "E — автомобиль<br>"+
+ "F — взаимодействие<br>"+
+ "V — сменить вид<br>"+
+ "P — панорама на 670 этаже<br>"+
+ "N — день / ночь<br>"+
+ "Esc — настройки";
 
-})();
-</script>
-</body>
-</html>
+// ==========================================
+// ЗАПУСК ОБНОВЛЕНИЯ
+// ==========================================
+
+targetDistance=6.4;
+
+camDistance=6.4;
+
+targetPitch=.245;
+
+camPitch=.245;
+
+winterWalking=0;
+winterRunning=0;
+
+setNight(false);
+
+mission();
+
+pose(.016,false,false);
+
+updateCamera(.016,true);
+
+notify(
+ "С Новым годом! Palm Coast 9.5"
+ );
+
+console.log(
+ "PALM COAST 9.5 WINTER SKYLINE LOADED"
+);
+
+console.log(
+ "Автомобилей в каталоге:",
+ catalog.length
+);
+
+console.log(
+ "Высота башни:",
+ FLOOR
+);
+
+// ==========================================
+// КОНЕЦ ОБНОВЛЕНИЯ
+// НИЖЕ ОСТАВЬ СТАРЫЙ requestAnimationFrame(frame);
+// ==========================================
