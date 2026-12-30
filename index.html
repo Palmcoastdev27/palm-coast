@@ -1,0 +1,3516 @@
+<!-- PALM COAST — LOADING SCREEN -->
+
+<style>
+
+#pc-loading,
+#pc-loading *{
+    box-sizing:border-box;
+}
+
+#pc-loading{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:
+        radial-gradient(
+            ellipse at 50% 65%,
+            #ffb47c 0%,
+            #d36d91 30%,
+            #634783 65%,
+            #20213d 100%
+        );
+    color:white;
+    font-family:Arial,sans-serif;
+    transition:opacity .8s ease;
+}
+
+#pc-loading.pc-hidden{
+    opacity:0;
+    pointer-events:none;
+}
+
+#pc-load-sun{
+    position:absolute;
+    width:clamp(200px,40vw,500px);
+    aspect-ratio:1;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:linear-gradient(
+        #ffe59e,
+        #ff9a76,
+        #ec628a
+    );
+    box-shadow:
+        0 0 80px #ffae8880,
+        0 0 150px #ff997744;
+    opacity:.8;
+}
+
+#pc-load-lines{
+    position:absolute;
+    inset:0;
+    background:repeating-linear-gradient(
+        transparent 0px,
+        transparent 5px,
+        #20203b12 6px
+    );
+    pointer-events:none;
+}
+
+#pc-load-city{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:34%;
+    display:flex;
+    justify-content:center;
+    align-items:flex-end;
+    gap:4px;
+    opacity:.8;
+}
+
+.pc-load-building{
+    width:6%;
+    min-width:15px;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 12px,
+            #eeb68c22 13px,
+            #eeb68c22 17px
+        ),
+        linear-gradient(
+            #28243e,
+            #16182a
+        );
+    border-top:2px solid #e29b9c55;
+}
+
+#pc-load-content{
+    position:relative;
+    z-index:5;
+    width:min(90%,620px);
+    text-align:center;
+    margin-top:-40px;
+}
+
+#pc-load-logo{
+    font-family:Impact,Arial Black,sans-serif;
+    font-size:clamp(48px,12vw,115px);
+    font-weight:900;
+    font-style:italic;
+    line-height:.9;
+    letter-spacing:-2px;
+    color:#fff0dc;
+    text-shadow:
+        4px 5px 0 #442b60,
+        0 0 35px #ffc69c99;
+    animation:pcLogo 1.2s ease-out;
+}
+
+@keyframes pcLogo{
+
+    from{
+        opacity:0;
+        transform:translateY(25px) scale(.9);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+#pc-load-subtitle{
+    margin-top:17px;
+    font-size:clamp(18px,4vw,36px);
+    font-weight:800;
+    letter-spacing:8px;
+    color:#a0ffe8;
+    text-shadow:0 0 20px #5effcbb0;
+}
+
+#pc-load-version{
+    display:inline-block;
+    margin-top:20px;
+    padding:8px 17px;
+    background:#20213b90;
+    border:1px solid #ffffff40;
+    color:#ffffffdb;
+    font-size:12px;
+    border-radius:30px;
+    letter-spacing:3px;
+}
+
+#pc-load-status{
+    margin-top:50px;
+    margin-bottom:13px;
+    font-size:14px;
+    letter-spacing:2px;
+    color:white;
+    text-shadow:0 2px 6px #302140;
+}
+
+#pc-load-progress{
+    width:100%;
+    height:8px;
+    background:#20213b88;
+    border:1px solid #ffffff30;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+#pc-load-bar{
+    width:35%;
+    height:100%;
+    border-radius:20px;
+    background:linear-gradient(
+        90deg,
+        #ff81bb,
+        #ffe6a1,
+        #77ffdb
+    );
+    box-shadow:0 0 15px #8fffe1;
+    animation:pcProgress 1.4s infinite ease-in-out;
+}
+
+@keyframes pcProgress{
+
+    from{
+        transform:translateX(-110%);
+    }
+
+    to{
+        transform:translateX(300%);
+    }
+}
+
+#pc-load-bar.pc-ready{
+    width:100%;
+    animation:none;
+    transform:none;
+}
+
+#pc-load-tip{
+    min-height:36px;
+    margin-top:20px;
+    color:#fff3e8;
+    font-size:13px;
+    line-height:1.6;
+    text-shadow:0 2px 8px #33243d;
+}
+
+#pc-load-footer{
+    position:absolute;
+    bottom:25px;
+    z-index:5;
+    font-size:11px;
+    color:#ffffff88;
+    letter-spacing:3px;
+}
+
+#pc-load-error{
+    display:none;
+    padding:14px;
+    background:#311e36e6;
+    border:1px solid #ff97a8;
+    border-radius:12px;
+    margin-top:15px;
+    color:#ffe1e7;
+    line-height:1.5;
+    font-size:13px;
+}
+
+#pc-load-error-text{
+    overflow-wrap:anywhere;
+}
+
+.pc-load-button{
+    border:0;
+    padding:12px 18px;
+    background:#8fffe0;
+    color:#202638;
+    border-radius:8px;
+    cursor:pointer;
+    margin:10px 4px 0;
+    font-weight:bold;
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    #pc-loading,
+    #pc-load-logo,
+    #pc-load-bar{
+        animation:none;
+        transition:none;
+    }
+}
+
+</style>
+
+
+<div id="pc-loading">
+
+    <div id="pc-load-sun"></div>
+
+    <div id="pc-load-city"></div>
+
+    <div id="pc-load-lines"></div>
+
+    <div id="pc-load-content">
+
+        <div id="pc-load-logo">
+
+            PALM<br>COAST
+
+        </div>
+
+        <div id="pc-load-subtitle">
+
+            AFTERGLOW
+
+        </div>
+
+        <div id="pc-load-version">
+
+            PUBLIC BETA • 6.0
+
+        </div>
+
+        <div id="pc-load-status">
+
+            ЗАГРУЗКА МИРА...
+
+        </div>
+
+        <div id="pc-load-progress">
+
+            <div id="pc-load-bar"></div>
+
+        </div>
+
+        <div id="pc-load-tip">
+
+            Совет: удерживай правую кнопку мыши,
+            чтобы управлять камерой.
+
+        </div>
+
+        <div id="pc-load-error">
+
+            <div id="pc-load-error-text"></div>
+
+            <button class="pc-load-button"
+                id="pc-load-retry">
+
+                Перезагрузить игру
+
+            </button>
+
+            <button class="pc-load-button"
+                id="pc-load-close">
+
+                Закрыть экран загрузки
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="pc-load-footer">
+
+        PALM COAST • 2027
+
+    </div>
+
+</div>
+
+
+<script>
+(function(){
+
+    "use strict";
+
+    const loader=document.getElementById("pc-loading");
+
+    const bar=document.getElementById("pc-load-bar");
+
+    const status=document.getElementById("pc-load-status");
+
+    const tip=document.getElementById("pc-load-tip");
+
+    const city=document.getElementById("pc-load-city");
+
+    const errorBox=document.getElementById("pc-load-error");
+
+    const errorText=document.getElementById("pc-load-error-text");
+
+    const started=performance.now();
+
+    let failed=false;
+
+    let finished=false;
+
+    let tipIndex=0;
+
+
+    // ========================================
+    // ДЕКОРАТИВНЫЙ СИЛУЭТ ГОРОДА
+    // ========================================
+
+    const heights=[
+
+        25,45,38,70,50,
+
+        85,56,35,65,90,
+
+        75,45,95,60,30,
+
+        75,55,80,40,65,
+
+        35,60,26
+
+    ];
+
+    heights.forEach(height=>{
+
+        const building=document.createElement("div");
+
+        building.className="pc-load-building";
+
+        building.style.height=height+"%";
+
+        city.appendChild(building);
+    });
+
+
+    // ========================================
+    // СОВЕТЫ ВО ВРЕМЯ ЗАГРУЗКИ
+    // ========================================
+
+    const tips=[
+
+        "Совет: удерживай ПКМ для управления камерой.",
+
+        "Используй WASD для передвижения.",
+
+        "Нажми E рядом с припаркованной машиной, чтобы сесть.",
+
+        "Клавиша Shift позволяет бегать.",
+
+        "Колёсико мыши регулирует расстояние камеры.",
+
+        "Нажми C, чтобы вернуть камеру за спину.",
+
+        "Используй F для энергетического импульса.",
+
+        "Нажми P, чтобы открыть настройки графики.",
+
+        "Выполняй задания и исследуй город."
+
+    ];
+
+    const tipTimer=setInterval(()=>{
+
+        if(finished||failed)return;
+
+        tipIndex=(tipIndex+1)%tips.length;
+
+        tip.textContent=tips[tipIndex];
+
+    },2500);
+
+
+    // ========================================
+    // НЕ ДАЁМ УПРАВЛЯТЬ ИГРОЙ ПРИ ЗАГРУЗКЕ
+    // ========================================
+
+    function blockKeyboard(event){
+
+        if(finished||failed)return;
+
+        event.stopImmediatePropagation();
+
+        if(
+
+            event.code==="Space"||
+
+            event.code.startsWith("Arrow")
+
+        ){
+
+            event.preventDefault();
+        }
+    }
+
+    window.addEventListener(
+
+        "keydown",
+
+        blockKeyboard,
+
+        true
+    );
+
+    function cleanup(){
+
+        clearInterval(tipTimer);
+
+        clearTimeout(slowTimer);
+
+        window.removeEventListener(
+
+            "keydown",
+
+            blockKeyboard,
+
+            true
+        );
+
+        window.removeEventListener(
+
+            "error",
+
+            detectError,
+
+            true
+        );
+    }
+
+
+    // ========================================
+    // ОБРАБОТКА ОШИБОК
+    // ========================================
+
+    function showError(message){
+
+        if(finished)return;
+
+        failed=true;
+
+        cleanup();
+
+        status.textContent="ОШИБКА ЗАГРУЗКИ";
+
+        bar.style.animation="none";
+
+        bar.style.width="100%";
+
+        bar.style.background="#ff6c91";
+
+        errorText.textContent=message;
+
+        errorBox.style.display="block";
+
+        tip.textContent=
+
+            "Проверь подключение к интернету и попробуй снова.";
+    }
+
+    function detectError(event){
+
+        if(finished)return;
+
+        if(event instanceof ErrorEvent){
+
+            showError(
+
+                event.message||"Ошибка JavaScript."
+            );
+
+        }else if(
+
+            event.target&&
+
+            event.target.tagName==="SCRIPT"
+
+        ){
+
+            showError(
+
+                "Не удалось загрузить одну из библиотек игры."
+            );
+        }
+    }
+
+    window.addEventListener(
+
+        "error",
+
+        detectError,
+
+        true
+    );
+
+    document.getElementById("pc-load-retry")
+
+        .addEventListener("click",()=>{
+
+            location.reload();
+
+        });
+
+    document.getElementById("pc-load-close")
+
+        .addEventListener("click",()=>{
+
+            finished=true;
+
+            cleanup();
+
+            loader.remove();
+
+        });
+
+
+    // ========================================
+    // ДОЛГАЯ ЗАГРУЗКА
+    // ========================================
+
+    const slowTimer=setTimeout(()=>{
+
+        if(finished||failed)return;
+
+        status.textContent=
+
+            "ЗАГРУЗКА ЗАНИМАЕТ БОЛЬШЕ ВРЕМЕНИ...";
+
+        tip.textContent=
+
+            "Дождись загрузки трёхмерного мира.";
+
+    },12000);
+
+
+    // ========================================
+    // ЗАВЕРШЕНИЕ ЗАГРУЗКИ
+    // ========================================
+
+    function finishLoading(){
+
+        if(finished||failed)return;
+
+        finished=true;
+
+        cleanup();
+
+        bar.classList.add("pc-ready");
+
+        status.textContent="ГОРОД ГОТОВ";
+
+        tip.textContent="Добро пожаловать в Palm Coast!";
+
+        setTimeout(()=>{
+
+            loader.classList.add("pc-hidden");
+
+            setTimeout(()=>{
+
+                loader.remove();
+
+                const gameCanvas=
+
+                    document.querySelector(
+
+                        "canvas:not(#map)"
+                    );
+
+                if(gameCanvas){
+
+                    gameCanvas.tabIndex=0;
+
+                    gameCanvas.focus({
+
+                        preventScroll:true
+                    });
+                }
+
+            },850);
+
+        },650);
+    }
+
+
+    // ========================================
+    // ОЖИДАНИЕ ЗАГРУЗКИ ИГРЫ
+    // ========================================
+
+    function checkGame(){
+
+        if(finished||failed)return;
+
+        status.textContent="ПОДГОТОВКА ГОРОДА...";
+
+        if(!window.THREE){
+
+            showError(
+
+                "Не загрузилась библиотека Three.js."
+            );
+
+            return;
+        }
+
+        const gameCanvas=
+
+            document.querySelector("canvas:not(#map)");
+
+        if(!gameCanvas){
+
+            showError(
+
+                "Не найден экран трёхмерной игры."
+            );
+
+            return;
+        }
+
+        // Даём браузеру отрисовать первые кадры.
+
+        requestAnimationFrame(()=>{
+
+            requestAnimationFrame(()=>{
+
+                const elapsed=
+
+                    performance.now()-started;
+
+                const remaining=
+
+                    Math.max(0,2000-elapsed);
+
+                setTimeout(finishLoading,remaining);
+
+            });
+
+        });
+    }
+
+    if(document.readyState==="complete"){
+
+        checkGame();
+
+    }else{
+
+        window.addEventListener(
+
+            "load",
+
+            checkGame,
+
+            {once:true}
+        );
+    }
+
+})();
+</script>
+
+<!-- КОНЕЦ ЭКРАНА ЗАГРУЗКИ --><!--
+PALM COAST — BETA 6.0 | AFTERGLOW
+
+Полностью замени старый HTML этим кодом.
+
+Две проверки выполнены:
+1. Проверка синтаксиса JavaScript.
+2. Запуск в Chromium и автоматическая проверка движения,
+   остановки, камеры, миссий и разрушений.
+
+В самом HixCode не проверялось.
+
+Нововведения:
+- Новая анимация ног с обратной кинематикой.
+- Остановка персонажа при отпускании клавиш.
+- Камера без автоматического вращения.
+- Настраиваемая инверсия мыши.
+- Защита камеры от стен.
+- Непрозрачные текстурированные здания.
+- Разрушаемые ящики с физикой обломков.
+- Замедление времени.
+- Импульсная способность.
+- Комбо за разрушения.
+- Мини-карта, машины, пешеходы, трафик.
+- Настройки графики.
+- Три последовательные миссии.
+
+Это самостоятельная компактная переработка.
+Здания пока не разрушаются.
+Физика обломков упрощённая, без столкновений между
+самими обломками. Трафик декоративный.
+-->
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Palm Coast • Afterglow</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#241937;
+    color:white;
+    font:15px system-ui;
+}
+
+canvas{
+    display:block;
+}
+
+aside,footer,dialog,#stats{
+    background:#17152bea;
+    border:1px solid #ffffff30;
+    border-radius:16px;
+    padding:14px 18px;
+    color:white;
+}
+
+aside,footer,#stats,#map{
+    position:fixed;
+    pointer-events:none;
+}
+
+aside{
+    top:18px;
+    left:18px;
+    max-width:42vw;
+}
+
+b{
+    color:#69ffe4;
+    letter-spacing:2px;
+}
+
+h2{
+    margin:6px 0;
+    font-size:19px;
+}
+
+footer{
+    bottom:16px;
+    left:16px;
+    font-size:13px;
+    line-height:1.7;
+}
+
+#stats{
+    right:18px;
+    top:18px;
+    color:#ffdf91;
+}
+
+#map{
+    right:18px;
+    bottom:18px;
+    border:2px solid #fff8;
+    border-radius:50%;
+}
+
+dialog{
+    width:290px;
+}
+
+dialog::backdrop{
+    background:#0d082077;
+}
+
+label{
+    display:block;
+    margin:18px 0;
+}
+
+button,select{
+    padding:9px;
+    border:0;
+    border-radius:7px;
+    background:#75f7df;
+    color:#18152a;
+    cursor:pointer;
+}
+
+#err{
+    position:fixed;
+    top:40%;
+    left:10%;
+    background:#812447;
+    z-index:4;
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+    <b>PALM COAST</b>
+    <h2 id="job"></h2>
+    <div id="task">Загрузка города…</div>
+</aside>
+
+<div id="stats"></div>
+
+<canvas id="map" width="154" height="154"></canvas>
+
+<footer>
+    WASD · Shift — бег · E — машина · Пробел — тормоз<br>
+    ПКМ — камера · Колесо — зум · C — за спину · P — настройки<br>
+    F — импульс · Q — замедление · R — на старт
+</footer>
+
+<dialog id="menu">
+
+    <h2>Настройки</h2>
+
+    <label>
+        Чувствительность
+        <input type="range" min="1" max="10" value="5" id="sens">
+    </label>
+
+    <label>
+        <input type="checkbox" id="ix">
+        Инверсия по горизонтали
+    </label>
+
+    <label>
+        <input type="checkbox" id="iy">
+        Инверсия по вертикали
+    </label>
+
+    <label>
+        Графика
+
+        <select id="quality">
+            <option value=".75">Эконом</option>
+            <option value="1" selected>Средняя</option>
+            <option value="1.5">Высокая</option>
+        </select>
+    </label>
+
+    <button id="resume">Продолжить</button>
+
+</dialog>
+
+<div id="err"></div>
+
+<script>
+window.addEventListener("error",event=>{
+    document.getElementById("err").textContent=
+        event.message+" • "+event.lineno;
+});
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+(()=>{
+
+"use strict";
+
+// ============================================================
+// ОСНОВА ИГРЫ
+// ============================================================
+
+const $=id=>document.getElementById(id);
+
+if(!window.THREE){
+
+    $("err").textContent=
+        "Не загрузился Three.js. Проверь интернет.";
+
+    return;
+}
+
+const T=THREE;
+const V=T.Vector3;
+const pi=Math.PI;
+
+const {
+    sin,
+    cos,
+    hypot,
+    abs,
+    min,
+    max
+}=Math;
+
+const clamp=T.MathUtils.clamp;
+
+const scene=new T.Scene();
+
+const cam=new T.PerspectiveCamera(
+    63,
+    1,
+    .04,
+    650
+);
+
+const r=new T.WebGLRenderer({
+    antialias:true
+});
+
+document.body.appendChild(r.domElement);
+
+
+// ============================================================
+// НАСТРОЙКИ ПРОИЗВОДИТЕЛЬНОСТИ
+// ============================================================
+
+function resize(){
+
+    r.setPixelRatio(
+        min(
+            devicePixelRatio,
+            +$("quality").value
+        )
+    );
+
+    r.setSize(
+        innerWidth,
+        innerHeight
+    );
+
+    cam.aspect=innerWidth/innerHeight;
+
+    cam.updateProjectionMatrix();
+}
+
+onresize=resize;
+
+$("quality").onchange=resize;
+
+resize();
+
+
+// ============================================================
+// ОСВЕЩЕНИЕ
+// ============================================================
+
+scene.fog=new T.Fog(
+    0xffc7ad,
+    65,
+    260
+);
+
+scene.add(
+
+    new T.HemisphereLight(
+        0xfff0ee,
+        0x92769c,
+        1.05
+    )
+);
+
+const sun=new T.DirectionalLight(
+    0xffdfae,
+    .83
+);
+
+sun.position.set(
+    -40,
+    50,
+    24
+);
+
+scene.add(sun);
+
+
+// ============================================================
+// ГЕНЕРАТОР ТЕКСТУР
+// ============================================================
+
+function texture(w,h,draw){
+
+    const c=document.createElement("canvas");
+
+    c.width=w;
+    c.height=h;
+
+    draw(c.getContext("2d"));
+
+    return new T.CanvasTexture(c);
+}
+
+
+// ============================================================
+// ЗАКАТНОЕ НЕБО
+// ============================================================
+
+scene.background=texture(16,512,g=>{
+
+    const gradient=g.createLinearGradient(
+        0,
+        0,
+        0,
+        512
+    );
+
+    gradient.addColorStop(0,"#5255a4");
+    gradient.addColorStop(.33,"#fd8ba2");
+    gradient.addColorStop(.62,"#ffcfab");
+    gradient.addColorStop(1,"#ffdebc");
+
+    g.fillStyle=gradient;
+
+    g.fillRect(0,0,16,512);
+});
+
+
+// ============================================================
+// ОПТИМИЗАЦИЯ МАТЕРИАЛОВ И ГЕОМЕТРИИ
+// ============================================================
+
+const cube=new T.BoxGeometry();
+
+const mats=new Map();
+
+const batches=new Map();
+
+function material(c){
+
+    if(c.isMaterial)return c;
+
+    if(!mats.has(c)){
+
+        mats.set(
+            c,
+            new T.MeshLambertMaterial({
+                color:c
+            })
+        );
+    }
+
+    return mats.get(c);
+}
+
+
+function group(parent,x=0,y=0,z=0){
+
+    const o=new T.Group();
+
+    parent.add(o);
+
+    o.position.set(x,y,z);
+
+    return o;
+}
+
+
+function box(p,c,x,y,z,w,h,d){
+
+    const o=new T.Mesh(
+        cube,
+        material(c)
+    );
+
+    p.add(o);
+
+    o.position.set(x,y,z);
+
+    o.scale.set(w,h,d);
+
+    return o;
+}
+
+
+const dummy=new T.Object3D();
+
+function block(
+    c,
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+    angle=0,
+    tilt=0
+){
+
+    const m=material(c);
+
+    if(!batches.has(m)){
+        batches.set(m,[]);
+    }
+
+    dummy.position.set(x,y,z);
+
+    dummy.scale.set(w,h,d);
+
+    dummy.rotation.set(0,angle,tilt);
+
+    dummy.updateMatrix();
+
+    batches.get(m).push(
+        dummy.matrix.clone()
+    );
+}
+
+
+// ============================================================
+// НЕОНОВЫЕ МАТЕРИАЛЫ
+// ============================================================
+
+const neon=c=>new T.MeshBasicMaterial({
+    color:c
+});
+
+const pink=neon(0xff498d);
+
+const mint=neon(0x56ffe1);
+
+const gold=neon(0xffd35e);
+
+
+// ============================================================
+// ОБЪЕКТЫ МИРА
+// ============================================================
+
+const walls=[];
+
+const props=[];
+
+const cars=[];
+
+const crowd=[];
+
+const bits=[];
+
+
+// ============================================================
+// ТЕКСТУРЫ ЗДАНИЙ
+// ============================================================
+
+const faces=[
+
+    "#ffb8a0",
+    "#95d6d1",
+    "#ecd3ae",
+    "#aba6dc"
+
+].map(color=>{
+
+    const map=texture(256,512,g=>{
+
+        g.fillStyle=color;
+
+        g.fillRect(0,0,256,512);
+
+        for(let j=0;j<12;j++){
+
+            g.fillStyle="#0002";
+
+            g.fillRect(
+                0,
+                j*42,
+                256,
+                5
+            );
+
+            for(let i=0;i<6;i++){
+
+                const x=8+i*41;
+
+                const y=10+j*42;
+
+                // Рамка окна.
+
+                g.fillStyle="#fff6dd";
+
+                g.fillRect(
+                    x-2,
+                    y-2,
+                    36,
+                    29
+                );
+
+                // Освещение квартир.
+
+                g.fillStyle=Math.random()<.24
+                    ? "#ffce87"
+                    : "#304461";
+
+                g.fillRect(
+                    x,
+                    y,
+                    32,
+                    25
+                );
+
+                // Отражение света.
+
+                g.fillStyle="#ffffff38";
+
+                g.fillRect(
+                    x,
+                    y,
+                    14,
+                    25
+                );
+            }
+        }
+    });
+
+    return new T.MeshLambertMaterial({
+
+        map:map,
+
+        transparent:false,
+
+        opacity:1,
+
+        depthWrite:true
+    });
+});
+
+
+// ============================================================
+// КОЛЛАЙДЕРЫ ЗДАНИЙ
+// ============================================================
+
+function solid(x,z,w,h,d){
+
+    walls.push(
+
+        new T.Box3(
+
+            new V(
+                x-w/2,
+                0,
+                z-d/2
+            ),
+
+            new V(
+                x+w/2,
+                h,
+                z+d/2
+            )
+        )
+    );
+}
+
+
+// ============================================================
+// ОКЕАН И ОСТРОВ
+// ============================================================
+
+block(
+    0x329eac,
+    0,-.55,0,
+    1200,.4,1200
+);
+
+block(
+    0xf7cf9c,
+    0,-.16,0,
+    760,.3,760
+);
+
+
+// ============================================================
+// ДОРОГИ И РАЗМЕТКА
+// ============================================================
+
+for(let i=-5;i<=5;i++){
+
+    const a=i*68;
+
+    block(
+        0x444456,
+        a,-.05,0,
+        15,.1,704
+    );
+
+    block(
+        0x444456,
+        0,-.052,a,
+        704,.1,15
+    );
+
+    for(let j=-344;j<=344;j+=8){
+
+        block(
+            0xffda92,
+            a,.012,j,
+            .13,.02,3
+        );
+
+        block(
+            0xffda92,
+            j,.012,a,
+            3,.02,.13
+        );
+    }
+}
+
+
+// ============================================================
+// ГОРОДСКИЕ КВАРТАЛЫ
+// ============================================================
+
+for(let i=-5;i<5;i++){
+
+    for(let j=-5;j<5;j++){
+
+        const x=i*68+34;
+
+        const z=j*68+34;
+
+        // Тротуар.
+
+        block(
+            0xdcbfaf,
+            x,-.04,z,
+            53,.13,53
+        );
+
+        // Четыре здания на квартал.
+
+        for(const a of [-12,12]){
+
+            for(const b of [-12,12]){
+
+                const X=x+a;
+
+                const Z=z+b;
+
+                const H=12+Math.floor(
+                    Math.random()*9
+                )*4;
+
+                const facade=faces[
+                    Math.floor(Math.random()*4)
+                ];
+
+                // Основной корпус.
+
+                block(
+                    facade,
+                    X,H/2,Z,
+                    19,H,19
+                );
+
+                // Крыша.
+
+                block(
+                    0x544e66,
+                    X,H+.3,Z,
+                    19,.6,19
+                );
+
+                // Неоновая линия.
+
+                block(
+                    (i+j)%2?pink:mint,
+                    X,H-.25,Z,
+                    19.1,.22,19.1
+                );
+
+                // Технический этаж.
+
+                block(
+                    0x796c83,
+                    X,H+1,Z,
+                    8,2,7
+                );
+
+                solid(
+                    X,
+                    Z,
+                    19.1,
+                    H+2,
+                    19.1
+                );
+            }
+        }
+
+        // Пальмы.
+
+        for(const s of [-1,1]){
+
+            const X=x+s*25;
+
+            block(
+                0x93534c,
+                X,3,z,
+                .38,6,.38
+            );
+
+            for(let n=0;n<7;n++){
+
+                block(
+                    n%2?0x257764:0x42a477,
+                    X,6,z,
+                    5,.24,.8,
+                    n*pi/7,
+                    .26
+                );
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// ОБЪЕДИНЕНИЕ СТАТИЧЕСКИХ ОБЪЕКТОВ
+// ============================================================
+
+for(const [m,list] of batches){
+
+    const mesh=new T.InstancedMesh(
+        cube,
+        m,
+        list.length
+    );
+
+    list.forEach((v,i)=>{
+
+        mesh.setMatrixAt(i,v);
+    });
+
+    mesh.frustumCulled=false;
+
+    scene.add(mesh);
+}
+
+batches.clear();
+
+
+// ============================================================
+// ПРОВЕРКА СТОЛКНОВЕНИЙ
+// ============================================================
+
+function blocked(x,z,s){
+
+    if(max(abs(x),abs(z))>368-s){
+
+        return true;
+    }
+
+    return walls.some(b=>
+
+        x>b.min.x-s &&
+
+        x<b.max.x+s &&
+
+        z>b.min.z-s &&
+
+        z<b.max.z+s
+    );
+}
+
+
+// ============================================================
+// НОВАЯ МОДЕЛЬ ПЕРСОНАЖА
+// ============================================================
+
+function person(c){
+
+    const o=group(scene);
+
+    const body=group(
+        o,
+        0,
+        .91,
+        0
+    );
+
+    const legs=[];
+
+    // Футболка.
+
+    box(
+        body,c,
+        0,.31,0,
+        .53,.65,.31
+    );
+
+    // Голова.
+
+    box(
+        body,0xe3a076,
+        0,.83,0,
+        .33,.37,.33
+    );
+
+    // Волосы.
+
+    box(
+        body,0x302339,
+        0,.99,.02,
+        .37,.16,.37
+    );
+
+    // Солнцезащитные очки.
+
+    box(
+        body,0x202139,
+        0,.86,-.17,
+        .35,.08,.04
+    );
+
+    for(const s of [-1,1]){
+
+        const hip=group(
+            body,
+            s*.145,
+            0,
+            0
+        );
+
+        const knee=group(
+            hip,
+            0,
+            -.42,
+            0
+        );
+
+        const foot=group(
+            knee,
+            0,
+            -.42,
+            0
+        );
+
+        // Бедро.
+
+        box(
+            hip,0x283354,
+            0,-.21,0,
+            .215,.44,.23
+        );
+
+        // Голень.
+
+        box(
+            knee,0x374268,
+            0,-.2,0,
+            .19,.4,.2
+        );
+
+        // Кроссовки.
+
+        box(
+            foot,0xffeee0,
+            0,0,-.055,
+            .215,.14,.33
+        );
+
+        // Рука.
+
+        const arm=group(
+            body,
+            s*.35,
+            .56,
+            0
+        );
+
+        box(
+            arm,c,
+            0,-.13,0,
+            .16,.27,.21
+        );
+
+        box(
+            arm,0xe3a076,
+            0,-.44,0,
+            .145,.38,.16
+        );
+
+        legs.push({
+            hip,
+            knee,
+            foot,
+            arm
+        });
+    }
+
+    return {
+        o,
+        body,
+        legs,
+        phase:0
+    };
+}
+
+
+// ============================================================
+// СОЗДАНИЕ ГЛАВНОГО ГЕРОЯ
+// ============================================================
+
+const hero=person(0x04cfc2);
+
+hero.o.position.set(
+    3,
+    0,
+    12
+);
+
+
+// ============================================================
+// НОВАЯ АНИМАЦИЯ ХОДЬБЫ
+// ============================================================
+
+function gait(p,d,run=false){
+
+    // Никакой анимации, если персонаж стоит.
+
+    if(d<1e-6){
+
+        p.phase=0;
+
+        p.body.position.y=.91;
+
+        for(const l of p.legs){
+
+            for(const part of Object.values(l)){
+
+                part.rotation.x=0;
+            }
+        }
+
+        return;
+    }
+
+    // Длина шага.
+
+    const stride=run?.41:.31;
+
+    // Продолжительность опоры ноги.
+
+    const stance=run?.46:.59;
+
+    // Фаза рассчитывается по реально пройденному расстоянию.
+
+    p.phase=(
+        p.phase+d*stance/(2*stride)
+    )%1;
+
+    // Движение корпуса.
+
+    p.body.position.y=
+
+        (run?.79:.84)-
+
+        .014*cos(p.phase*4*pi);
+
+    p.legs.forEach(({
+
+        hip,
+        knee,
+        foot,
+        arm
+
+    },i)=>{
+
+        const t=(p.phase+i*.5)%1;
+
+        const u=max(
+            0,
+            (t-stance)/(1-stance)
+        );
+
+        // Во время контакта с землёй нога
+        // движется назад относительно тела.
+
+        const f=stride*(
+
+            t<stance
+
+            ? 1-2*t/stance
+
+            : 2*u*u*(3-2*u)-1
+        );
+
+        const down=
+
+            p.body.position.y-
+
+            .07-
+
+            (run?.24:.12)*sin(pi*u)**2;
+
+        // Обратная кинематика колена.
+
+        const bend=Math.acos(
+
+            clamp(
+
+                hypot(f,down)/.84,
+
+                0,
+
+                1
+            )
+        );
+
+        hip.rotation.x=
+
+            Math.atan2(f,down)+bend;
+
+        knee.rotation.x=-2*bend;
+
+        foot.rotation.x=
+
+            bend-Math.atan2(f,down);
+
+        // Противоположное движение рук.
+
+        arm.rotation.x=
+
+            -f*(run?1.5:1);
+    });
+}
+
+
+// ============================================================
+// ПЕШЕХОДЫ
+// ============================================================
+
+for(let i=0;i<28;i++){
+
+    const colors=[
+        0xff6588,
+        0xffbe55,
+        0x7787ef
+    ];
+
+    const p=person(colors[i%3]);
+
+    p.o.position.set(
+
+        (i%5-2)*68+(i%2?9:-9),
+
+        0,
+
+        (i*37)%360-180
+    );
+
+    p.dir=i%2?1:-1;
+
+    p.o.rotation.y=p.dir>0?pi:0;
+
+    crowd.push(p);
+}
+
+
+// ============================================================
+// АВТОМОБИЛИ
+// ============================================================
+
+function vehicle(x,z,i,bot=0){
+
+    const o=group(scene,x,0,z);
+
+    const colors=[
+
+        0xfe365e,
+        0x22cfbf,
+        0xffc244,
+        0x7069dd,
+        0xe9efff
+    ];
+
+    const c=colors[i%5];
+
+    const h=[
+        .65,
+        .84,
+        1.09
+    ][i%3];
+
+    // Нижняя часть кузова.
+
+    box(
+        o,0x222033,
+        0,.37,0,
+        2,.26,4.2
+    );
+
+    // Основной кузов.
+
+    box(
+        o,c,
+        0,.75,0,
+        2.1,.68,4.3
+    );
+
+    // Тонированные окна.
+
+    box(
+        o,0x233555,
+        0,1.08+h/2,.22,
+        1.8,h,2.35
+    );
+
+    // Крыша.
+
+    box(
+        o,c,
+        0,1.09+h,.22,
+        1.88,.12,2.46
+    );
+
+    for(const s of [-1,1]){
+
+        // Стойки.
+
+        box(
+            o,c,
+            s*.91,1.08+h/2,.3,
+            .08,h,.15
+        );
+
+        // Фары.
+
+        box(
+            o,gold,
+            s*.69,.82,-2.16,
+            .52,.18,.05
+        );
+
+        // Задние фонари.
+
+        box(
+            o,pink,
+            s*.69,.82,2.16,
+            .49,.15,.05
+        );
+
+        // Колёса.
+
+        for(const a of [-1,1]){
+
+            const w=new T.Mesh(
+
+                new T.CylinderGeometry(
+                    .4,
+                    .4,
+                    .29,
+                    12
+                ),
+
+                material(0x1e1a2a)
+            );
+
+            w.rotation.z=pi/2;
+
+            w.position.set(
+                s*1.01,
+                .41,
+                a*1.34
+            );
+
+            o.add(w);
+        }
+    }
+
+    o.rotation.y=bot>0?pi:0;
+
+    const car={
+
+        o,
+
+        bot,
+
+        v:0,
+
+        turn:0
+    };
+
+    cars.push(car);
+
+    return car;
+}
+
+
+// ============================================================
+// НАЧАЛЬНАЯ МАШИНА
+// ============================================================
+
+const first=vehicle(
+    3,
+    -3,
+    0
+);
+
+
+// ============================================================
+// ПРИПАРКОВАННЫЕ МАШИНЫ
+// ============================================================
+
+for(let i=0;i<12;i++){
+
+    vehicle(
+
+        -5,
+
+        18-i*26,
+
+        i+1
+    );
+}
+
+
+// ============================================================
+// ГОРОДСКОЙ ТРАФИК
+// ============================================================
+
+for(let i=0;i<20;i++){
+
+    vehicle(
+
+        [1,-1,2,-2,3][i%5]*68+(i%2?3:-3),
+
+        i*31-300,
+
+        i,
+
+        i%2?-1:1
+    );
+}
+
+
+// ============================================================
+// СОСТОЯНИЕ ИГРЫ
+// ============================================================
+
+let car=null;
+
+let stage=0;
+
+let score=0;
+
+let combo=0;
+
+let timer=0;
+
+let slow=0;
+
+let cool=0;
+
+let pulseTime=0;
+
+const focus=()=>car
+
+    ? car.o.position
+
+    : hero.o.position;
+
+
+// ============================================================
+// РАЗРУШАЕМЫЕ ЯЩИКИ
+// ============================================================
+
+function crate(x,z,i){
+
+    const o=group(
+        scene,
+        x,
+        0,
+        z
+    );
+
+    const c=i%2
+
+        ? 0xc57946
+
+        : 0x42879d;
+
+    box(
+        o,c,
+        0,.65,0,
+        1.3,1.3,1.3
+    );
+
+    for(const s of [-1,1]){
+
+        box(
+            o,gold,
+            s*.44,.65,0,
+            .095,1.33,1.33
+        );
+    }
+
+    props.push({
+
+        o,
+
+        c,
+
+        wait:0
+    });
+}
+
+
+// Ящики по всему городу.
+
+for(let i=0;i<80;i++){
+
+    crate(
+
+        (i%7-3)*68+5,
+
+        Math.floor(i/7)*45-248,
+
+        i
+    );
+}
+
+
+// Ящики второй миссии.
+
+for(let i=0;i<4;i++){
+
+    crate(
+        1+i*1.6,
+        -40,
+        i
+    );
+}
+
+
+// ============================================================
+// РАЗРУШЕНИЕ ОБЪЕКТА
+// ============================================================
+
+function smash(p,dx,dz){
+
+    if(p.wait)return;
+
+    p.wait=22;
+
+    p.o.visible=false;
+
+    // Комбо.
+
+    combo=timer>0?combo+1:1;
+
+    timer=2;
+
+    score+=100*combo;
+
+    // Разделение на 18 частей.
+
+    for(let i=0;i<18;i++){
+
+        // Ограничение количества обломков
+        // для слабых компьютеров.
+
+        if(bits.length>=108){
+
+            scene.remove(bits.shift().o);
+        }
+
+        const a=i%3-1;
+
+        const b=Math.floor(i/3)%3-1;
+
+        const s=i<9?-1:1;
+
+        const o=box(
+
+            scene,
+
+            i%4?p.c:gold,
+
+            p.o.position.x+a*.42,
+
+            .65+b*.42,
+
+            p.o.position.z+s*.32,
+
+            .4,
+
+            .4,
+
+            .61
+        );
+
+        // Передача направления удара обломкам.
+
+        const v=new V(
+
+            dx*.55+a*3+Math.random(),
+
+            3+Math.random()*5,
+
+            dz*.55+s*3
+        );
+
+        bits.push({
+
+            o,
+
+            v,
+
+            spin:new V(
+
+                b*7+2,
+
+                s*5,
+
+                a*8
+            ),
+
+            life:4
+        });
+    }
+}
+
+
+// ============================================================
+// ФИЗИКА ОБЛОМКОВ
+// ============================================================
+
+function debris(dt){
+
+    for(let i=bits.length-1;i>=0;i--){
+
+        const q=bits[i];
+
+        const {
+            o,
+            v,
+            spin
+        }=q;
+
+        const p=o.position;
+
+        q.life-=dt;
+
+        // Удаление старых частей.
+
+        if(q.life<=0){
+
+            scene.remove(o);
+
+            bits.splice(i,1);
+
+            continue;
+        }
+
+        // Гравитация.
+
+        v.y-=18*dt;
+
+        // Отскок от зданий.
+
+        if(blocked(
+
+            p.x+v.x*dt,
+
+            p.z,
+
+            .25
+
+        )){
+
+            v.x*=-.5;
+        }
+
+        if(blocked(
+
+            p.x,
+
+            p.z+v.z*dt,
+
+            .25
+
+        )){
+
+            v.z*=-.5;
+        }
+
+        p.addScaledVector(v,dt);
+
+        // Постепенное уменьшение.
+
+        const f=min(1,q.life*2);
+
+        o.scale.set(
+            .4*f,
+            .4*f,
+            .61*f
+        );
+
+        // Столкновение с землёй.
+
+        if(p.y<.24*f){
+
+            p.y=.24*f;
+
+            v.y=abs(v.y)*.4;
+
+            if(v.y<.35){
+
+                v.y=0;
+            }
+
+            // Трение.
+
+            v.x*=.78;
+
+            v.z*=.78;
+
+            // Затухание вращения.
+
+            spin.multiplyScalar(.72);
+        }
+
+        // Вращение в воздухе.
+
+        o.rotation.x+=spin.x*dt;
+
+        o.rotation.y+=spin.y*dt;
+
+        o.rotation.z+=spin.z*dt;
+    }
+
+    // Восстановление объектов.
+
+    for(const p of props){
+
+        if(!p.wait){
+
+            p.o.visible=
+
+                p.o.position.distanceTo(focus())<100;
+
+            continue;
+        }
+
+        p.wait=max(0,p.wait-dt);
+
+        if(
+
+            !p.wait &&
+
+            p.o.position.distanceTo(focus())<4
+
+        ){
+
+            p.wait=1;
+        }
+
+        p.o.visible=!p.wait;
+    }
+}
+
+
+// ============================================================
+// МАРКЕР МИССИИ
+// ============================================================
+
+const ring=new T.Mesh(
+
+    new T.TorusGeometry(
+        1,
+        .055,
+        8,
+        48
+    ),
+
+    mint
+);
+
+ring.rotation.x=pi/2;
+
+scene.add(ring);
+
+
+// ============================================================
+// ВОЛНА ЭНЕРГИИ
+// ============================================================
+
+const wave=ring.clone();
+
+wave.material=pink;
+
+scene.add(wave);
+
+wave.visible=false;
+
+
+// ============================================================
+// МИССИИ
+// ============================================================
+
+const goals=[
+
+    new V(3,0,6),
+
+    first.o.position,
+
+    new V(3,0,-31),
+
+    new V(3,0,-40),
+
+    new V(68,0,-68),
+
+    new V(136,0,-136),
+
+    new V(0,0,-204)
+];
+
+const tasks=[
+
+    "Пешком до бирюзового кольца",
+
+    "Подойди к красному купе и нажми E",
+
+    "Доедь до кольца на бульваре",
+
+    "Остановись у ящиков и нажми F в радиусе 10 м",
+
+    "Доедь до восточной набережной",
+
+    "Сверни к северной башне",
+
+    "Вернись на центральный проспект"
+];
+
+
+// ============================================================
+// СПОСОБНОСТЬ — ЭНЕРГЕТИЧЕСКИЙ ИМПУЛЬС
+// ============================================================
+
+function pulse(){
+
+    if(cool>0)return;
+
+    cool=.7;
+
+    pulseTime=.4;
+
+    wave.position.copy(focus());
+
+    wave.position.y=.4;
+
+    for(const p of props){
+
+        const v=p.o.position.clone().sub(focus());
+
+        if(
+
+            !p.wait &&
+
+            v.length()<=10 &&
+
+            (stage>=3||p.o.position.z!==-40)
+
+        ){
+
+            v.normalize();
+
+            smash(
+
+                p,
+
+                v.x*12,
+
+                v.z*12
+            );
+
+            if(
+
+                stage===3 &&
+
+                p.o.position.distanceTo(goals[3])<5
+
+            ){
+
+                stage++;
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// УПРАВЛЕНИЕ
+// ============================================================
+
+const keys=new Set();
+
+const down=k=>Number(keys.has(k));
+
+let yaw=0;
+
+let pitch=.27;
+
+let zoom=7;
+
+let dist=7;
+
+let drag=null;
+
+let mx=0;
+
+let my=0;
+
+const menu=$("menu");
+
+const canvas=r.domElement;
+
+
+// ============================================================
+// СБРОС ЗАЛИПШИХ КЛАВИШ
+// ============================================================
+
+function clear(){
+
+    keys.clear();
+
+    drag=null;
+
+    gait(hero,0);
+}
+
+addEventListener(
+    "blur",
+    clear
+);
+
+document.addEventListener(
+    "visibilitychange",
+    clear
+);
+
+
+// ============================================================
+// ПОСАДКА И ВЫХОД ИЗ МАШИНЫ
+// ============================================================
+
+function interact(){
+
+    if(car){
+
+        if(abs(car.v)>1)return;
+
+        // Ищем свободную точку около машины.
+
+        for(let i=0;i<8;i++){
+
+            const a=
+
+                car.o.rotation.y+i*pi/4;
+
+            const x=
+
+                focus().x+3*cos(a);
+
+            const z=
+
+                focus().z-3*sin(a);
+
+            if(blocked(x,z,.75))continue;
+
+            hero.o.position.set(x,0,z);
+
+            hero.o.visible=true;
+
+            car.v=0;
+
+            car=null;
+
+            clear();
+
+            return;
+        }
+
+    }else if(stage>=1){
+
+        const list=cars.filter(c=>
+
+            !c.bot &&
+
+            (stage!==1||c===first)
+        );
+
+        car=list.find(c=>
+
+            c.o.position.distanceTo(focus())<3.6
+
+        )||null;
+
+        if(car){
+
+            hero.o.visible=false;
+
+            clear();
+
+            if(stage===1){
+
+                stage++;
+            }
+        }
+    }
+}
+
+
+// ============================================================
+// КЛАВИАТУРА
+// ============================================================
+
+addEventListener("keydown",e=>{
+
+    if(e.repeat||menu.open)return;
+
+    if(e.code==="KeyP"){
+
+        clear();
+
+        menu.showModal();
+
+        return;
+    }
+
+    keys.add(e.code);
+
+    if(e.code==="KeyE"){
+
+        interact();
+    }
+
+    if(e.code==="KeyF"){
+
+        pulse();
+    }
+
+    if(e.code==="KeyQ"&&slow<=0){
+
+        slow=6;
+    }
+
+    // Камера возвращается за спину только по команде.
+
+    if(e.code==="KeyC"){
+
+        yaw=(car?car.o:hero.o).rotation.y;
+    }
+
+    // Перезапуск обучения.
+
+    if(e.code==="KeyR"){
+
+        if(car){
+
+            car.v=0;
+        }
+
+        car=null;
+
+        hero.o.visible=true;
+
+        hero.o.position.set(3,0,12);
+
+        for(const q of props){
+
+            q.wait=0;
+
+            q.o.visible=true;
+        }
+
+        first.o.position.set(3,0,-3);
+
+        first.o.rotation.y=0;
+
+        stage=0;
+
+        yaw=0;
+
+        pitch=.27;
+
+        clear();
+    }
+});
+
+
+addEventListener("keyup",e=>{
+
+    keys.delete(e.code);
+});
+
+
+$("resume").onclick=()=>{
+
+    menu.close();
+};
+
+
+// ============================================================
+// НОВОЕ УПРАВЛЕНИЕ КАМЕРОЙ
+// ============================================================
+
+canvas.oncontextmenu=e=>{
+
+    e.preventDefault();
+};
+
+
+canvas.onpointerdown=e=>{
+
+    if(e.button!==2||menu.open)return;
+
+    canvas.setPointerCapture(e.pointerId);
+
+    drag=e.pointerId;
+
+    mx=e.clientX;
+
+    my=e.clientY;
+};
+
+
+canvas.onpointermove=e=>{
+
+    if(e.pointerId!==drag)return;
+
+    if(!(e.buttons&2)){
+
+        drag=null;
+
+        return;
+    }
+
+    const k=+$("sens").value*.0006;
+
+    // Вращение по горизонтали.
+
+    yaw+=
+
+        (e.clientX-mx)*
+
+        k*
+
+        ($("ix").checked?-1:1);
+
+    // Вращение по вертикали.
+
+    pitch=clamp(
+
+        pitch+
+
+        (e.clientY-my)*
+
+        k*
+
+        ($("iy").checked?-1:1),
+
+        .09,
+
+        1.18
+    );
+
+    mx=e.clientX;
+
+    my=e.clientY;
+};
+
+
+canvas.onpointerup=
+
+canvas.onpointercancel=
+
+canvas.onlostpointercapture=()=>{
+
+    drag=null;
+};
+
+
+// Масштабирование.
+
+canvas.onwheel=e=>{
+
+    e.preventDefault();
+
+    zoom=clamp(
+
+        zoom+e.deltaY*.005,
+
+        4,
+
+        15
+    );
+};
+
+
+// ============================================================
+// ПЕРЕДВИЖЕНИЕ ПЕРСОНАЖА
+// ============================================================
+
+function walk(dt){
+
+    const f=
+
+        down("KeyW")-
+
+        down("KeyS");
+
+    const s=
+
+        down("KeyD")-
+
+        down("KeyA");
+
+    const run=
+
+        down("ShiftLeft")||
+
+        down("ShiftRight");
+
+    const k=
+
+        (run?4.8:2.1)*
+
+        dt/
+
+        max(1,hypot(f,s));
+
+    const p=focus();
+
+    const x=p.x;
+
+    const z=p.z;
+
+    // Движение относительно направления камеры.
+
+    const dx=(
+
+        cos(yaw)*s-
+
+        sin(yaw)*f
+
+    )*k;
+
+    const dz=(
+
+        -sin(yaw)*s-
+
+        cos(yaw)*f
+
+    )*k;
+
+    // Коллизии со зданиями, ящиками и машинами.
+
+    const free=(a,b)=>
+
+        !blocked(a,b,.72)&&
+
+        !props.some(q=>
+
+            !q.wait &&
+
+            hypot(
+
+                a-q.o.position.x,
+
+                b-q.o.position.z
+
+            )<1.02
+        )&&
+
+        !cars.some(c=>
+
+            !c.bot &&
+
+            hypot(
+
+                a-c.o.position.x,
+
+                b-c.o.position.z
+
+            )<1.55
+        );
+
+    if(f||s){
+
+        if(free(x+dx,z)){
+
+            p.x+=dx;
+        }
+
+        if(free(p.x,z+dz)){
+
+            p.z+=dz;
+        }
+    }
+
+    // Фактическое расстояние после столкновений.
+
+    const d=hypot(
+
+        p.x-x,
+
+        p.z-z
+    );
+
+    if(d>1e-6){
+
+        hero.o.rotation.y=Math.atan2(
+
+            x-p.x,
+
+            z-p.z
+        );
+    }
+
+    // Если d равняется нулю, ноги останавливаются.
+
+    gait(hero,d,run);
+}
+
+
+// ============================================================
+// ФИЗИКА АВТОМОБИЛЯ
+// ============================================================
+
+function drive(dt){
+
+    const f=
+
+        down("KeyW")-
+
+        down("KeyS");
+
+    const s=
+
+        down("KeyA")-
+
+        down("KeyD");
+
+    // Целевая скорость.
+
+    const t=
+
+        down("Space")
+
+        ? 0
+
+        : f>0
+
+        ? 26
+
+        : f<0
+
+        ? -9
+
+        : 0;
+
+    // Ускорение и торможение.
+
+    const a=(
+
+        down("Space")
+
+        ? 30
+
+        : car.v*f<0
+
+        ? 21
+
+        : f
+
+        ? 10
+
+        : 4
+
+    )*dt;
+
+    car.v+=clamp(
+
+        t-car.v,
+
+        -a,
+
+        a
+    );
+
+    // Инерция руля.
+
+    car.turn+=
+
+        (s-car.turn)*
+
+        (1-Math.exp(-10*dt));
+
+    // Автомобильная кинематика.
+
+    car.o.rotation.y+=
+
+        car.v*
+
+        Math.tan(
+
+            car.turn*.51/
+
+            (1+abs(car.v)*.08)
+
+        )*
+
+        dt/2.7;
+
+    // Направление движения совпадает с кузовом.
+
+    const dx=
+
+        -sin(car.o.rotation.y)*car.v;
+
+    const dz=
+
+        -cos(car.o.rotation.y)*car.v;
+
+    const p=focus();
+
+    const x=p.x+dx*dt;
+
+    const z=p.z+dz*dt;
+
+    // Столкновение со зданием.
+
+    if(blocked(x,z,2.55)){
+
+        car.v*=-.23;
+
+        return;
+    }
+
+    // Столкновение с разрушаемым объектом.
+
+    for(const q of props){
+
+        if(
+
+            !q.wait &&
+
+            hypot(
+
+                x-q.o.position.x,
+
+                z-q.o.position.z
+
+            )<2.4
+
+        ){
+
+            if(
+
+                (stage<4&&q.o.position.z===-40)||
+
+                abs(car.v)<4
+
+            ){
+
+                car.v=0;
+
+                return;
+            }
+
+            smash(q,dx,dz);
+
+            car.v*=.86;
+        }
+    }
+
+    p.set(x,0,z);
+}
+
+
+// ============================================================
+// КАМЕРА С ЗАЩИТОЙ ОТ СТЕН
+// ============================================================
+
+const ray=new T.Ray();
+
+const hit=new V();
+
+const expanded=new T.Box3();
+
+
+function camera(dt){
+
+    const p=focus();
+
+    const h=car?1.65:1.45;
+
+    ray.origin.set(
+
+        p.x,
+
+        h,
+
+        p.z
+    );
+
+    ray.direction.set(
+
+        sin(yaw),
+
+        0,
+
+        cos(yaw)
+    );
+
+    const target=
+
+        zoom+(car?2:0);
+
+    let limit=
+
+        target*cos(pitch);
+
+    // Луч проверяет здания между игроком и камерой.
+
+    for(const b of walls){
+
+        if(
+
+            b.distanceToPoint(ray.origin)>
+
+            limit+.24
+
+        ){
+
+            continue;
+        }
+
+        expanded.copy(b).expandByScalar(.22);
+
+        if(ray.intersectBox(expanded,hit)){
+
+            limit=min(
+
+                limit,
+
+                hit.distanceTo(ray.origin)-.03
+            );
+        }
+    }
+
+    // Сглаживание зума.
+
+    dist+=
+
+        (target-dist)*
+
+        (1-Math.exp(-9*dt));
+
+    const horizontal=min(
+
+        dist*cos(pitch),
+
+        max(.1,limit)
+    );
+
+    // Возле стены камера поднимается выше персонажа.
+
+    const rise=
+
+        dist*sin(pitch)+
+
+        max(
+
+            0,
+
+            (car?3.5:1.6)-horizontal
+
+        )*1.6;
+
+    cam.position.copy(ray.origin);
+
+    cam.position.addScaledVector(
+
+        ray.direction,
+
+        horizontal
+    );
+
+    cam.position.y+=rise;
+
+    cam.lookAt(ray.origin);
+}
+
+
+// ============================================================
+// МИНИ-КАРТА
+// ============================================================
+
+const map=$("map").getContext("2d");
+
+function hud(){
+
+    const p=focus();
+
+    const g=goals[stage];
+
+    $("job").textContent=
+
+        stage<3
+
+        ? "01 / Первый рейс"
+
+        : stage===3
+
+        ? "02 / Импульс"
+
+        : g
+
+        ? "03 / Ночной маршрут"
+
+        : "Свободный город";
+
+    $("task").textContent=g
+
+        ? tasks[stage]+
+
+          " · "+
+
+          Math.ceil(p.distanceTo(g))+
+
+          " м"
+
+        : "Разбивай ящики сериями за 2 секунды";
+
+    $("stats").textContent=
+
+        score+
+
+        " ✦  ×"+
+
+        max(1,combo)+
+
+        (
+
+            car
+
+            ? " · "+Math.round(abs(car.v)*3.6)+" км/ч"
+
+            : ""
+
+        )+
+
+        (
+
+            slow>4
+
+            ? " · SLOW"
+
+            : slow>0
+
+            ? " · Q "+Math.ceil(slow)
+
+            : " · Q готово"
+        );
+
+    // Фон мини-карты.
+
+    map.fillStyle="#191934";
+
+    map.fillRect(0,0,154,154);
+
+    // Дороги.
+
+    map.fillStyle="#4b4568";
+
+    for(let i=-5;i<=5;i++){
+
+        map.fillRect(
+
+            73+(i*68-p.x)*.55,
+
+            0,
+
+            8,
+
+            154
+        );
+
+        map.fillRect(
+
+            0,
+
+            73+(i*68-p.z)*.55,
+
+            154,
+
+            8
+        );
+    }
+
+    // Цель миссии.
+
+    if(g){
+
+        const k=min(
+
+            .55,
+
+            67/max(.01,p.distanceTo(g))
+        );
+
+        map.fillStyle="#60ffdf";
+
+        map.beginPath();
+
+        map.arc(
+
+            77+(g.x-p.x)*k,
+
+            77+(g.z-p.z)*k,
+
+            5,
+
+            0,
+
+            2*pi
+        );
+
+        map.fill();
+    }
+
+    // Направление камеры.
+
+    map.save();
+
+    map.translate(77,77);
+
+    map.rotate(-yaw);
+
+    map.fillStyle="white";
+
+    map.beginPath();
+
+    map.moveTo(0,-8);
+
+    map.lineTo(6,6);
+
+    map.lineTo(-6,6);
+
+    map.fill();
+
+    map.restore();
+}
+
+
+// ============================================================
+// ОБНОВЛЕНИЕ ФИЗИКИ
+// ============================================================
+
+function tick(dt){
+
+    if(car){
+
+        drive(dt);
+
+    }else{
+
+        walk(dt);
+    }
+
+    // Трафик.
+
+    for(const c of cars){
+
+        c.o.visible=
+
+            c.o.position.distanceTo(focus())<130;
+
+        if(!c.bot)continue;
+
+        c.o.position.z+=c.bot*dt*9;
+
+        if(abs(c.o.position.z)>350){
+
+            c.o.position.z*=-.99;
+        }
+    }
+
+    // Пешеходы.
+
+    for(const p of crowd){
+
+        p.o.position.z+=p.dir*dt*1.45;
+
+        if(abs(p.o.position.z)>345){
+
+            p.o.position.z*=-.99;
+        }
+
+        gait(p,dt*1.45);
+
+        p.o.visible=
+
+            p.o.position.distanceTo(focus())<85;
+    }
+
+    // Разрушения.
+
+    debris(dt);
+
+    // Таймер комбо.
+
+    timer-=dt;
+
+    if(timer<=0){
+
+        combo=0;
+    }
+
+    // Перезарядка импульса.
+
+    cool-=dt;
+
+    pulseTime-=dt;
+
+    wave.visible=pulseTime>0;
+
+    if(wave.visible){
+
+        wave.scale.setScalar(
+
+            .1+10*(1-pulseTime/.4)
+        );
+    }
+
+    // Проверка выполнения задания.
+
+    const g=goals[stage];
+
+    if(
+
+        g&&
+
+        focus().distanceTo(g)<(
+
+            stage===0
+
+            ? 1.5
+
+            : stage===2
+
+            ? 1
+
+            : 5
+        )
+
+    ){
+
+        if(
+
+            stage===0||
+
+            car&&(stage===2||stage>=4)
+
+        ){
+
+            stage++;
+
+            score+=250;
+        }
+    }
+
+    // Обновление маркера.
+
+    ring.visible=!!goals[stage];
+
+    if(ring.visible){
+
+        ring.position.copy(goals[stage]);
+
+        ring.position.y=.18;
+
+        ring.scale.setScalar(
+
+            stage<2?1.4:3
+        );
+    }
+}
+
+
+// ============================================================
+// ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ
+// ============================================================
+
+// Физика работает с фиксированным шагом.
+// Скорость игры меньше зависит от FPS.
+
+let last=performance.now();
+
+let acc=0;
+
+let next=0;
+
+function frame(now){
+
+    const dt=clamp(
+
+        (now-last)/1000,
+
+        0,
+
+        .08
+    );
+
+    last=now;
+
+    if(!menu.open){
+
+        // Замедление времени на две секунды.
+
+        slow=max(0,slow-dt);
+
+        acc+=dt*(slow>4?.27:1);
+
+        // 90 обновлений физики в секунду.
+
+        while(acc>=1/90){
+
+            tick(1/90);
+
+            acc-=1/90;
+        }
+
+        // Камера обновляется независимо от замедления.
+
+        camera(dt);
+
+        // Интерфейс обновляется реже для оптимизации.
+
+        if(now>=next){
+
+            hud();
+
+            next=now+100;
+        }
+
+        // Отрисовка.
+
+        r.render(scene,cam);
+    }
+
+    requestAnimationFrame(frame);
+}
+
+
+// ============================================================
+// ЗАПУСК PALM COAST
+// ============================================================
+
+requestAnimationFrame(frame);
+
+})();
+</script>
+
+</body>
+</html>
