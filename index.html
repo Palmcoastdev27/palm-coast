@@ -1,154 +1,3794 @@
 <!DOCTYPE html>
+<!--
+ PALM COAST: AFTERGLOW 10.0 — NEON BAY
+ ПОЛНЫЙ КОД. ЗАМЕНИ ВЕСЬ INDEX.HTML.
+
+ Новое:
+ — Небоскрёб на 150 этажей, высота 480 метров.
+ — Исправленная панорама города.
+ — Розово-фиолетовые закаты.
+ — Неоновые вывески и тропические пальмы.
+ — Бирюзовый океан и пляж.
+ — Новогодние украшения и снег.
+ — 120 комплектаций автомобилей.
+ — Автоматическая регулировка разрешения.
+ — Три настройки производительности.
+ — Сохранение прогресса.
+
+ Проверены запуск, переходы между этапами обучения
+ и панорама 150-го этажа в Chromium.
+
+ Для оптимизации отключены динамические тени,
+ упрощены дальние объекты и модели транспорта.
+ Точный FPS на твоём ноутбуке неизвестен.
+
+ Требуется интернет для загрузки Three.js.
+-->
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>Palm Coast 9.5 — Winter Skyline</title>
+<title>Palm Coast • Neon Bay 10</title>
 
 <style>
+*{
+ box-sizing:border-box
+}
+
 body{
  margin:0;
- background:#0b192a;
- color:#d9efff;
- font:16px Arial;
- display:grid;
- place-items:center;
- min-height:100vh;
- text-align:center
+ background:#241634;
+ color:white;
+ font:14px Arial,sans-serif;
+ overflow:hidden
 }
 
-main{
- max-width:500px;
- padding:24px
+canvas{
+ display:block
 }
 
-h1{
- color:#9fe6ff
+aside,footer,dialog{
+ background:#180e2de8;
+ color:white;
+ border:1px solid #ffffff30;
+ border-radius:14px;
+ padding:15px
+}
+
+aside,footer{
+ position:fixed;
+ pointer-events:none;
+ z-index:2
+}
+
+aside{
+ top:14px;
+ left:14px;
+ max-width:290px;
+ border-left:3px solid #ff69ac
+}
+
+b{
+ color:#69ffe6;
+ letter-spacing:2px
 }
 
 p{
- line-height:1.6
+ line-height:1.55;
+ margin:8px 0
 }
 
-button{
- padding:10px 20px;
+footer{
+ bottom:15px;
+ left:50%;
+ transform:translateX(-50%);
+ text-align:center;
+ width:max-content;
+ max-width:88vw
+}
+
+#radar{
+ position:fixed;
+ right:14px;
+ top:14px;
+ border:2px solid #fff7;
+ border-radius:50%;
+ z-index:2
+}
+
+dialog{
+ max-width:85vw;
+ min-width:280px
+}
+
+dialog::backdrop{
+ background:#100821b0
+}
+
+button,select{
+ background:#423259;
+ color:white;
+ border:0;
+ padding:12px;
+ border-radius:8px;
+ margin:4px;
+ max-width:90%;
  cursor:pointer
+}
+
+button:hover{
+ background:#a13771
+}
+
+small{
+ color:#ffd6b0
+}
+
+#err{
+ position:fixed;
+ inset:30%;
+ z-index:5;
+ pointer-events:none
+}
+
+@media(max-width:600px){
+ aside{
+  max-width:60vw;
+  font-size:12px
+ }
+
+ #radar{
+  width:105px;
+  height:105px
+ }
+
+ footer{
+  font-size:12px
+ }
 }
 </style>
 </head>
 
 <body>
 
-<main>
- <h1>Palm Coast 9.5</h1>
- <p id="status">Загрузка зимнего города…</p>
+<aside>
+ <b>PALM COAST / 10</b>
+ <p id="task">Загрузка побережья…</p>
+ <small id="stats"></small>
+</aside>
 
- <button id="retry" hidden onclick="location.reload()">
-  Повторить
+<canvas
+ id="radar"
+ width="146"
+ height="146">
+</canvas>
+
+<footer id="help">
+ WASD · Shift — бег · ПКМ — обзор · Esc — меню
+</footer>
+
+<dialog id="menu">
+ <h2 id="heading"></h2>
+ <div id="options"></div>
+ <button onclick="this.parentNode.close()">
+  Продолжить
  </button>
-</main>
+</dialog>
+
+<div id="err"></div>
 
 <script>
-(async()=>{
+window.onerror=(message,url,line)=>{
+ document.getElementById("err").textContent=
+  message+" · строка "+line;
+};
+</script>
 
- const repo="Palmcoastdev27/palm-coast";
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
- const base="b3b7120d70ee3422b219238139989f181f412e47";
+<script>
+(()=>{
+"use strict";
 
- const update="656d64b7cb22f20c735424c6fcdb5646c69f3788";
+// ==========================================
+// PALM COAST 10.0
+// ==========================================
 
- async function load(commit){
+const $=id=>document.getElementById(id);
+const T=window.THREE;
 
-  const urls=[
+if(!T){
+ throw Error(
+  "Three.js не загрузился. Проверь интернет"
+ );
+}
 
-   "https://raw.githubusercontent.com/"+
-   repo+"/"+commit+"/index.html",
+const PI=Math.PI;
+const sin=Math.sin;
+const cos=Math.cos;
+const abs=Math.abs;
+const cl=T.MathUtils.clamp;
 
-   "https://cdn.jsdelivr.net/gh/"+
-   repo+"@"+commit+"/index.html"
+const V=(...a)=>new T.Vector3(...a);
 
-  ];
+const dist=(a,b)=>Math.hypot(
+ a.x-b.x,
+ a.z-b.z
+);
 
-  for(const url of urls){
+const smooth=(a,b,k,d)=>
+ a+(b-a)*(1-Math.exp(-k*d));
 
-   try{
+const turn=(a,b,k,d)=>
+ smooth(
+  a,
+  a+Math.atan2(
+   sin(b-a),
+   cos(b-a)
+  ),
+  k,d
+ );
 
-    const response=await fetch(url,{
-     cache:"force-cache"
-    });
+let seed=417;
 
-    if(response.ok){
+function rnd(){
+ seed=(1664525*seed+1013904223)>>>0;
+ return seed/4294967296;
+}
 
-     return await response.text();
+// ==========================================
+// ГРАФИЧЕСКИЙ ДВИЖОК
+// ==========================================
 
+const scene=new T.Scene();
+
+const cam=new T.PerspectiveCamera(
+ 63,
+ 1,
+ .15,
+ 3000
+);
+
+const renderer=new T.WebGLRenderer({
+ antialias:false,
+ powerPreference:"high-performance"
+});
+
+const screen=renderer.domElement;
+
+document.body.append(screen);
+
+scene.fog=new T.Fog(
+ 0xffac99,
+ 150,
+ 620
+);
+
+const light=new T.HemisphereLight(
+ 0xffe6fa,
+ 0xb19ac4,
+ .78
+);
+
+const sun=new T.DirectionalLight(
+ 0xffc48c,
+ .52
+);
+
+sun.position.set(6,7,-4);
+
+scene.add(light,sun);
+
+let night=false;
+let snowing=true;
+let quality=1;
+let scale=1;
+
+function resize(){
+
+ cam.aspect=innerWidth/innerHeight;
+
+ cam.updateProjectionMatrix();
+
+ const cap=[540,800,1080][quality];
+
+ renderer.setPixelRatio(
+  Math.min(
+   devicePixelRatio,
+   1.35,
+   cap/innerHeight,
+   cap*1.85/innerWidth
+  )*scale
+ );
+
+ renderer.setSize(
+  innerWidth,
+  innerHeight
+ );
+}
+
+window.onresize=resize;
+
+resize();
+
+// ==========================================
+// НЕОНОВОЕ ЗАКАТНОЕ НЕБО
+// ==========================================
+
+const sky=new T.Mesh(
+
+ new T.SphereGeometry(
+  1950,32,20
+ ),
+
+ new T.ShaderMaterial({
+
+  side:T.BackSide,
+
+  depthWrite:false,
+
+  uniforms:{
+   n:{value:0}
+  },
+
+  vertexShader:`
+   varying vec3 v;
+
+   void main(){
+
+    v=position;
+
+    gl_Position=
+     projectionMatrix*
+     modelViewMatrix*
+     vec4(position,1.);
+
+   }
+  `,
+
+  fragmentShader:`
+   varying vec3 v;
+   uniform float n;
+
+   void main(){
+
+    vec3 d=normalize(v);
+
+    float h=max(d.y,0.);
+
+    vec3 c=mix(
+     vec3(1.,.68,.54),
+     vec3(.86,.30,.57),
+     smoothstep(0.,.26,h)
+    );
+
+    c=mix(
+     c,
+     vec3(.16,.12,.43),
+     smoothstep(.15,.83,h)
+    );
+
+    float r=distance(
+     d,
+     normalize(vec3(.79,.18,-.59))
+    );
+
+    c+=vec3(.48,.22,.07)*exp(-r*9.);
+
+    if(
+     r<.105 &&
+     (d.y>.175 || fract(d.y*70.)>.24)
+    ){
+     c=vec3(1.,.87,.52);
     }
 
-   }catch(e){}
+    gl_FragColor=vec4(
+     mix(
+      c,
+      vec3(.13,.065,.25)-h*.06,
+      n
+     ),
+     1.
+    );
+   }
+  `
+ })
+);
 
-  }
+scene.add(sky);
 
-  throw new Error(
-   "Не удалось загрузить игровой код."
+// ==========================================
+// МАТЕРИАЛЫ
+// ==========================================
+
+const cube=new T.BoxGeometry();
+
+const ball=new T.SphereGeometry(
+ 1,10,7
+);
+
+const cone=new T.ConeGeometry(
+ 1,1,9
+);
+
+const matte=color=>
+ new T.MeshLambertMaterial({
+  color
+ });
+
+const lit=color=>
+ new T.MeshBasicMaterial({
+  color
+ });
+
+const dark=matte(0x211e38);
+const steel=matte(0xafa6b6);
+
+const pink=lit(0xff489b);
+const mint=lit(0x58ffed);
+const gold=lit(0xffdb79);
+
+const snow=matte(0xfde5ee);
+
+function group(parent){
+
+ const g=new T.Group();
+
+ parent.add(g);
+
+ return g;
+}
+
+function part(
+ parent,
+ material,
+ x,y,z,
+ w,h,d,
+ geometry=cube
+){
+
+ const object=new T.Mesh(
+  geometry,
+  material
+ );
+
+ object.position.set(x,y,z);
+
+ object.scale.set(w,h,d);
+
+ parent.add(object);
+
+ return object;
+}
+
+// ==========================================
+// ОПТИМИЗАЦИЯ ГОРОДА
+// InstancedMesh
+// ==========================================
+
+const batches=new Map();
+
+const tmp=new T.Object3D();
+
+const details=[];
+
+function add(
+ material,
+ x,y,z,
+ w,h,d,
+ geometry=cube,
+ ry=0,
+ rx=0,
+ detail=false
+){
+
+ const key=
+  material.id+"_"+
+  geometry.id+"_"+
+  detail;
+
+ if(!batches.has(key)){
+
+  batches.set(key,{
+   m:material,
+   geo:geometry,
+   detail,
+   list:[]
+  });
+ }
+
+ tmp.position.set(x,y,z);
+
+ tmp.rotation.set(
+  rx,ry,0,"YXZ"
+ );
+
+ tmp.scale.set(w,h,d);
+
+ tmp.updateMatrix();
+
+ batches.get(key).list.push(
+  tmp.matrix.clone()
+ );
+}
+
+function flush(){
+
+ for(const {
+  m,
+  geo,
+  detail,
+  list
+ } of batches.values()){
+
+  const object=new T.InstancedMesh(
+   geo,
+   m,
+   list.length
   );
 
+  list.forEach((v,i)=>{
+   object.setMatrixAt(i,v);
+  });
+
+  object.frustumCulled=false;
+
+  scene.add(object);
+
+  if(detail){
+   details.push(object);
+  }
  }
+
+ batches.clear();
+}
+
+// ==========================================
+// ПРОЦЕДУРНЫЕ ТЕКСТУРЫ
+// ==========================================
+
+function texture(w,h,draw){
+
+ const canvas=document.createElement(
+  "canvas"
+ );
+
+ canvas.width=w;
+ canvas.height=h;
+
+ draw(canvas.getContext("2d"));
+
+ return new T.CanvasTexture(canvas);
+}
+
+// ==========================================
+// НЕОНОВЫЕ ВЫВЕСКИ
+// ==========================================
+
+function sign(
+ text,
+ x,y,z,
+ w,
+ color
+){
+
+ const map=texture(
+  512,
+  96,
+  c=>{
+
+   c.fillStyle="#281b41";
+
+   c.fillRect(
+    0,0,512,96
+   );
+
+   c.fillStyle=color;
+   c.shadowColor=color;
+   c.shadowBlur=12;
+
+   c.textAlign="center";
+
+   c.font=
+    "italic bold 52px Arial";
+
+   c.fillText(
+    text,
+    256,66,485
+   );
+  }
+ );
+
+ part(
+  scene,
+
+  new T.MeshBasicMaterial({
+   map
+  }),
+
+  x,y,z,
+
+  w,w*.1875,1,
+
+  new T.PlaneGeometry()
+ );
+}
+
+// ==========================================
+// ГОРОДСКИЕ ЗДАНИЯ
+// ==========================================
+
+const walls=[];
+
+// Высота небоскрёба.
+// 150 этажей по 3.2 метра.
+
+const H=480;
+
+const X=50;
+const Z=-50;
+
+const facades=[
+
+ "#f49daa",
+ "#83d2cd",
+ "#e5bba2",
+ "#989bce",
+ "#e891bb",
+ "#6583a5"
+
+].map((color,j)=>{
+
+ const map=texture(
+  256,
+  512,
+  c=>{
+
+   c.fillStyle=color;
+
+   c.fillRect(
+    0,0,256,512
+   );
+
+   for(
+    let y=5;
+    y<510;
+    y+=32
+   ){
+
+    c.fillStyle="#ffffff75";
+
+    c.fillRect(
+     0,y,256,3
+    );
+
+    for(
+     let x=5;
+     x<250;
+     x+=32
+    ){
+
+     c.fillStyle=
+      rnd()<.22
+       ?"#ffdd9b"
+       :j%2
+        ?"#314663"
+        :"#503b69";
+
+     c.fillRect(
+      x,y+5,24,19
+     );
+
+     c.fillStyle="#ffc1dd55";
+
+     c.fillRect(
+      x,y+5,24,4
+     );
+    }
+   }
+  }
+ );
+
+ return new T.MeshLambertMaterial({
+  map,
+  emissiveMap:map,
+  emissive:0x262032
+ });
+});
+
+const road=matte(0x3c3850);
+const walk=matte(0x78667e);
+const leaf=matte(0x12665c);
+const bark=matte(0x664054);
+
+// Земля.
+
+add(
+ matte(0x467c69),
+ 0,-.55,0,
+ 1040,1,1040
+);
+
+// Пляж.
+
+add(
+ matte(0xe4be98),
+ 544,-.49,0,
+ 80,1,1040
+);
+
+// ==========================================
+// БИРЮЗОВЫЙ ОКЕАН
+// ==========================================
+
+const water=new T.Mesh(
+
+ new T.PlaneGeometry(
+  3800,
+  3800
+ ),
+
+ new T.ShaderMaterial({
+
+  uniforms:{
+   t:{value:0},
+   n:{value:0}
+  },
+
+  vertexShader:`
+   varying vec3 p;
+
+   void main(){
+
+    p=(
+     modelMatrix*
+     vec4(position,1.)
+    ).xyz;
+
+    gl_Position=
+     projectionMatrix*
+     viewMatrix*
+     vec4(p,1.);
+   }
+  `,
+
+  fragmentShader:`
+   varying vec3 p;
+
+   uniform float t;
+   uniform float n;
+
+   void main(){
+
+    float a=
+     sin(p.x*.041+p.z*.022+t)+
+     sin(p.z*.084-t);
+
+    vec3 c=mix(
+     vec3(.14,.68,.69),
+     vec3(.17,.18,.45),
+     smoothstep(
+      560.,920.,p.x
+     )
+    );
+
+    c+=
+     .017*a+
+     vec3(.16,.09,.12)*
+     smoothstep(
+      1.6,2.,a
+     );
+
+    gl_FragColor=vec4(
+     c*(1.-n*.55),
+     1.
+    );
+   }
+  `
+ })
+);
+
+water.rotation.x=-PI/2;
+
+water.position.y=-.14;
+
+scene.add(water);
+
+// ==========================================
+// ПАЛЬМЫ
+// ==========================================
+
+function palm(x,z){
+
+ const h=7+rnd()*3;
+
+ add(
+  bark,
+  x,h/2,z,
+  .36,h,.36
+ );
+
+ for(let i=0;i<7;i++){
+
+  const a=i*PI*2/7;
+
+  add(
+   leaf,
+
+   x+sin(a)*1.6,
+   h,
+   z+cos(a)*1.6,
+
+   .45,
+   .17,
+   2.4,
+
+   ball,
+   a,
+   .23,
+   true
+  );
+ }
+}
+
+// ==========================================
+// ДОРОЖНАЯ СЕТЬ
+// ==========================================
+
+for(let i=-5;i<=5;i++){
+
+ const a=i*100;
+
+ add(
+  road,
+  a,0,0,
+  18,.08,1020
+ );
+
+ add(
+  road,
+  0,.002,a,
+  1020,.08,18
+ );
+
+ for(
+  let j=-485;
+  j<500;
+  j+=10
+ ){
+
+  if(
+   abs(
+    j-Math.round(j/100)*100
+   )<10
+  ){
+   continue;
+  }
+
+  add(
+   gold,
+   a,.055,j,
+   .11,.015,3
+  );
+
+  add(
+   gold,
+   j,.056,a,
+   3,.015,.11
+  );
+ }
+}
+
+// ==========================================
+// ГЕНЕРАЦИЯ РАЙОНОВ
+// ==========================================
+
+for(let i=-5;i<5;i++){
+
+ for(let j=-5;j<5;j++){
+
+  const x=i*100+50;
+  const z=j*100+50;
+
+  add(
+   walk,
+   x,.035,z,
+   81,.1,81
+  );
+
+  palm(x-35,z+35);
+  palm(x+35,z-35);
+
+  if(
+   (
+    abs(x)<100&&
+    abs(z)<100
+   )||
+   (
+    x===150&&
+    z===-50
+   )
+  ){
+   continue;
+  }
+
+  const coast=x>300;
+
+  const center=
+   abs(x)<270&&
+   abs(z)<270;
+
+  for(const a of [-18,18]){
+
+   for(const b of [-18,18]){
+
+    const u=x+a;
+    const v=z+b;
+
+    const h=coast
+     ?10+rnd()*17
+     :center
+      ?28+rnd()*75
+      :13+rnd()*32;
+
+    const w=20+rnd()*10;
+    const d=20+rnd()*10;
+
+    const k=Math.floor(
+     rnd()*6
+    );
+
+    add(
+     facades[k],
+     u,h/2,v,
+     w,h,d
+    );
+
+    add(
+     steel,
+     u,h+.12,v,
+     w+.5,.4,d+.5
+    );
+
+    // Неоновая линия вокруг здания.
+
+    add(
+     k%2?pink:mint,
+     u,h-.75,v,
+     w+.3,.34,d+.3
+    );
+
+    // Балконы прибрежных домов.
+
+    if(coast){
+
+     for(
+      let y=3;
+      y<h;
+      y+=4
+     ){
+
+      add(
+       steel,
+       u,y,v+d/2,
+       w,.3,2
+      );
+     }
+    }
+
+    walls.push([
+     u,v,
+     w/2,d/2,
+     h
+    ]);
+   }
+  }
+ }
+}
+
+// ==========================================
+// СТАРТОВАЯ ПЛОЩАДКА
+// ==========================================
+
+add(
+ road,
+ -50,.093,50,
+ 68,.018,68
+);
+
+for(let i=0;i<8;i++){
+
+ add(
+  mint,
+  -81+i*4,.111,77,
+  .075,.016,8
+ );
+}
+
+for(const x of [-82,-18]){
+
+ for(const z of [22,44,66,79]){
+  palm(x,z);
+ }
+}
+
+// Пальмовая набережная.
+
+for(
+ let z=-480;
+ z<490;
+ z+=19
+){
+ palm(515,z);
+}
+
+// ==========================================
+// МАГАЗИНЫ
+// ==========================================
+
+const shop=V(-50,0,-29);
+
+const garage=V(50,0,71);
+
+const park=V(150,0,-50);
+
+for(const [x,z,name,col] of [
+
+ [-50,-50,"LUMEN","#ff86ca"],
+
+ [50,50,"BAY MOTORS","#68ffeb"]
+
+]){
+
+ add(
+  facades[0],
+  x,4,z,
+  46,8,22
+ );
+
+ add(
+  dark,
+  x,2.4,z+11,
+  42,4.6,.3
+ );
+
+ add(
+  mint,
+  x,5,z+11.3,
+  46,.2,.3
+ );
+
+ sign(
+  name,
+  x,6.6,z+11.4,
+  18,col
+ );
+
+ walls.push([
+  x,z,23,11,8
+ ]);
+}
+
+sign(
+ "NEON BAY",
+ -50,7,14,
+ 25,
+ "#ff74bd"
+);
+
+for(const x of [-63,-37]){
+
+ add(
+  dark,
+  x,3.5,14,
+  .18,7,.18
+ );
+}
+
+// ==========================================
+// НОВОГОДНИЕ ГИРЛЯНДЫ
+// ==========================================
+
+for(const z of [16,84]){
+
+ for(const x of [-84,-16]){
+
+  add(
+   steel,
+   x,5,z,
+   .2,10,.2
+  );
+ }
+
+ for(let i=0;i<=56;i++){
+
+  add(
+   [pink,mint,gold][i%3],
+
+   -84+i*68/56,
+
+   10-2*sin(i*PI/56),
+
+   z,
+
+   .13,.18,.13,
+
+   ball
+  );
+ }
+}
+
+// ==========================================
+// НОВОГОДНИЕ ЁЛКИ
+// ==========================================
+
+function pine(x,z,s){
+
+ for(let i=0;i<4;i++){
+
+  const r=s*(.31-.052*i);
+
+  const y=s*(.28+.18*i);
+
+  add(
+   leaf,
+   x,y,z,
+   r,.46*s,r,
+   cone
+  );
+
+  add(
+   snow,
+   x,y+.07*s,z,
+   r*.72,
+   .33*s,
+   r*.72,
+   cone
+  );
+ }
+
+ for(let i=0;i<46;i++){
+
+  const f=i/46;
+
+  const r=s*(.27-.208*f);
+
+  add(
+   [pink,mint,gold][i%3],
+
+   x+r*sin(i),
+
+   s*(.12+.78*f),
+
+   z+r*cos(i),
+
+   .13,.13,.13,
+
+   ball
+  );
+ }
+
+ add(
+  gold,
+  x,s*1.06,z,
+  .36,.36,.36,
+  ball
+ );
+}
+
+pine(-77,27,10);
+
+pine(162,-59,16);
+
+pine(25,-28,9);
+
+// ==========================================
+// БАШНЯ SKYLINE 150
+// ==========================================
+
+const lift=V(
+ 69,0,-50
+);
+
+const tour=V(
+ 50,H,-35
+);
+
+// Основной корпус.
+
+add(
+ facades[5],
+
+ X,
+ (H+7)/2,
+ Z,
+
+ 32,
+ H-7,
+ 32
+);
+
+// Подсветка этажей.
+
+for(let y=9;y<H;y+=16){
+
+ add(
+  mint,
+  X,y,Z,
+  32.25,.25,32.25
+ );
+}
+
+// Вертикальные неоновые полосы.
+
+for(const a of [-16,16]){
+
+ for(const b of [-16,16]){
+
+  add(
+   pink,
+   X+a,H/2,Z+b,
+   .34,H,.34
+  );
+ }
+}
+
+// Потолок вестибюля.
+
+add(
+ dark,
+ X,7,Z,
+ 42,.5,39
+);
+
+// Смотровая площадка.
+
+add(
+ walk,
+ X,H-.25,Z,
+ 46,.5,40
+);
+
+// Ограждение.
+
+for(const a of [-1,1]){
+
+ add(
+  mint,
+  X+a*22.8,H+1,Z,
+  .14,.12,40
+ );
+
+ add(
+  mint,
+  X,H+1,Z+a*19.8,
+  46,.12,.14
+ );
+
+ add(
+  steel,
+  72,H/2,Z+a*3,
+  .22,H,.22
+ );
+}
+
+sign(
+ "SKYLINE 150",
+ 50,5.6,-30.3,
+ 20,
+ "#78fff4"
+);
+
+// Панорамный лифт.
+
+const cabin=group(scene);
+
+cabin.position.copy(lift);
+
+part(
+ cabin,dark,
+ 0,.08,0,
+ 5,.16,6
+);
+
+part(
+ cabin,mint,
+ 0,4,0,
+ 5,.12,6
+);
+
+for(const a of [-2.4,2.4]){
+
+ for(const b of [-2.9,2.9]){
+
+  part(
+   cabin,steel,
+   a,2,b,
+   .11,4,.11
+  );
+ }
+}
+
+// Объединение статичной геометрии города.
+
+flush();
+
+// ==========================================
+// МАРКЕРЫ
+// ==========================================
+
+const ringGeo=new T.TorusGeometry(
+ 1,.052,6,40
+);
+
+function ring(p,m,r){
+
+ const o=part(
+  scene,m,
+
+  p.x,
+  p.y+.19,
+  p.z,
+
+  r,r,r,
+
+  ringGeo
+ );
+
+ o.rotation.x=PI/2;
+
+ return o;
+}
+
+const goal=V(-50,0,59);
+
+const end=V(-28,0,21);
+
+const yellow=ring(
+ goal,gold,2.3
+);
+
+const green=ring(
+ end,mint,3.5
+);
+
+for(const p of [
+ lift,
+ garage,
+ shop,
+ tour,
+ park,
+ V(69,H,-50)
+]){
+
+ ring(
+  p,
+
+  p===shop
+   ?pink
+   :p===tour
+    ?gold
+    :mint,
+
+  2.5
+ );
+}
+
+// ==========================================
+// ПОДАРКИ В ПАРКЕ
+// ==========================================
+
+const gifts=[];
+
+for(let i=0;i<8;i++){
+
+ const a=i*PI/4;
+
+ const o=group(scene);
+
+ o.position.set(
+  162+9*sin(a),
+  .7,
+  -59+9*cos(a)
+ );
+
+ part(
+  o,
+  i%2?pink:mint,
+  0,0,0,
+  1.2,1.2,1.2
+ );
+
+ part(
+  o,
+  gold,
+  0,0,0,
+  .22,1.25,1.25
+ );
+
+ gifts.push(o);
+}
+
+// ==========================================
+// ПЕРСОНАЖ
+// ==========================================
+
+const player=group(scene);
+
+player.position.set(
+ -50,.1,75
+);
+
+const jacket=matte(0x24929c);
+
+const red=matte(0xc33756);
+
+const skin=matte(0xd59371);
+
+function person(
+ g,
+ coat,
+ detail
+){
+
+ const limbs=[];
+
+ // Куртка.
+
+ part(
+  g,coat,
+  0,1.21,0,
+  .31,.43,.21,
+  ball
+ );
+
+ // Голова.
+
+ part(
+  g,skin,
+  0,1.72,0,
+  .16,.205,.157,
+  ball
+ );
+
+ // Шапка.
+
+ part(
+  g,red,
+  0,1.85,0,
+  .17,.13,.17,
+  ball
+ );
+
+ if(detail){
+
+  part(
+   g,snow,
+   0,1.81,0,
+   .175,.038,.175,
+   ball
+  );
+
+  part(
+   g,snow,
+   0,1.99,0,
+   .055,.055,.055,
+   ball
+  );
+
+  // Шарф.
+
+  part(
+   g,red,
+   0,1.53,0,
+   .23,.076,.226,
+   ball
+  );
+
+  for(const s of [-1,1]){
+
+   part(
+    g,dark,
+    s*.06,1.71,-.145,
+    .014,.014,.012,
+    ball
+   );
+  }
+ }
+
+ for(const s of [-1,1]){
+
+  const hip=group(g);
+  const arm=group(g);
+
+  hip.position.set(
+   s*.13,.91,0
+  );
+
+  arm.position.set(
+   s*.30,1.46,0
+  );
+
+  part(
+   hip,dark,
+   0,-.22,0,
+   .114,.26,.115,
+   ball
+  );
+
+  const knee=group(hip);
+
+  knee.position.y=-.42;
+
+  part(
+   knee,dark,
+   0,-.19,0,
+   .09,.24,.093,
+   ball
+  );
+
+  // Обувь.
+
+  part(
+   knee,snow,
+   0,-.408,-.047,
+   .17,.12,.28
+  );
+
+  // Рукава.
+
+  part(
+   arm,coat,
+   0,-.266,0,
+   .093,.34,.102,
+   ball
+  );
+
+  // Перчатки.
+
+  part(
+   arm,dark,
+   0,-.59,-.02,
+   .08,.105,.08,
+   ball
+  );
+
+  limbs.push({
+   hip,
+   arm,
+   knee,
+   s
+  });
+ }
+
+ return (phase,f)=>{
+
+  for(const l of limbs){
+
+   const a=
+    l.s*sin(phase)*f;
+
+   l.hip.rotation.x=a*.56;
+
+   l.arm.rotation.x=-a*.45;
+
+   l.knee.rotation.x=
+    -Math.max(
+     0,
+     l.s*cos(phase)
+    )*f*.58;
+  }
+ };
+}
+
+const pose=person(
+ player,jacket,true
+);
+
+// ==========================================
+// ПЕШЕХОДЫ
+// ==========================================
+
+const peds=[];
+
+for(let i=0;i<14;i++){
+
+ const g=group(scene);
+
+ g.position.set(
+  (i%7-3)*100+12,
+  .1,
+  i*61-400
+ );
+
+ peds.push({
+  g,
+  pose:person(
+   g,
+   i%2?red:jacket,
+   false
+  )
+ });
+}
+
+// ==========================================
+// АВТОМОБИЛИ
+// ==========================================
+
+const names=[
+ "Sable",
+ "Aero",
+ "Sol",
+ "Metro",
+ "Trail",
+ "Haven",
+ "Terra",
+ "Atlas",
+ "Pulse",
+ "Cove",
+ "Dune",
+ "Nova"
+];
+
+const paints=[
+
+ 0xe43353,
+ 0x24bba5,
+ 0xffbb33,
+ 0x5049bd,
+ 0xe6e1d8,
+ 0x213248,
+ 0xef8753,
+ 0x5588de,
+ 0xd559a9,
+ 0x44875a
+
+].map(matte);
+
+const wheel=new T.CylinderGeometry(
+ 1,1,1,16
+);
+
+wheel.rotateZ(PI/2);
+
+function car(id,full){
+
+ const g=group(scene);
+
+ const k=Math.floor(id/10);
+
+ const m=paints[id%10];
+
+ const L=[
+  4.6,4.4,4.1,
+  3.5,4.9,5.2,
+  4.8,5.4,3.3,
+  4.7,4.4,4.85
+ ][k];
+
+ const h=[
+  1.45,1.2,1.25,
+  1.54,1.76,1.9,
+  1.85,2.1,1.5,
+  1.4,1.7,1.56
+ ][k];
+
+ const w=1.77+k*.025;
+
+ const wheels=[];
+
+ // Формирование кузова по поперечным сечениям.
+
+ function shell(rows,material){
+
+  const vertices=[];
+  const indices=[];
+
+  rows.forEach(
+   ([z,r,y,b],i)=>{
+
+    for(const [x,j] of [
+
+     [-r,b],
+     [r,b],
+     [r,y-.1],
+     [r*.83,y],
+     [-r*.83,y],
+     [-r,y-.1]
+
+    ]){
+
+     vertices.push(
+      x*w/2,
+      j,
+      z*L
+     );
+    }
+
+    if(i){
+
+     for(let j=0;j<6;j++){
+
+      const a=6*(i-1)+j;
+
+      const c=
+       6*(i-1)+(j+1)%6;
+
+      indices.push(
+       a,c,c+6,
+       a,c+6,a+6
+      );
+     }
+    }
+   }
+  );
+
+  const n=rows.length*6-6;
+
+  for(let j=1;j<5;j++){
+
+   indices.push(
+    0,j+1,j,
+    n,n+j,n+j+1
+   );
+  }
+
+  const geom=new T.BufferGeometry();
+
+  geom.setAttribute(
+   "position",
+
+   new T.Float32BufferAttribute(
+    vertices,
+    3
+   )
+  );
+
+  geom.setIndex(indices);
+
+  geom.computeVertexNormals();
+
+  part(
+   g,
+   material,
+   0,0,0,
+   1,1,1,
+   geom
+  );
+ }
+
+ const belt=.56*h;
+
+ const back=
+  k===5
+   ?.12
+   :h>1.55
+    ?.41
+    :.29;
+
+ // Нижняя часть кузова.
+
+ shell([
+
+  [-.5,.84,belt*.79,.28],
+
+  [-.4,.99,belt,.22],
+
+  [.32,1,belt+.04,.22],
+
+  [.5,.88,belt*.92,.29]
+
+ ],m);
+
+ // Стёкла.
+
+ shell([
+
+  [-.29,.87,belt+.12,belt-.08],
+
+  [-.1,.74,h,belt-.05],
+
+  [back-.1,.74,h,belt-.05],
+
+  [back,.86,belt+.12,belt-.07]
+
+ ],dark);
+
+ // Крыша.
+
+ part(
+  g,m,
+  0,h,(back-.2)*L/2,
+  w*.64,.064,back*L
+ );
+
+ for(const s of [-1,1]){
+
+  // Передние фары.
+
+  part(
+   g,gold,
+   s*w*.31,
+   belt*.65,
+   -L*.501,
+
+   w*.23,.105,.055
+  );
+
+  // Задние фонари.
+
+  part(
+   g,pink,
+
+   s*w*.31,
+   belt*.71,
+   L*.501,
+
+   w*.24,.12,.055
+  );
+
+  if(full){
+
+   // Боковые зеркала.
+
+   part(
+    g,m,
+
+    s*w*.534,
+    belt+.14,
+    -L*.16,
+
+    .2,.105,.18
+   );
+
+   // Стойки.
+
+   part(
+    g,m,
+
+    s*w*.39,
+    (belt+h)/2,
+    0,
+
+    .05,
+    h-belt,
+    .085
+   );
+  }
+
+  // Колёса.
+
+  for(const z of [-1,1]){
+
+   const pivot=group(g);
+
+   pivot.position.set(
+    s*w*.47,
+    .344,
+    z*L*.32
+   );
+
+   const roll=group(pivot);
+
+   part(
+    roll,dark,
+    0,0,0,
+    .25,.344,.344,
+    wheel
+   );
+
+   if(full){
+
+    part(
+     roll,steel,
+     0,0,0,
+     .266,.223,.223,
+     wheel
+    );
+
+    for(let i=0;i<3;i++){
+
+     part(
+      roll,dark,
+
+      s*.137,
+      0,0,
+
+      .015,.35,.035
+
+     ).rotation.x=i*PI/3;
+    }
+   }
+
+   wheels.push({
+    pivot,
+    roll,
+    front:z<0
+   });
+  }
+ }
+
+ g.position.y=.095;
+
+ g.userData.eye=
+  Math.max(.25,h-.95);
+
+ return {
+  g,
+  wheels,
+  L,
+  w,
+  id,
+
+  max:
+   25+
+   (k*7%17)+
+   id%10*.55
+ };
+}
+
+// ==========================================
+// СОХРАНЕНИЕ
+// ==========================================
+
+let selected=0;
+let coins=400;
+let stage=0;
+let tool=0;
+
+try{
+
+ const s=JSON.parse(
+  localStorage.getItem(
+   "palm9-save"
+  )||"{}"
+ );
+
+ selected=cl(
+  s.selected|0,
+  0,119
+ );
+
+ stage=s.unlocked?3:0;
+
+ coins=s.credits??400;
+
+ tool=cl(
+  s.gadget|0,
+  0,3
+ );
+
+}catch(e){}
+
+function save(){
 
  try{
 
-  const [original,addon]=await Promise.all([
-   load(base),
-   load(update)
-  ]);
+  localStorage.setItem(
+   "palm9-save",
 
-  const start=addon.indexOf(
-   "document.title ="
+   JSON.stringify({
+
+    selected,
+
+    credits:coins,
+
+    unlocked:stage===3,
+
+    gadget:tool,
+
+    quality:[
+     "low",
+     "medium",
+     "high"
+    ][quality]
+
+   })
   );
 
-  const anchor=
-   "requestAnimationFrame(frame);\n\n})();";
+ }catch(e){}
+}
 
-  if(
-   start<0||
-   !original.includes(anchor)||
-   !original.includes("const FLOOR=321.6;")
-  ){
+// ==========================================
+// СТАРТОВЫЙ АВТОМОБИЛЬ
+// ==========================================
 
-   throw new Error(
-    "Не удалось объединить версии игры."
+let auto=car(
+ selected,
+ true
+);
+
+auto.g.position.set(
+ -28,.1,53
+);
+
+// ==========================================
+// ТРАФИК
+// ==========================================
+
+const traffic=[];
+
+for(let i=0;i<16;i++){
+
+ const c=car(
+  i*7,
+  false
+ );
+
+ const direction=i%2?1:-1;
+
+ c.g.position.set(
+  (i%8-4)*100+direction*4,
+  .08,
+  i*59-450
+ );
+
+ c.g.rotation.y=
+  direction>0?PI:0;
+
+ traffic.push({
+  c,
+  dir:direction
+ });
+}
+
+// ==========================================
+// СОСТОЯНИЕ ИГРЫ
+// ==========================================
+
+const keys={};
+
+const menu=$("menu");
+
+const pos=player.position;
+
+let driving=false;
+let speed=0;
+let steer=0;
+
+let mode="street";
+
+let pan=false;
+let first=false;
+
+let ride=0;
+let up=true;
+
+let yaw=0;
+let aim=0;
+
+let pitch=.27;
+let tilt=.27;
+
+let zoom=6;
+
+let drag=false;
+let manual=0;
+
+let phase=0;
+let blend=0;
+
+let vy=0;
+let jump=0;
+
+// ==========================================
+// ВОЗДУШНЫЙ ТУР
+// ==========================================
+
+const canopy=group(player);
+
+canopy.visible=false;
+
+part(
+ canopy,
+ pink,
+
+ 0,4.7,0,
+
+ 3.3,1.3,2,
+
+ new T.SphereGeometry(
+  1,20,8,
+  0,2*PI,
+  0,PI/2
+ )
+);
+
+for(const s of [-1,1]){
+
+ part(
+  canopy,
+  snow,
+
+  s*1.52,
+  3.12,
+  0,
+
+  .026,
+  4.1,
+  .026
+
+ ).rotation.z=-s*.69;
+}
+
+// ==========================================
+// ОПТИМИЗИРОВАННЫЙ СНЕГ
+// ==========================================
+
+const flakes=new Float32Array(660);
+
+for(let i=0;i<flakes.length;i++){
+
+ flakes[i]=rnd()*42-21;
+}
+
+const fg=new T.BufferGeometry();
+
+fg.setAttribute(
+ "position",
+
+ new T.BufferAttribute(
+  flakes,3
+ )
+);
+
+const snowFX=new T.Points(
+
+ fg,
+
+ new T.PointsMaterial({
+  color:0xffffff,
+  size:.085
+ })
+);
+
+scene.add(snowFX);
+
+// ==========================================
+// МЕНЮ
+// ==========================================
+
+const near=p=>dist(pos,p)<5;
+
+function reset(){
+
+ for(const k in keys){
+
+  keys[k]=false;
+ }
+
+ drag=false;
+}
+
+window.onblur=reset;
+
+function dialog(title){
+
+ reset();
+
+ $("heading").textContent=title;
+
+ $("options").replaceChildren();
+
+ menu.showModal();
+}
+
+function button(label,fn){
+
+ const b=document.createElement(
+  "button"
+ );
+
+ b.textContent=label;
+
+ b.onclick=()=>{
+
+  menu.close();
+
+  fn();
+ };
+
+ $("options").append(b);
+}
+
+// ==========================================
+// АВТОСАЛОН
+// ==========================================
+
+function showroom(){
+
+ dialog(
+  "Bay Motors · 120 комплектаций"
+ );
+
+ const list=document.createElement(
+  "select"
+ );
+
+ for(let i=0;i<120;i++){
+
+  list.add(
+   new Option(
+
+    names[Math.floor(i/10)]+
+    " / "+
+    (i%10+1),
+
+    i
+   )
+  );
+ }
+
+ list.value=selected;
+
+ $("options").append(list);
+
+ button("Выбрать",()=>{
+
+  selected=Number(list.value);
+
+  scene.remove(auto.g);
+
+  // Очистка уникальной геометрии машины.
+
+  auto.g.traverse(o=>{
+
+   if(
+    o.geometry&&
+    o.geometry!==cube&&
+    o.geometry!==wheel
+   ){
+
+    o.geometry.dispose();
+   }
+  });
+
+  auto=car(selected,true);
+
+  auto.g.position.set(
+   57,.1,71
+  );
+
+  speed=steer=0;
+
+  save();
+ });
+}
+
+// ==========================================
+// ВЗАИМОДЕЙСТВИЕ
+// ==========================================
+
+function interact(){
+
+ if(
+  driving||
+  stage!==3
+ ){
+  return;
+ }
+
+ if(
+  mode==="deck"&&pan
+ ){
+  return;
+ }
+
+ // Лифт.
+
+ if(
+  (
+   mode==="street"||
+   mode==="deck"
+  )&&near(lift)
+ ){
+
+  up=mode==="street";
+
+  ride=0;
+
+  mode="lift";
+
+  first=false;
+
+  jump=vy=0;
+
+  reset();
+
+  return;
+ }
+
+ // Воздушный тур.
+
+ if(
+  mode==="deck"&&
+  near(tour)
+ ){
+
+  mode="tour";
+
+  canopy.visible=true;
+
+  ride=0;
+
+  first=false;
+
+  aim=-PI/2;
+
+  tilt=.53;
+
+  zoom=10;
+
+  return;
+ }
+
+ if(mode!=="street"){
+  return;
+ }
+
+ if(near(garage)){
+
+  showroom();
+ }
+
+ if(near(shop)){
+
+  dialog(
+   "Lumen · "+coins+" монет"
+  );
+
+  [
+   "Маяк",
+   "Аврора",
+   "Комета",
+   "Лазурь"
+
+  ].forEach((name,i)=>{
+
+   button(
+
+    name+" · "+i*50,
+
+    ()=>{
+
+     if(
+      tool!==i&&
+      coins>=i*50
+     ){
+
+      coins-=i*50;
+
+      tool=i;
+
+      save();
+     }
+    }
    );
+  });
+ }
+}
 
+// ==========================================
+// СТОЛКНОВЕНИЯ
+// ==========================================
+
+function blocked(x,z,r){
+
+ if(
+  stage<3&&
+  (
+   x<-89+r||
+   x>-11-r||
+   z<11+r||
+   z>89-r
+  )
+ ){
+  return true;
+ }
+
+ return (
+
+  abs(x)>(x>0?579:509)-r||
+
+  abs(z)>509-r||
+
+  walls.some(
+   ([a,b,w,d])=>
+
+    abs(a-x)<w+r&&
+
+    abs(b-z)<d+r
+  )
+ );
+}
+
+// ==========================================
+// ПОСАДКА И ВЫХОД
+// ==========================================
+
+function enter(){
+
+ if(
+  mode!=="street"||
+  !stage
+ ){
+  return;
+ }
+
+ const p=auto.g.position;
+
+ const a=auto.g.rotation.y;
+
+ if(driving){
+
+  if(abs(speed)>1){
+   return;
   }
 
-  const game=original.replace(
+  for(const s of [
+   2.4,-2.4,3.4,-3.4
+  ]){
 
-   "const FLOOR=321.6;",
+   const x=p.x+s*cos(a);
 
-   "const FLOOR=2144;"
+   const z=p.z-s*sin(a);
 
-  ).replace(
+   if(!blocked(x,z,.35)){
 
-   anchor,
+    pos.set(x,.1,z);
 
-   ()=>addon.slice(start)+"\n\n"+anchor
+    driving=false;
 
+    break;
+   }
+  }
+
+ }else if(near(p)){
+
+  driving=true;
+
+  if(stage===1){
+   stage=2;
+  }
+
+  aim=a;
+
+  manual=0;
+
+ }else{
+
+  return;
+ }
+
+ speed=0;
+ steer=0;
+ jump=0;
+ vy=0;
+
+ first=false;
+
+ reset();
+}
+
+// ==========================================
+// КЛАВИАТУРА
+// ==========================================
+
+let glowTime=0;
+
+const beacon=ring(
+ park,gold,3
+);
+
+window.onkeydown=e=>{
+
+ if(menu.open)return;
+
+ keys[e.code]=true;
+
+ if(e.repeat)return;
+
+ switch(e.code){
+
+  case "Escape":
+
+   e.preventDefault();
+
+   dialog("Настройки");
+
+   [
+    "Экономия",
+    "Баланс",
+    "Высокое"
+
+   ].forEach((q,i)=>{
+
+    button(q,()=>{
+
+     quality=i;
+
+     scale=1;
+
+     resize();
+
+     save();
+    });
+   });
+
+   button(
+
+    "Снег "+
+    (snowing?"выкл.":"вкл."),
+
+    ()=>{
+     snowing=!snowing;
+    }
+   );
+
+   button("К машине",()=>{
+
+    if(
+     mode==="street"&&
+     !driving
+    ){
+
+     pos.copy(auto.g.position);
+
+     pos.x+=2.4;
+
+     if(blocked(pos.x,pos.z,.35)){
+
+      pos.x-=4.8;
+     }
+    }
+   });
+
+   break;
+
+  case "KeyE":
+
+   enter();
+
+   break;
+
+  case "KeyF":
+
+   interact();
+
+   break;
+
+  case "KeyV":
+
+   if(
+    !pan&&
+    mode==="street"
+   ){
+    first=!first;
+   }
+
+   break;
+
+  case "KeyP":
+
+   if(mode==="deck"){
+
+    pan=!pan;
+
+    tilt=pan?1.06:.27;
+
+    aim=pan?-.72:-PI/2;
+
+    first=false;
+   }
+
+   break;
+
+  case "KeyN":
+
+   night=!night;
+
+   sky.material.uniforms.n.value=
+    Number(night);
+
+   water.material.uniforms.n.value=
+    Number(night);
+
+   light.intensity=night?.48:.78;
+
+   sun.intensity=night?.13:.52;
+
+   scene.fog.color.setHex(
+    night?0x27193e:0xffac99
+   );
+
+   break;
+
+  case "Space":
+
+   e.preventDefault();
+
+   if(
+    mode==="street"&&
+    !driving&&
+    jump===0
+   ){
+    vy=5.9;
+   }
+
+   break;
+
+  case "KeyG":
+
+   if(
+    !driving&&
+    mode==="street"&&
+    stage===3&&
+    dist(pos,park)<12&&
+    glowTime<=0
+   ){
+
+    glowTime=3;
+
+    coins+=35;
+
+    beacon.material=[
+     gold,pink,snow,mint
+    ][tool];
+
+    save();
+   }
+
+   break;
+ }
+};
+
+window.onkeyup=e=>{
+
+ keys[e.code]=false;
+};
+
+// ==========================================
+// УПРАВЛЕНИЕ КАМЕРОЙ
+// ==========================================
+
+screen.oncontextmenu=e=>{
+ e.preventDefault();
+};
+
+screen.onpointerdown=e=>{
+
+ if(e.button===2){
+
+  drag=true;
+
+  screen.setPointerCapture(
+   e.pointerId
+  );
+ }
+};
+
+screen.onlostpointercapture=
+ screen.onpointerup=()=>{
+
+  drag=false;
+ };
+
+screen.onpointermove=e=>{
+
+ if(drag){
+
+  aim-=e.movementX*.003;
+
+  tilt=cl(
+
+   tilt+e.movementY*.0025,
+
+   pan?.12:-.12,
+
+   pan?1.49:1.1
   );
 
-  document.open();
-
-  document.write(game);
-
-  document.close();
-
- }catch(error){
-
-  document.getElementById("status")
-   .textContent=error.message;
-
-  document.getElementById("retry")
-   .hidden=false;
-
+  manual=2;
  }
+};
+
+let fov=59;
+
+screen.onwheel=e=>{
+
+ e.preventDefault();
+
+ if(pan){
+
+  fov=cl(
+   fov+e.deltaY*.034,
+   18,80
+  );
+
+ }else{
+
+  zoom=cl(
+   zoom+e.deltaY*.006,
+   3.5,13
+  );
+ }
+};
+
+// ==========================================
+// ФИЗИКА АВТОМОБИЛЯ
+// ==========================================
+
+function drive(dt,f,s){
+
+ const c=auto;
+
+ const p=c.g.position;
+
+ // Плавное замедление.
+
+ if(keys.Space||!f){
+
+  speed=
+   Math.sign(speed)*
+   Math.max(
+    0,
+
+    abs(speed)-
+    (keys.Space?26:2.6)*dt
+   );
+
+ }else if(f*speed<0){
+
+  speed=
+   Math.sign(speed)*
+   Math.max(
+    0,
+    abs(speed)-22*dt
+   );
+
+ }else{
+
+  speed=cl(
+
+   speed+
+   f*(f>0?11:6)*dt,
+
+   -7,
+
+   c.max
+  );
+ }
+
+ // Снижение чувствительности руля на скорости.
+
+ steer=smooth(
+
+  steer,
+
+  -s*(
+   .12+
+   .4/(1+.007*speed*speed)
+  ),
+
+  9,
+  dt
+ );
+
+ const a=
+
+  c.g.rotation.y+
+
+  cl(
+   speed*
+   Math.tan(steer)/
+   (.64*c.L),
+
+   -1.22,
+   1.22
+  )*dt;
+
+ // Правильное направление кузова.
+
+ const x=
+  p.x-sin(a)*speed*dt;
+
+ const z=
+  p.z-cos(a)*speed*dt;
+
+ // Проверка передней, средней и задней части.
+
+ const collision=[-1,0,1].some(k=>
+
+  blocked(
+
+   x+k*sin(a)*c.L*.32,
+
+   z+k*cos(a)*c.L*.32,
+
+   c.w*.51
+  )
+ );
+
+ if(collision){
+
+  speed=0;
+
+ }else{
+
+  p.set(
+   x,.1,z
+  );
+
+  c.g.rotation.y=a;
+ }
+
+ // Вращение колёс.
+
+ for(const w of c.wheels){
+
+  if(w.front){
+
+   w.pivot.rotation.y=steer;
+  }
+
+  w.roll.rotation.x-=
+   speed*dt/.344;
+ }
+
+ // Завершение обучения.
+
+ if(
+  stage===2&&
+  dist(p,end)<4
+ ){
+
+  stage=3;
+
+  coins+=200;
+
+  speed=0;
+
+  save();
+
+  dialog(
+   "Город открыт! +200 монет"
+  );
+ }
+}
+
+// ==========================================
+// ОБНОВЛЕНИЕ ИГРОВОГО МИРА
+// ==========================================
+
+function update(dt){
+
+ const f=
+  (keys.KeyW?1:0)-
+  (keys.KeyS?1:0);
+
+ const s=
+  (keys.KeyD?1:0)-
+  (keys.KeyA?1:0);
+
+ if(
+  mode==="lift"||
+  mode==="tour"
+ ){
+
+  ride=Math.min(
+
+   1,
+
+   ride+
+   dt/(mode==="lift"?7:23)
+  );
+
+  const q=
+   ride*ride*(3-2*ride);
+
+  // Лифт.
+
+  if(mode==="lift"){
+
+   cabin.position.y=
+    H*(up?q:1-q);
+
+   pos.copy(cabin.position);
+
+   if(ride===1){
+
+    mode=up
+     ?"deck"
+     :"street";
+
+    pan=up;
+
+    pos.x-=3.5;
+
+    pos.y=up?H:.1;
+
+    yaw=aim=
+     up?-.72:-PI/2;
+
+    pitch=tilt=
+     up?1.06:.27;
+
+    fov=59;
+
+    reset();
+   }
+
+  }else{
+
+   // Автоматический воздушный тур.
+
+   pos.set(
+
+    50+100*q,
+
+    H*(1-q)+.1,
+
+    -28-22*q+
+    90*sin(q*PI)
+   );
+
+   if(ride===1){
+
+    mode="street";
+
+    canopy.visible=false;
+
+    coins+=150;
+
+    save();
+
+    zoom=6;
+
+    tilt=.27;
+   }
+  }
+
+ }else if(driving){
+
+  drive(dt,f,s);
+
+ }else if(!pan){
+
+  // Ходьба.
+
+  const n=Math.hypot(s,f);
+
+  const v=(
+
+   keys.ShiftLeft||
+   keys.ShiftRight
+
+   ?8:4.5
+
+  )*dt/(n||1);
+
+  const x=(
+   cos(yaw)*s-
+   sin(yaw)*f
+  )*v;
+
+  const z=(
+   -sin(yaw)*s-
+   cos(yaw)*f
+  )*v;
+
+  const ox=pos.x;
+
+  const oz=pos.z;
+
+  if(mode==="deck"){
+
+   pos.x=cl(
+    pos.x+x,
+    28,72
+   );
+
+   pos.z=cl(
+    pos.z+z,
+    -69,-31
+   );
+
+  }else{
+
+   if(
+    !blocked(
+     pos.x+x,pos.z,.35
+    )
+   ){
+
+    pos.x+=x;
+   }
+
+   if(
+    !blocked(
+     pos.x,pos.z+z,.35
+    )
+   ){
+
+    pos.z+=z;
+   }
+
+   vy-=16*dt;
+
+   jump=Math.max(
+    0,
+    jump+vy*dt
+   );
+
+   if(!jump){
+    vy=0;
+   }
+
+   pos.y=.1+jump;
+  }
+
+  const step=Math.hypot(
+   pos.x-ox,
+   pos.z-oz
+  );
+
+  phase+=step*3.25;
+
+  blend=smooth(
+   blend,
+   step>.0001?1:0,
+   15,dt
+  );
+
+  pose(phase,blend);
+
+  if(n){
+
+   player.rotation.y=turn(
+
+    player.rotation.y,
+
+    Math.atan2(-x,-z),
+
+    14,dt
+   );
+  }
+
+  if(
+   !stage&&
+   dist(pos,goal)<3
+  ){
+
+   stage=1;
+  }
+
+  // Сбор праздничных подарков.
+
+  if(
+   mode==="street"&&
+   stage===3
+  ){
+
+   for(const g of gifts){
+
+    if(
+     g.visible&&
+     dist(pos,g.position)<2
+    ){
+
+     g.visible=false;
+
+     coins+=50;
+
+     save();
+    }
+   }
+  }
+ }
+}
+
+// ==========================================
+// ПЛАВНАЯ КАМЕРА
+// ==========================================
+
+const focus=V();
+const dir=V();
+const spot=V();
+
+function camera(dt){
+
+ manual-=dt;
+
+ if(
+  driving&&
+  !drag&&
+  manual<=0
+ ){
+
+  aim=turn(
+   aim,
+   auto.g.rotation.y,
+   4,dt
+  );
+ }
+
+ yaw=turn(
+  yaw,aim,
+  13,dt
+ );
+
+ pitch=smooth(
+  pitch,
+  tilt,
+  12,dt
+ );
+
+ dir.set(
+
+  -sin(yaw)*cos(pitch),
+
+  -sin(pitch),
+
+  -cos(yaw)*cos(pitch)
+ );
+
+ const air=
+  mode!=="street";
+
+ // Убираем плотный туман на высоте.
+
+ scene.fog.near=
+  air?850:145;
+
+ scene.fog.far=
+  air
+   ?1800
+   :[390,570,760][quality];
+
+ player.visible=
+  !driving&&
+  !pan&&
+  !first;
+
+ // Исправление мерцания дорог с 150 этажа.
+
+ cam.near=pan?8:.15;
+
+ cam.fov=smooth(
+
+  cam.fov,
+
+  pan
+   ?fov
+   :driving
+    ?67
+    :62,
+
+  10,dt
+ );
+
+ cam.updateProjectionMatrix();
+
+ focus.copy(
+
+  driving
+   ?auto.g.position
+   :pos
+ );
+
+ focus.y+=driving
+  ?1.3
+  :1.48;
+
+ // ========================================
+ // ПАНОРАМА 150 ЭТАЖА
+ // ========================================
+
+ if(pan){
+
+  cam.position.set(
+
+   X-35*sin(yaw),
+
+   H+3,
+
+   Z-35*cos(yaw)
+  );
+
+  cam.lookAt(
+
+   spot.copy(
+    cam.position
+   ).add(dir)
+  );
+
+ }else if(mode==="lift"){
+
+  cam.position.set(
+   81,
+   pos.y+4,
+   -42
+  );
+
+  cam.lookAt(focus);
+
+ }else if(first){
+
+  // Вид от первого лица.
+
+  cam.position.copy(focus);
+
+  cam.position.y+=driving
+   ?auto.g.userData.eye||.8
+   :.22;
+
+  cam.lookAt(
+
+   spot.copy(
+    cam.position
+   ).add(dir)
+  );
+
+ }else{
+
+  // Вид от третьего лица.
+
+  const d=
+   zoom+(driving?2:0);
+
+  let safe=d;
+
+  if(!air){
+
+   // Проверка ближайших стен.
+
+   for(const b of walls){
+
+    if(
+     abs(focus.x-b[0])>b[2]+d||
+     abs(focus.z-b[1])>b[3]+d
+    ){
+     continue;
+    }
+
+    for(
+     let t=.4;
+     t<safe;
+     t+=.28
+    ){
+
+     if(
+
+      abs(
+       focus.x-dir.x*t-b[0]
+      )<b[2]+.2&&
+
+      abs(
+       focus.z-dir.z*t-b[1]
+      )<b[3]+.2
+
+     ){
+
+      safe=Math.max(
+       .2,
+       t-.32
+      );
+
+      break;
+     }
+    }
+   }
+  }
+
+  cam.position.copy(
+   focus
+  ).addScaledVector(
+   dir,-safe
+  );
+
+  cam.position.y=Math.max(
+
+   mode==="deck"
+    ?H+.6
+    :.5,
+
+   cam.position.y
+  );
+
+  cam.lookAt(focus);
+ }
+
+ sky.position.copy(
+  cam.position
+ );
+}
+
+// ==========================================
+// МИНИ-КАРТА
+// ==========================================
+
+const ctx=$("radar").getContext(
+ "2d"
+);
+
+function hud(p,fps){
+
+ const active=
+  mode==="deck";
+
+ const air=
+  mode==="tour";
+
+ $("task").textContent=
+
+  mode==="lift"
+
+   ?"Лифт · этаж "+
+    (
+     1+
+     Math.round(
+      pos.y/H*149
+     )
+    )+
+    " / 150"
+
+   :active
+
+    ?"Skyline · 150 этаж"
+
+    :air
+
+     ?"Воздушный тур"
+
+     :[
+
+      "1/3 · Иди прямо к золотому кольцу",
+
+      "2/3 · Справа машина. Подойди и нажми E",
+
+      "3/3 · Доедь до зелёного кольца",
+
+      "Бирюзовый — башня · Розовый — Lumen · Жёлтый — автосалон · Зелёный — парк"
+
+     ][stage];
+
+ $("stats").textContent=
+
+  fps+
+  " FPS  ·  "+
+  coins+
+  " монет"+
+
+  (
+   driving
+
+    ?"  ·  "+
+     Math.round(
+      abs(speed)*3.6
+     )+
+     " км/ч"
+
+    :""
+  );
+
+ $("help").textContent=
+
+  pan
+
+   ?"ПКМ — обзор · Колесо — зум · P — выйти"
+
+   :active
+
+    ?near(lift)
+
+     ?"F — спуститься · P — панорама"
+
+     :near(tour)
+
+      ?"F — воздушный тур"
+
+      :"P — панорама · Золотой круг — тур"
+
+    :driving
+
+     ?"WASD — руль и газ · Пробел — тормоз · E — выйти"
+
+     :mode!=="street"
+
+      ?"Palm Coast • Skyline"
+
+      :stage===3&&near(lift)
+
+       ?"F — на 150 этаж"
+
+       :stage===3&&near(garage)
+
+        ?"F — автосалон"
+
+        :stage===3&&near(shop)
+
+         ?"F — Lumen"
+
+         :near(auto.g.position)&&stage
+
+          ?"E — сесть"
+
+          :dist(pos,park)<12
+
+           ?"G — световое шоу"
+
+           :"WASD · Shift · ПКМ — обзор · V — вид · N — ночь · Esc — меню";
+
+ // Фон карты.
+
+ ctx.fillStyle="#221b3a";
+
+ ctx.fillRect(
+  0,0,146,146
+ );
+
+ const x=v=>
+  73+(v-p.x)*.36;
+
+ const z=v=>
+  73+(v-p.z)*.36;
+
+ ctx.fillStyle="#645376";
+
+ for(
+  let i=-500;
+  i<=500;
+  i+=100
+ ){
+
+  ctx.fillRect(
+   x(i)-2,
+   0,
+   4,146
+  );
+
+  ctx.fillRect(
+   0,
+   z(i)-2,
+   146,4
+  );
+ }
+
+ function dot(v,color,r){
+
+  ctx.fillStyle=color;
+
+  ctx.beginPath();
+
+  ctx.arc(
+   x(v.x),
+   z(v.z),
+   r,
+   0,
+   PI*2
+  );
+
+  ctx.fill();
+ }
+
+ if(stage<3){
+
+  dot(
+
+   [
+    goal,
+    auto.g.position,
+    end
+   ][stage],
+
+   "#ffdc68",
+
+   5
+  );
+
+ }else{
+
+  dot(
+   lift,
+   "#50ffeb",
+   4
+  );
+
+  dot(
+   garage,
+   "#ffcf50",
+   4
+  );
+
+  dot(
+   shop,
+   "#ff5db9",
+   4
+  );
+
+  dot(
+   park,
+   "#74f893",
+   4
+  );
+ }
+
+ dot(
+  p,
+  "white",
+  3
+ );
+
+ // Направление взгляда.
+
+ ctx.strokeStyle="white";
+
+ ctx.beginPath();
+
+ ctx.moveTo(73,73);
+
+ ctx.lineTo(
+
+  73-12*sin(yaw),
+
+  73-12*cos(yaw)
+ );
+
+ ctx.stroke();
+}
+
+// ==========================================
+// АВТОМАТИЧЕСКАЯ ОПТИМИЗАЦИЯ
+// ==========================================
+
+let last=performance.now();
+
+let frames=0;
+
+let elapsed=0;
+
+let fps=0;
+
+let next=0;
+
+function frame(now){
+
+ const raw=
+  (now-last)/1000;
+
+ const dt=cl(
+  raw,0,.06
+ );
+
+ last=now;
+
+ if(!menu.open){
+
+  // Разделение физики на маленькие шаги.
+
+  const count=Math.ceil(
+   dt/.016
+  );
+
+  for(
+   let i=0;
+   i<count&&!menu.open;
+   i++
+  ){
+
+   update(dt/count);
+  }
+
+  glowTime=Math.max(
+   0,
+   glowTime-dt
+  );
+
+  beacon.scale.setScalar(
+
+   glowTime
+
+    ?3+
+     2*abs(
+      sin(glowTime*6)
+     )
+
+    :3
+  );
+
+  water.material.uniforms.t.value=
+   now*.001;
+ }
+
+ const p=driving
+  ?auto.g.position
+  :pos;
+
+ camera(dt);
+
+ yellow.visible=!stage;
+
+ green.visible=stage===2;
+
+ const street=
+  mode==="street";
+
+ // Скрываем мелкие детали на высоте.
+
+ for(const object of details){
+
+  object.visible=
+   street&&quality>0;
+ }
+
+ // ========================================
+ // ОПТИМИЗАЦИЯ ТРАФИКА
+ // ========================================
+
+ for(const {c,dir} of traffic){
+
+  const v=c.g.position;
+
+  if(!menu.open){
+
+   v.z+=dt*dir*12;
+  }
+
+  if(abs(v.z)>501){
+
+   v.z=-dir*499;
+  }
+
+  c.g.visible=
+
+   street&&
+
+   dist(p,v)<
+   [
+    70,
+    145,
+    230
+   ][quality];
+ }
+
+ // ========================================
+ // ОПТИМИЗАЦИЯ ПЕШЕХОДОВ
+ // ========================================
+
+ for(const a of peds){
+
+  const v=a.g.position;
+
+  if(!menu.open){
+
+   v.z+=dt*1.3;
+  }
+
+  if(v.z>495){
+
+   v.z=-495;
+  }
+
+  a.g.visible=
+
+   street&&
+
+   dist(p,v)<
+   [
+    34,
+    65,
+    100
+   ][quality];
+
+  if(a.g.visible){
+
+   a.g.rotation.y=PI;
+
+   a.pose(
+    now*.005,
+    1
+   );
+  }
+ }
+
+ // ========================================
+ // ОБНОВЛЕНИЕ СНЕГА
+ // ========================================
+
+ snowFX.visible=
+  snowing&&street;
+
+ if(snowFX.visible){
+
+  snowFX.position.copy(p);
+
+  for(
+   let i=1;
+   i<flakes.length;
+   i+=3
+  ){
+
+   flakes[i]-=dt*2.7;
+
+   if(flakes[i]<-3){
+
+    flakes[i]+=24;
+   }
+  }
+
+  fg.attributes.position.needsUpdate=true;
+ }
+
+ // Интерфейс обновляется реже, чем 3D-сцена.
+
+ if(now>next){
+
+  next=now+145;
+
+  hud(p,fps);
+ }
+
+ // ========================================
+ // АВТОМАТИЧЕСКОЕ РАЗРЕШЕНИЕ
+ // ========================================
+
+ frames++;
+
+ elapsed+=raw;
+
+ if(elapsed>1.5){
+
+  fps=Math.round(
+   frames/elapsed
+  );
+
+  frames=0;
+  elapsed=0;
+
+  if(
+   !menu.open&&
+   !document.hidden
+  ){
+
+   const old=scale;
+
+   scale=cl(
+
+    scale+(
+     fps<31
+      ?-.1
+      :fps>53
+       ?.05
+       :0
+    ),
+
+    .7,
+    1
+   );
+
+   if(old!==scale){
+
+    resize();
+   }
+  }
+ }
+
+ // Финальная отрисовка.
+
+ renderer.render(
+  scene,
+  cam
+ );
+
+ requestAnimationFrame(frame);
+}
+
+// ==========================================
+// ЗАПУСК PALM COAST 10.0
+// ==========================================
+
+requestAnimationFrame(frame);
 
 })();
 </script>
