@@ -4486,3 +4486,1663 @@ console.log(
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palm Coast: Afterglow — Beta 7.0 Remastered</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101020;color:white;font-family:Arial,sans-serif;user-select:none}
+canvas{display:block}
+button,input,select{font:inherit}
+button{padding:14px 24px;border:0;border-radius:9px;background:#ff427f;color:white;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{background:#ff76a4;transform:translateY(-2px)}
+.panel{background:#101329dc;border:1px solid #ffffff25;border-radius:15px;backdrop-filter:blur(8px)}
+#start{position:fixed;inset:0;z-index:20;display:flex;align-items:center;padding:8vw;background:linear-gradient(90deg,#09091de8,transparent)}
+#start h1{margin:0;font-size:clamp(60px,9vw,135px);font-style:italic;line-height:.86;letter-spacing:-5px}
+#start h2{font-size:clamp(23px,4vw,55px);color:#ff659e;letter-spacing:5px;margin:14px 0;font-style:italic}
+#start p{color:#d5d4eb;letter-spacing:2px;font-size:12px}
+#start button{display:block;min-width:260px;margin-top:12px}
+.secondary{background:#ffffff24}
+#hud{display:none}
+#mission{position:fixed;left:20px;top:20px;width:min(340px,72vw);padding:17px}
+#missionTitle{color:#ff78ac;letter-spacing:2px;font-size:13px;font-weight:bold}
+#task{margin-top:10px;line-height:1.45}
+#distance{margin-top:8px;color:#5affe0}
+#stats{position:fixed;right:20px;top:20px;padding:15px 20px;text-align:right}
+#money{color:#64ffc0;font-size:24px;font-weight:bold}
+#wanted{color:#ffd55e;font-size:25px;letter-spacing:3px}
+#fps{color:#babbd2;font-size:12px;margin-top:6px}
+#radar{position:fixed;left:20px;bottom:20px;width:175px;height:175px;border:3px solid #ffffff77;border-radius:50%;background:#15182b}
+#speed{position:fixed;right:20px;bottom:20px;padding:18px 22px;min-width:180px;display:none}
+#km{font-size:45px;font-weight:bold;font-style:italic}
+#health{height:7px;background:#55ffb0;margin-top:10px;border-radius:5px}
+#hint{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:12px 18px;font-size:13px;max-width:48vw;text-align:center}
+#notice{position:fixed;top:22%;left:50%;transform:translateX(-50%);color:#ffdf80;font-weight:bold;font-size:26px;text-align:center;text-shadow:0 3px 12px #000;pointer-events:none}
+.modal{display:none;position:fixed;inset:0;background:#080a1dcc;z-index:50;align-items:center;justify-content:center}
+.modal main{width:min(430px,94vw);padding:25px;max-height:94vh;overflow:auto}
+.modal label{display:block;margin:17px 0}
+.modal input:not([type=checkbox]),.modal select{display:block;width:100%;padding:12px;margin:8px 0;background:#252942;border:0;border-radius:7px;color:white;user-select:text}
+.modal input[type=range]{accent-color:#ff427f}
+.modal button{width:100%;margin-top:10px}
+#netStatus{color:#65ffdc}
+#error{position:fixed;top:25%;left:10%;right:10%;background:#38182a;padding:20px;z-index:100;display:none;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<div id="start">
+<div>
+<h1>PALM<br>COAST</h1>
+<h2>AFTERGLOW</h2>
+<p>AFTERGLOW STUDIO · BETA 7.0 REMASTERED</p>
+<button id="play">ИГРАТЬ</button>
+<button id="onlineButton" class="secondary">ИГРАТЬ ОНЛАЙН</button>
+<button id="settingsButton" class="secondary">НАСТРОЙКИ</button>
+</div>
+</div>
+
+<div id="hud">
+<div class="panel" id="mission">
+<div id="missionTitle"></div>
+<div id="task"></div>
+<div id="distance"></div>
+</div>
+
+<div class="panel" id="stats">
+<div id="money">$ 0</div>
+<div id="wanted"></div>
+<div id="district">Palm Coast</div>
+<div id="fps"></div>
+</div>
+
+<canvas id="radar" width="220" height="220"></canvas>
+
+<div id="speed" class="panel">
+<span id="km">0</span> КМ/Ч
+<div id="health"></div>
+</div>
+
+<div id="hint" class="panel"></div>
+<div id="notice"></div>
+</div>
+
+<div class="modal" id="settings">
+<main class="panel">
+<h2>НАСТРОЙКИ</h2>
+<label>Графика
+<select id="quality">
+<option value="0">Низкая</option>
+<option value="1" selected>Средняя</option>
+<option value="2">Высокая</option>
+</select>
+</label>
+<label>Чувствительность камеры
+<input type="range" id="sensitivity" min="1" max="10" value="4">
+</label>
+<label>Дальность прорисовки
+<input type="range" id="view" min="150" max="600" value="320">
+</label>
+<label><input type="checkbox" id="invert"> Инверсия камеры</label>
+<label><input type="checkbox" id="shadows" checked> Динамические тени</label>
+<button id="apply">ПРИМЕНИТЬ</button>
+</main>
+</div>
+
+<div class="modal" id="online">
+<main class="panel">
+<h2>PALM COAST ONLINE</h2>
+<p>Совместная игра для двух игроков</p>
+<button id="host">СОЗДАТЬ КОМНАТУ</button>
+<label>Твой код комнаты
+<input id="myID" readonly>
+</label>
+<label>Код комнаты друга
+<input id="friendID" placeholder="Вставь код друга">
+</label>
+<button id="join">ПОДКЛЮЧИТЬСЯ</button>
+<p id="netStatus">Нет подключения</p>
+<button id="closeOnline" class="secondary">ЗАКРЫТЬ</button>
+</main>
+</div>
+
+<div id="error"></div>
+
+<script>
+window.addEventListener("error",e=>{
+ const el=document.getElementById("error");
+ el.style.display="block";
+ el.textContent="Ошибка игры\n"+e.message+"\nСтрока "+e.lineno;
+});
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+(()=>{
+"use strict";
+
+const $=id=>document.getElementById(id);
+if(!window.THREE){
+ $("error").style.display="block";
+ $("error").textContent="Не загрузился Three.js";
+ return;
+}
+
+const T=THREE,V=T.Vector3,PI=Math.PI;
+const {sin,cos,abs,min,max,hypot,floor,atan2}=Math;
+const clamp=T.MathUtils.clamp;
+const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+const angle=(a,b)=>atan2(sin(b-a),cos(b-a));
+
+let seed=700;
+function random(){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+ return seed/4294967296;
+}
+function choose(list){return list[floor(random()*list.length)]}
+
+// ГРАФИЧЕСКИЙ ДВИЖОК
+
+const scene=new T.Scene();
+scene.background=new T.Color(0xffb49e);
+scene.fog=new T.Fog(0xffb49e,70,320);
+
+const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.08,850);
+
+const renderer=new T.WebGLRenderer({
+ antialias:true,
+ powerPreference:"high-performance"
+});
+
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const canvas=renderer.domElement;
+
+scene.add(new T.HemisphereLight(0xffe6f4,0x806b99,1.05));
+
+const sun=new T.DirectionalLight(0xffcc98,1.05);
+sun.position.set(-35,58,-70);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+
+Object.assign(sun.shadow.camera,{
+ left:-42,right:42,top:42,bottom:-42,
+ near:.5,far:240
+});
+
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-.0003;
+sun.shadow.normalBias=.04;
+scene.add(sun);
+scene.add(sun.target);
+
+// ЗАКАТ
+
+const sky=new T.Mesh(
+ new T.SphereGeometry(680,48,32),
+ new T.ShaderMaterial({
+ side:T.BackSide,
+ depthWrite:false,
+ vertexShader:`
+ varying vec3 direction;
+ void main(){
+  direction=position;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ }`,
+ fragmentShader:`
+ varying vec3 direction;
+ void main(){
+  vec3 d=normalize(direction);
+  float h=max(d.y,0.);
+  vec3 col=mix(vec3(1.,.72,.56),vec3(.99,.37,.54),smoothstep(.0,.24,h));
+  col=mix(col,vec3(.15,.16,.46),smoothstep(.18,.75,h));
+  float a=length(d-normalize(vec3(-.06,.15,-1.)));
+  col+=vec3(.38,.21,.03)*exp(-a*6.);
+  col=mix(col,vec3(1.,.95,.68),1.-smoothstep(.072,.075,a));
+  gl_FragColor=vec4(col,1.);
+ }`
+ })
+);
+sky.renderOrder=-100;
+scene.add(sky);
+
+// МАТЕРИАЛЫ
+
+const cube=new T.BoxGeometry();
+const mats=new Map();
+
+function mat(c){
+ if(c.isMaterial)return c;
+ if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));
+ return mats.get(c);
+}
+function glow(c){return new T.MeshBasicMaterial({color:c})}
+
+const pink=glow(0xff4488);
+const mint=glow(0x56ffe1);
+const gold=glow(0xffda62);
+const whiteLight=glow(0xfff4d0);
+const redLight=glow(0xff2444);
+
+const chrome=new T.MeshPhongMaterial({
+ color:0xbfc6d7,shininess:90,specular:0xffffff
+});
+
+const glass=new T.MeshPhongMaterial({
+ color:0x344765,shininess:100,specular:0x9297c8
+});
+
+function group(parent,x=0,y=0,z=0){
+ const o=new T.Group();
+ o.position.set(x,y,z);
+ parent.add(o);
+ return o;
+}
+
+function box(parent,c,x,y,z,w,h,d){
+ const o=new T.Mesh(cube,mat(c));
+ o.position.set(x,y,z);
+ o.scale.set(w,h,d);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ parent.add(o);
+ return o;
+}
+
+function texture(n,draw){
+ const c=document.createElement("canvas");
+ c.width=c.height=n;
+ draw(c.getContext("2d"),n);
+ const t=new T.CanvasTexture(c);
+ t.wrapS=t.wrapT=T.RepeatWrapping;
+ t.anisotropy=min(4,renderer.capabilities.getMaxAnisotropy());
+ return t;
+}
+
+// ОПТИМИЗАЦИЯ КАРТЫ
+
+const batches=new Map(),dummy=new T.Object3D();
+
+function block(c,x,y,z,w,h,d,ry=0,rz=0){
+ const m=mat(c);
+ if(!batches.has(m))batches.set(m,[]);
+ dummy.position.set(x,y,z);
+ dummy.rotation.set(0,ry,rz);
+ dummy.scale.set(w,h,d);
+ dummy.updateMatrix();
+ batches.get(m).push(dummy.matrix.clone());
+}
+
+function finishBatches(){
+ for(const [m,list] of batches){
+  const o=new T.InstancedMesh(cube,m,list.length);
+  list.forEach((v,i)=>o.setMatrixAt(i,v));
+  o.frustumCulled=false;
+  o.receiveShadow=true;
+  o.castShadow=!!m.userData.shadow;
+  scene.add(o);
+ }
+ batches.clear();
+}
+
+// ТЕКСТУРЫ ДОРОГ
+
+const roadTexture=texture(512,(g,n)=>{
+ g.fillStyle="#434457";
+ g.fillRect(0,0,n,n);
+ for(let i=0;i<50000;i++){
+  g.fillStyle=random()>.5?"#ffffff15":"#00000022";
+  g.fillRect(random()*n,random()*n,1+random()*2,1.5);
+ }
+ for(const x of [105,185,326,406]){
+  const gr=g.createLinearGradient(x-30,0,x+30,0);
+  gr.addColorStop(0,"#0000");
+  gr.addColorStop(.5,"#16152b40");
+  gr.addColorStop(1,"#0000");
+  g.fillStyle=gr;
+  g.fillRect(x-30,0,60,n);
+ }
+});
+
+const pavementTexture=texture(512,g=>{
+ g.fillStyle="#82788b";
+ g.fillRect(0,0,512,512);
+ for(let i=0;i<32;i++)for(let j=0;j<32;j++){
+  g.fillStyle=choose(["#cfc0bd","#cebab8","#c2b5b4"]);
+  g.fillRect(i*16,j*16,15,15);
+ }
+});
+
+function surface(map,size){
+ const m=new T.MeshLambertMaterial({map});
+ m.customProgramCacheKey=()=>String(size);
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace("#include <uv_vertex>",`
+   vec4 pt=vec4(position,1.);
+   #ifdef USE_INSTANCING
+   pt=instanceMatrix*pt;
+   #endif
+   vUv=(modelMatrix*pt).xz/${size.toFixed(1)};
+  `);
+ };
+ return m;
+}
+
+const asphalt=surface(roadTexture,16);
+const pavement=surface(pavementTexture,42);
+
+asphalt.polygonOffset=true;
+asphalt.polygonOffsetFactor=-1;
+asphalt.polygonOffsetUnits=-1;
+
+// ФАСАДЫ
+
+const facades=[
+ "#f1bea6","#a8d7ce","#f3d9b8",
+ "#afaed4","#e4aaa9","#9eb7d0"
+].map((color,id)=>{
+ const map=texture(512,g=>{
+  g.fillStyle=color;
+  g.fillRect(0,0,512,512);
+  for(let j=0;j<4;j++){
+   const y=j*128;
+   g.fillStyle="#32203640";
+   g.fillRect(0,y,512,17);
+   g.fillStyle="#fff4dd";
+   g.fillRect(0,y+120,512,8);
+   for(let k=0;k<6;k++){
+    const x=6+k*84;
+    const lit=random()<.28;
+    const a=g.createLinearGradient(0,y+20,0,y+105);
+    a.addColorStop(0,lit?"#fff0ab":"#775787");
+    a.addColorStop(.58,lit?"#ffbf6a":"#43557a");
+    a.addColorStop(1,lit?"#c76d56":"#222641");
+    g.fillStyle="#38293e";
+    g.fillRect(x,y+21,77,86);
+    g.fillStyle=a;
+    g.fillRect(x+4,y+26,69,77);
+    g.fillStyle="#ffffff30";
+    g.fillRect(x+6,y+26,13,76);
+    g.fillStyle="#302e47";
+    g.fillRect(x+37,y+25,3,80);
+    if(id%2===0){
+     g.fillRect(x,y+79,77,4);
+     for(let f=0;f<8;f++)g.fillRect(x+f*10,y+80,2,26);
+    }
+    g.fillStyle="#fff0d9";
+    g.fillRect(x-1,y+107,79,5);
+   }
+  }
+ });
+ const m=new T.MeshLambertMaterial({map,transparent:false});
+ m.userData.shadow=true;
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace("#include <uv_vertex>",`
+   float floors=4.;
+   #ifdef USE_INSTANCING
+   floors=max(1.,floor(instanceMatrix[1].y/3.5+.5));
+   #endif
+   vUv=vec2(uv.x,uv.y*floors*.25);
+  `);
+ };
+ return m;
+});
+
+// МАГАЗИНЫ
+
+const shops=[
+ "PALM CAFE","AFTERGLOW","OCEAN HOTEL",
+ "SUNSET","MIRAGE","COAST MOTORS"
+].map((name,i)=>{
+ const map=texture(512,g=>{
+  const a=g.createLinearGradient(0,0,0,512);
+  a.addColorStop(0,"#20213f");
+  a.addColorStop(.55,"#564874");
+  a.addColorStop(1,"#e68676");
+  g.fillStyle=a;
+  g.fillRect(0,0,512,512);
+  for(let j=0;j<10;j++){
+   const h=50+random()*140;
+   g.fillStyle="#332844";
+   g.fillRect(j*52,512-h,49,h);
+   g.fillStyle="#241e3c";
+   g.fillRect(j*52,0,4,512);
+   g.fillStyle="#fff0b5";
+   g.fillRect(j*52+10,180,30,12);
+  }
+  g.fillStyle="#20182f";
+  g.fillRect(0,0,512,140);
+  g.save();
+  g.scale(1,3.8);
+  g.fillStyle=i%2?"#ff82ba":"#72ffed";
+  g.shadowColor=g.fillStyle;
+  g.shadowBlur=14;
+  g.font="bold 29px Arial";
+  g.textAlign="center";
+  g.fillText(name,256,28,470);
+  g.restore();
+  g.fillStyle=i%2?"#ff5590":"#58ffe1";
+  g.fillRect(0,140,512,8);
+ });
+ return new T.MeshLambertMaterial({map});
+});
+
+// ОКЕАН
+
+const water=new T.ShaderMaterial({
+ uniforms:{time:{value:0}},
+ vertexShader:`
+ varying vec3 w;
+ void main(){
+  w=(modelMatrix*vec4(position,1.)).xyz;
+  gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);
+ }`,
+ fragmentShader:`
+ varying vec3 w;
+ uniform float time;
+ void main(){
+  vec3 d=normalize(w-cameraPosition);
+  float sw=sin(w.x*2.+time)+sin(w.z*4.-time*1.6)+sin(w.z*9.+w.x+time);
+  vec3 c=mix(vec3(.04,.51,.59),vec3(1.,.54,.53),exp(-abs(d.y)*17.));
+  float shine=pow(max(0.,dot(d,normalize(vec3(-.04,-.05,-1.)))),46.);
+  c+=vec3(1.,.69,.28)*shine*smoothstep(-1.,1.,sw);
+  gl_FragColor=vec4(c+.037*sw,1.);
+ }`
+});
+const ocean=new T.Mesh(new T.PlaneGeometry(2400,2400),water);
+ocean.rotation.x=-PI/2;
+ocean.position.y=-.35;
+scene.add(ocean);
+
+// КАРТА
+
+const STEP=76,LIMIT=490;
+const walls=[],wallGrid=new Map();
+const ground=box(scene,0xe7bd91,0,-.18,0,1000,.32,1000);
+ground.castShadow=false;
+
+function wall(x,z,w,d,h){
+ const b=new T.Box3(
+  new V(x-w/2,0,z-d/2),
+  new V(x+w/2,h,z+d/2)
+ );
+ walls.push(b);
+ for(let a=floor(b.min.x/STEP);a<=floor(b.max.x/STEP);a++){
+  for(let k=floor(b.min.z/STEP);k<=floor(b.max.z/STEP);k++){
+   const key=a+","+k;
+   if(!wallGrid.has(key))wallGrid.set(key,[]);
+   wallGrid.get(key).push(b);
+  }
+ }
+}
+
+function nearby(x,z){
+ const a=floor(x/STEP),b=floor(z/STEP),list=[];
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const area=wallGrid.get((a+i)+","+(b+j));
+  if(area)list.push(...area);
+ }
+ return list;
+}
+
+function blocked(x,z,r){
+ if(abs(x)>LIMIT-r||abs(z)>LIMIT-r)return true;
+ return nearby(x,z).some(b=>
+  x>b.min.x-r&&x<b.max.x+r&&
+  z>b.min.z-r&&z<b.max.z+r
+ );
+}
+
+// ДОРОГИ И ФОНАРИ
+
+for(let i=-6;i<=6;i++){
+ const x=i*STEP;
+ block(asphalt,x,-.05,0,16,.1,950);
+ block(asphalt,0,-.053,x,950,.1,16);
+ for(let j=-6;j<6;j++){
+  const z=j*STEP+38;
+  for(const s of [-1,1]){
+   block(0xffc859,x+s*.13,.013,z,.08,.018,54);
+   block(0xffc859,z,.013,x+s*.13,54,.018,.08);
+   block(0xeee9dc,x+s*7.4,.015,z,.11,.018,58);
+   block(0xeee9dc,z,.015,x+s*7.4,58,.018,.11);
+   for(let k=-24;k<=24;k+=6){
+    block(0xe9e5d9,x+s*4,.014,z+k,.1,.018,2.4);
+    block(0xe9e5d9,z+k,.014,x+s*4,2.4,.018,.1);
+   }
+   for(let k=-7;k<=7;k++){
+    block(0xeee9dc,x+k,.017,z+s*27,.55,.018,2.1);
+    block(0xeee9dc,z+s*27,.017,x+k,2.1,.018,.55);
+   }
+   const X=x+s*8.6;
+   block(0x38354c,X,3.1,z,.14,6.2,.14);
+   block(0x38354c,X-s,6.2,z,2.1,.12,.15);
+   block(whiteLight,X-s*1.7,6.1,z,.8,.13,.28);
+  }
+ }
+}
+
+// ПАЛЬМЫ
+
+function palm(x,z){
+ const h=5+random()*3;
+ block(0x805047,x,h/2,z,.37,h,.37);
+ for(let i=0;i<9;i++){
+  const a=i*PI*2/9;
+  const length=2.3+random();
+  block(i%2?0x26785d:0x41a47a,
+   x+cos(a)*1.25,h+.25,z+sin(a)*1.25,
+   length,.16,.62,-a,.24);
+  block(0x287a61,x+cos(a)*2.5,h+.16,
+   z+sin(a)*2.5,1.55,.12,.4,-a,-.48);
+ }
+}
+
+// ЗДАНИЯ
+
+for(let gx=-6;gx<6;gx++)for(let gz=-6;gz<6;gz++){
+ const x=gx*STEP+38,z=gz*STEP+38;
+ block(pavement,x,-.04,z,60,.14,60);
+ if((gx*7+gz*3)%11===0){
+  block(0x599568,x,.035,z,50,.04,50);
+  for(let i=0;i<8;i++)palm(x+(random()-.5)*43,z+(random()-.5)*43);
+  continue;
+ }
+ for(const a of [-1,1])for(const b of [-1,1]){
+  const X=x+a*13,Z=z+b*13;
+  const w=17+random()*5,d=17+random()*5;
+  const h=abs(X)<180&&abs(Z)<180
+   ?25+floor(random()*15)*4:10+floor(random()*8)*4;
+  block(choose(facades),X,3.5+(h-3.5)/2,Z,w,h-3.5,d);
+  block(choose(shops),X,1.75,Z,w+.08,3.5,d+.08);
+  block(0x343448,X,3.52,Z,w+.85,.25,d+.85);
+  block(random()>.5?pink:mint,X,3.68,Z,w+.86,.07,d+.86);
+  block(0x645c72,X,h+.22,Z,w+.6,.44,d+.6);
+  block(random()>.5?pink:mint,X,h-.3,Z,w+.2,.14,d+.2);
+  block(0x81778c,X,h+1.15,Z,w*.4,2,d*.4);
+  wall(X,Z,w+.15,d+.15,h+2);
+ }
+ palm(x-27,z);
+ palm(x+27,z);
+}
+
+for(let i=-22;i<=22;i++){
+ palm(474,i*20);
+ palm(-474,i*20);
+}
+
+finishBatches();
+
+// ПЕРСОНАЖИ
+
+function person(x,z,shirt){
+ const o=group(scene,x,.05,z);
+ const body=group(o,0,.92,0);
+ const skin=choose([0xd8a27e,0xb77b5d,0xe3b28b]);
+ box(body,shirt,0,.34,0,.51,.67,.31);
+ box(body,skin,0,.75,0,.18,.18,.18);
+ box(body,skin,0,.95,0,.35,.39,.33);
+ box(body,0x302339,0,1.1,.02,.38,.17,.37);
+ box(body,0x302339,0,.99,.14,.37,.25,.08);
+ const legs=[],arms=[];
+ for(const s of [-1,1]){
+  box(body,0x282337,s*.08,.96,-.17,.045,.032,.018);
+  const leg=group(o,s*.14,.94,0);
+  box(leg,0x29334c,0,-.39,0,.225,.78,.245);
+  box(leg,0xe6e1de,0,-.825,-.055,.24,.15,.37);
+  const arm=group(body,s*.335,.61,0);
+  box(arm,shirt,0,-.14,0,.17,.3,.22);
+  box(arm,skin,0,-.45,0,.14,.36,.17);
+  legs.push(leg);
+  arms.push(arm);
+ }
+ return {o,body,legs,arms,phase:0,blend:0};
+}
+
+function animatePerson(p,speed,dt){
+ p.blend=damp(p.blend,speed>.1?1:0,14,dt);
+ if(speed>.1)p.phase+=dt*(5+speed*1.15);
+ const swing=sin(p.phase)*.53*p.blend;
+ p.legs[0].rotation.x=swing;
+ p.legs[1].rotation.x=-swing;
+ p.arms[0].rotation.x=-swing*.75;
+ p.arms[1].rotation.x=swing*.75;
+ p.body.position.y=.92+abs(sin(p.phase))*.045*p.blend;
+}
+
+const hero=person(3,14,0x16b9ad);
+const pedestrians=[];
+
+for(let i=0;i<52;i++){
+ const x=(floor(random()*11)-5)*STEP+(random()>.5?9.8:-9.8);
+ const z=random()*880-440;
+ const p=person(x,z,choose([
+ 0xe55c78,0x5586de,0xf2bb58,0x815fc5,0x41ae98
+ ]));
+ p.direction=random()>.5?1:-1;
+ p.speed=.8+random()*1.7;
+ pedestrians.push(p);
+}
+
+// НОВЫЕ КУЗОВА АВТОМОБИЛЕЙ
+
+function carShell(parent,material,sections){
+ const vertices=[],indices=[];
+ for(const [z,w,bottom,top] of sections){
+  const points=[
+   [-w*.88,bottom],[-w,bottom+.12],
+   [-w,top-.12],[-w*.85,top],
+   [w*.85,top],[w,top-.12],
+   [w,bottom+.12],[w*.88,bottom]
+  ];
+  for(const [x,y] of points)vertices.push(x,y,z);
+ }
+ for(let i=0;i<sections.length-1;i++){
+  for(let j=0;j<8;j++){
+   const a=i*8+j,b=i*8+(j+1)%8,c=a+8,d=b+8;
+   indices.push(a,c,b,b,c,d);
+  }
+ }
+ const last=(sections.length-1)*8;
+ for(let j=1;j<7;j++){
+  indices.push(0,j,j+1,last,last+j+1,last+j);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,material);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+const tyreGeometry=new T.CylinderGeometry(.405,.405,.29,24);
+const rimGeometry=new T.CylinderGeometry(.255,.255,.305,20);
+const exhaustGeo=new T.CylinderGeometry(.09,.09,.28,12);
+const cars=[];
+
+function vehicle(x,z,type,color,bot=false){
+ const o=group(scene,x,.045,z),body=group(o);
+ const paint=new T.MeshPhongMaterial({
+  color,shininess:85,specular:0x806778,side:T.DoubleSide
+ });
+ const windowMaterial=glass.clone();
+ windowMaterial.side=T.DoubleSide;
+ const dark=0x171923;
+ const length=[4.65,4.4,4.9][type];
+ const nose=-length/2,tail=length/2;
+ const roof=[1.48,1.68,1.98][type];
+ carShell(body,paint,[
+  [nose,.87,.34,.81],
+  [nose+.2,1.01,.31,.94],
+  [-1.4,1.07,.3,1.08],
+  [-.85,1.04,.3,1.13],
+  [.7,1.04,.3,1.14],
+  [1.45,1.07,.31,1.15],
+  [tail-.18,1.01,.35,1.08],
+  [tail,.94,.4,.99]
+ ]);
+ carShell(body,windowMaterial,[
+  [-1.08,.87,1.02,1.2],
+  [-.42,.85,1.05,roof],
+  [.65,.85,1.05,roof],
+  [1.38,.9,1.05,1.23]
+ ]);
+ box(body,paint,0,roof+.015,.13,1.49,.075,1.12);
+ box(body,dark,0,.58,nose-.02,.91,.25,.08);
+ for(let i=0;i<4;i++)box(body,chrome,0,.49+i*.055,nose-.065,.82,.016,.02);
+ box(body,dark,0,.32,nose,1.94,.09,.19);
+ box(body,dark,0,.4,tail,1.88,.17,.15);
+ const wheels=[];
+ for(const s of [-1,1]){
+  box(body,whiteLight,s*.68,.77,nose-.045,.43,.095,.075);
+  box(body,whiteLight,s*.86,.7,nose-.045,.055,.14,.075);
+  for(let i=0;i<3;i++)box(body,redLight,s*(.48+i*.16),.84,tail+.025,.12,.115,.065);
+  box(body,dark,s*.862,(roof+1.09)/2,.23,.075,roof-1.08,.11);
+  box(body,paint,s*1.055,1.18,-.64,.27,.13,.22);
+  box(body,chrome,s*1.06,1.18,-.515,.21,.095,.03);
+  box(body,dark,s*1.04,.35,0,.11,.12,2.5);
+  box(body,chrome,s*1.045,.98,.34,.045,.045,.24);
+  const exhaust=new T.Mesh(exhaustGeo,chrome);
+  exhaust.rotation.x=PI/2;
+  exhaust.position.set(s*.68,.41,tail+.08);
+  body.add(exhaust);
+  for(const a of [-1,1]){
+   const pivot=group(o,s*1.025,.41,a*1.39);
+   const roll=group(pivot);
+   const tyre=new T.Mesh(tyreGeometry,mat(0x181821));
+   tyre.rotation.z=PI/2;
+   tyre.castShadow=true;
+   roll.add(tyre);
+   const rim=new T.Mesh(rimGeometry,chrome);
+   rim.rotation.z=PI/2;
+   roll.add(rim);
+   if(!bot)for(let i=0;i<5;i++){
+    const spoke=box(roll,dark,s*.16,0,0,.025,.047,.43);
+    spoke.rotation.x=i*PI/5;
+   }
+   wheels.push({pivot,roll,front:a<0});
+  }
+ }
+ if(type===0){
+  for(const s of [-1,1])box(body,dark,s*.64,1.21,1.83,.11,.25,.12);
+  box(body,paint,0,1.36,1.83,2.08,.08,.28);
+ }
+ if(type===2)for(const s of [-1,1]){
+  box(body,dark,s*.65,roof+.12,.14,.08,.09,1.35);
+ }
+ const c={
+  o,body,wheels,type,bot,health:100,speed:0,steer:0,
+  damageCooldown:0,maxSpeed:[39,31,26][type],
+  acceleration:[12,10,8][type]
+ };
+ cars.push(c);
+ return c;
+}
+
+const firstCar=vehicle(3,-4,0,0xe42546);
+const carColors=[0xffb630,0x19bca9,0xf0f0f3,0x6046b5,0x4583b2,0xff668a,0x292a38];
+
+for(let i=0;i<16;i++){
+ vehicle(((i%5)-2)*STEP+6,floor(i/5)*STEP-145,i%3,choose(carColors));
+}
+
+for(let i=0;i<22;i++){
+ const direction=i%2?1:-1;
+ const lane=(floor(i/2)%11)-5;
+ const c=vehicle(
+ lane*STEP+direction*3,random()*880-440,
+ i%3,choose(carColors),true);
+ c.direction=direction;
+ c.cruise=7+random()*5;
+ c.o.rotation.y=direction>0?0:PI;
+}
+
+// СОСТОЯНИЕ
+
+let started=false,paused=false,networkOpen=false;
+let currentCar=null,stage=0,money=0,job=0;
+let yaw=0,targetYaw=0,pitch=.27,targetPitch=.27;
+let zoom=7,targetZoom=7,sensitivity=.002,inversion=1;
+let dragging=false,lastX=0,lastY=0,lastLook=-10000;
+let playerYaw=0,elapsed=0;
+
+const keys=new Set();
+const down=k=>keys.has(k)?1:0;
+const focus=()=>currentCar?currentCar.o.position:hero.o.position;
+let messageTimer;
+function notify(text){
+ $("notice").textContent=text;
+ clearTimeout(messageTimer);
+ messageTimer=setTimeout(()=>$("notice").textContent="",2600);
+}
+
+// КАМЕРА
+
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!started||paused||networkOpen||e.button!==2)return;
+ dragging=true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ lastLook=performance.now();
+ try{canvas.setPointerCapture(e.pointerId)}catch(e){}
+});
+
+window.addEventListener("pointermove",e=>{
+ if(!dragging||paused||networkOpen)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ lastX=e.clientX;
+ lastY=e.clientY;
+ targetYaw-=dx*sensitivity*inversion;
+ targetPitch=clamp(targetPitch+dy*sensitivity*.7,.055,1.12);
+ lastLook=performance.now();
+});
+
+function releaseMouse(){
+ dragging=false;
+ lastLook=performance.now();
+}
+
+window.addEventListener("pointerup",releaseMouse);
+window.addEventListener("pointercancel",releaseMouse);
+canvas.addEventListener("lostpointercapture",releaseMouse);
+
+canvas.addEventListener("wheel",e=>{
+ if(!started||paused||networkOpen)return;
+ e.preventDefault();
+ targetZoom=clamp(targetZoom+e.deltaY*.005,3.2,13);
+},{passive:false});
+
+const cameraTarget=new V(),cameraRay=new T.Ray(),rayHit=new V(),direction=new V();
+let collisionDistance=7;
+
+function updateCamera(dt){
+ const p=focus();
+ if(currentCar&&!dragging&&abs(currentCar.speed)>1&&performance.now()-lastLook>1250){
+  targetYaw+=angle(targetYaw,currentCar.o.rotation.y)*(1-Math.exp(-3.2*dt));
+ }
+ yaw+=angle(yaw,targetYaw)*(1-Math.exp(-12*dt));
+ pitch=damp(pitch,targetPitch,11,dt);
+ zoom=damp(zoom,targetZoom,9,dt);
+ cameraTarget.set(p.x,p.y+(currentCar?1.35:1.44),p.z);
+ const distance=zoom+(currentCar?2:0);
+ direction.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+ cameraRay.set(cameraTarget,direction);
+ let allowed=distance;
+ for(const b of nearby(p.x,p.z)){
+  if(cameraRay.intersectBox(b,rayHit)){
+   allowed=min(allowed,max(.3,rayHit.distanceTo(cameraTarget)-.35));
+  }
+ }
+ collisionDistance=allowed<collisionDistance
+  ?allowed:damp(collisionDistance,allowed,7,dt);
+ camera.position.copy(cameraTarget).addScaledVector(direction,collisionDistance);
+ camera.lookAt(cameraTarget);
+ camera.fov=damp(camera.fov,currentCar?65+min(8,abs(currentCar.speed)*.23):65,5,dt);
+ camera.updateProjectionMatrix();
+}
+
+// ХОДЬБА
+
+function updatePlayer(dt){
+ const f=down("KeyW")-down("KeyS");
+ const s=down("KeyD")-down("KeyA");
+ const len=hypot(f,s);
+ const speed=down("ShiftLeft")||down("ShiftRight")?8.2:4.2;
+ const p=hero.o.position,oldX=p.x,oldZ=p.z;
+ if(len>0){
+  const dx=(cos(yaw)*s-sin(yaw)*f)/len;
+  const dz=(-sin(yaw)*s-cos(yaw)*f)/len;
+  const x=p.x+dx*speed*dt,z=p.z+dz*speed*dt;
+  if(!blocked(x,p.z,.48))p.x=x;
+  if(!blocked(p.x,z,.48))p.z=z;
+  playerYaw=atan2(-dx,-dz);
+ }
+ hero.o.rotation.y+=angle(hero.o.rotation.y,playerYaw)*(1-Math.exp(-15*dt));
+ animatePerson(hero,hypot(p.x-oldX,p.z-oldZ)/max(dt,.001),dt);
+}
+
+// МИССИИ
+
+const goal=group(scene);
+const ring=new T.Mesh(new T.TorusGeometry(1.7,.09,8,48),gold);
+ring.rotation.x=PI/2;
+goal.add(ring);
+const arrow=new T.Mesh(new T.ConeGeometry(.38,.7,6),mint);
+arrow.rotation.z=PI;
+arrow.position.y=2.9;
+goal.add(arrow);
+
+function setGoal(x,z,name,text){
+ goal.visible=true;
+ goal.position.set(x,.16,z);
+ $("missionTitle").textContent=name;
+ $("task").textContent=text;
+ ring.material=stage>=2?mint:gold;
+ ring.scale.setScalar(stage>=2?2:1);
+}
+
+function reward(amount){
+ money+=amount;
+ $("money").textContent="$ "+money.toLocaleString("ru-RU");
+ notify("+ $"+amount);
+}
+
+const deliveries=[
+ [152,-76],[152,-228],[-152,-228],[-228,76],
+ [304,152],[456,-152],[0,304],[-304,304]
+];
+
+function nextDelivery(){
+ const d=deliveries[job%deliveries.length];
+ setGoal(d[0],d[1],"ДОСТАВКА №"+(job+1),
+ "Доставь посылку в отмеченный район города.");
+}
+
+function updateMissions(){
+ const p=focus(),d=hypot(p.x-goal.position.x,p.z-goal.position.z);
+ $("distance").textContent=Math.round(d)+" м";
+ if(stage===0&&d<2.1){
+  stage=1;
+  setGoal(3,-4,"02 / ТВОЙ АВТОМОБИЛЬ",
+   "Подойди к красному купе и нажми E.");
+  reward(100);
+ }else if(stage===2&&currentCar&&d<4.2){
+  stage=3;
+  reward(500);
+  setGoal(76,-76,"04 / ЗНАКОМСТВО С ГОРОДОМ",
+  "Поверни на перекрёстке и доберись до следующей точки.");
+ }else if(stage===3&&currentCar&&d<5){
+  stage=4;
+  reward(1000);
+  nextDelivery();
+  notify("ОБУЧЕНИЕ ЗАВЕРШЕНО");
+ }else if(stage===4&&currentCar&&d<5){
+  reward(400+job*50);
+  job++;
+  nextDelivery();
+ }
+}
+setGoal(3,6,"01 / ПЕРВЫЕ ШАГИ","Дойди до жёлтой отметки. Используй WASD.");
+
+// ПОСАДКА
+
+function nearestCar(){
+ let nearest=null,distance=3.8;
+ for(const c of cars){
+  if(c.bot)continue;
+  const d=c.o.position.distanceTo(hero.o.position);
+  if(d<distance){distance=d;nearest=c}
+ }
+ return nearest;
+}
+
+function useCar(){
+ if(currentCar){
+  if(abs(currentCar.speed)>1){notify("Сначала остановись");return}
+  const c=currentCar,a=c.o.rotation.y;
+  let exit=null;
+  for(const s of [-1,1]){
+   const x=c.o.position.x+cos(a)*2.15*s;
+   const z=c.o.position.z-sin(a)*2.15*s;
+   if(!blocked(x,z,.5)){exit=new V(x,.05,z);break}
+  }
+  if(!exit){notify("Нет места для выхода");return}
+  hero.o.position.copy(exit);
+  hero.o.visible=true;
+  playerYaw=a;
+  c.speed=0;
+  currentCar=null;
+  return;
+ }
+ const c=nearestCar();
+ if(!c)return;
+ if(stage===0){notify("Сначала дойди до отметки");return}
+ if(stage===1&&c!==firstCar){notify("Найди красную машину");return}
+ currentCar=c;
+ c.speed=0;
+ c.steer=0;
+ hero.o.visible=false;
+ targetYaw=c.o.rotation.y;
+ if(stage===1){
+  stage=2;
+  setGoal(3,-55,"03 / ПЕРВАЯ ПОЕЗДКА","Доедь до зелёной отметки.");
+  notify("Автомобиль получен");
+ }
+}
+
+// ОБЛОМКИ И ФИЗИКА
+
+const fragments=[],breakables=[];
+
+function debris(p,color,power){
+ for(let i=0;i<9;i++){
+  if(fragments.length>=65)scene.remove(fragments.shift().mesh);
+  const size=.07+random()*.23;
+  const mesh=new T.Mesh(cube,mat(color));
+  mesh.scale.set(size,size*(.5+random()),size*(.7+random()));
+  mesh.position.copy(p);
+  mesh.position.y+=random()*.7;
+  scene.add(mesh);
+  fragments.push({
+   mesh,size,life:2+random()*2,
+   velocity:new V((random()-.5)*power,1.8+random()*power*.7,(random()-.5)*power),
+   spin:new V(random()*9,random()*9,random()*9)
+  });
+ }
+}
+
+function updateDebris(dt){
+ for(let i=fragments.length-1;i>=0;i--){
+  const f=fragments[i];
+  f.life-=dt;
+  f.velocity.y-=17*dt;
+  f.mesh.position.addScaledVector(f.velocity,dt);
+  f.mesh.rotation.x+=f.spin.x*dt;
+  f.mesh.rotation.y+=f.spin.y*dt;
+  f.mesh.rotation.z+=f.spin.z*dt;
+  if(f.mesh.position.y<f.size*.5){
+   f.mesh.position.y=f.size*.5;
+   f.velocity.y=abs(f.velocity.y)*.36;
+   f.velocity.x*=.78;
+   f.velocity.z*=.78;
+   f.spin.multiplyScalar(.72);
+  }
+  if(f.life<.45)f.mesh.scale.multiplyScalar(Math.exp(-7*dt));
+  if(f.life<=0){scene.remove(f.mesh);fragments.splice(i,1)}
+ }
+}
+
+function crate(x,z){
+ const o=group(scene,x,.05,z);
+ const color=choose([0xae7849,0xb78655,0x547b89]);
+ box(o,color,0,.55,0,1.1,1.1,1.1);
+ for(const s of [-1,1])box(o,0x684933,s*.4,.55,0,.095,1.13,1.13);
+ breakables.push({o,color,cooldown:0});
+}
+for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++)crate(i*STEP+6.6,j*STEP+26);
+crate(6,-30);
+crate(6,-33);
+
+// ГОРОДСКИЕ ПАТРУЛИ
+
+let wantedLevel=0,wantedTimer=0,arrestTimer=0;
+
+function wanted(amount){
+ wantedLevel=clamp(wantedLevel+amount,0,5);
+ wantedTimer=24+wantedLevel*7;
+ $("wanted").textContent="★".repeat(wantedLevel)+"☆".repeat(5-wantedLevel);
+}
+
+function clearWanted(){
+ wantedLevel=0;
+ wantedTimer=0;
+ arrestTimer=0;
+ $("wanted").textContent="";
+}
+
+function updateObjects(dt){
+ const p=focus();
+ for(const q of breakables){
+  if(q.cooldown>0){
+   q.cooldown=max(0,q.cooldown-dt);
+   continue;
+  }
+  const d=q.o.position.distanceTo(p);
+  q.o.visible=d<100;
+  if(currentCar&&d<2&&abs(currentCar.speed)>3){
+   q.cooldown=35;
+   q.o.visible=false;
+   debris(q.o.position,q.color,6);
+   currentCar.speed*=.82;
+   currentCar.health=max(0,currentCar.health-3);
+   if(stage>=4)wanted(1);
+  }
+ }
+}
+
+// ФИЗИКА АВТОМОБИЛЯ
+
+function rotateWheels(c,dt){
+ for(const w of c.wheels){
+  if(w.front)w.pivot.rotation.y=c.steer*.46;
+  w.roll.rotation.x-=c.speed*dt/.405;
+ }
+}
+
+function updateCar(dt){
+ const c=currentCar;
+ c.damageCooldown=max(0,c.damageCooldown-dt);
+ if(c.health<=0){
+  c.speed=damp(c.speed,0,9,dt);
+  rotateWheels(c,dt);
+  return;
+ }
+ const gas=down("KeyW")-down("KeyS");
+ const steer=down("KeyA")-down("KeyD");
+ const brake=down("Space");
+ const oldSpeed=c.speed;
+ const target=brake?0:gas>0?c.maxSpeed:gas<0?-9:0;
+ const acceleration=brake?31:gas*c.speed<0?22:gas?c.acceleration:4;
+ c.speed+=clamp(target-c.speed,-acceleration*dt,acceleration*dt);
+ if(abs(c.speed)<.025)c.speed=0;
+ c.steer=damp(c.steer,steer,steer?9:13,dt);
+ const steeringAngle=c.steer*.52/(1+abs(c.speed)*.085);
+ const turnRate=c.speed*Math.tan(steeringAngle)/2.78;
+ const nextYaw=c.o.rotation.y+turnRate*dt;
+ const p=c.o.position;
+ const x=p.x-sin(nextYaw)*c.speed*dt;
+ const z=p.z-cos(nextYaw)*c.speed*dt;
+
+ const personNearby=pedestrians.some(n=>
+  hypot(n.o.position.x-x,n.o.position.z-z)<1.65
+ );
+
+ if(!blocked(x,z,2.45)&&!personNearby){
+  p.x=x;
+  p.z=z;
+  c.o.rotation.y=nextYaw;
+ }else if(personNearby){
+  c.speed=0;
+ }else{
+  if(abs(c.speed)>7&&c.damageCooldown<=0){
+   c.damageCooldown=.6;
+   c.health=max(0,c.health-min(35,abs(c.speed)*1.15));
+   const hit=p.clone();
+   hit.x-=sin(nextYaw)*1.8;
+   hit.z-=cos(nextYaw)*1.8;
+   hit.y=.65;
+   debris(hit,0x4c5265,5);
+   if(c.health<=0)notify("Машина повреждена • R — ремонт");
+  }
+  c.speed*=-.18;
+  if(abs(c.speed)<.6)c.speed=0;
+ }
+ c.body.rotation.z=damp(c.body.rotation.z,-c.steer*min(1,abs(c.speed)/12)*.045,7,dt);
+ c.body.rotation.x=damp(c.body.rotation.x,clamp((c.speed-oldSpeed)*.09,-.04,.04),6,dt);
+ rotateWheels(c,dt);
+}
+
+// ТРАФИК
+
+function updateCity(dt){
+ const p=focus();
+ for(const c of cars){
+  if(c===currentCar){c.o.visible=true;continue}
+  c.o.visible=c.o.position.distanceToSquared(p)<150*150;
+  if(!c.bot)continue;
+  const dx=c.o.position.x-p.x,dz=c.o.position.z-p.z;
+  const stop=abs(dx)<2.6&&abs(dz)<8&&dz*c.direction>0;
+  c.speed=damp(c.speed,stop?0:c.cruise,4,dt);
+  c.o.position.z-=c.direction*c.speed*dt;
+  if(c.o.position.z>470)c.o.position.z=-470;
+  if(c.o.position.z< -470)c.o.position.z=470;
+  if(c.o.visible)rotateWheels(c,dt);
+ }
+ for(const npc of pedestrians){
+  const pos=npc.o.position,d=pos.distanceTo(p);
+  npc.o.visible=d<95;
+  const speed=currentCar&&d<9?3.4:npc.speed;
+  pos.z+=npc.direction*speed*dt;
+  if(pos.z>465)pos.z=-465;
+  if(pos.z< -465)pos.z=465;
+  if(npc.o.visible){
+   npc.o.rotation.y=npc.direction>0?PI:0;
+   animatePerson(npc,speed,dt);
+  }
+ }
+}
+
+// ПОЛИЦИЯ
+
+const police=[],policeRed=glow(0xff193d),policeBlue=glow(0x168aff);
+
+for(let i=0;i<5;i++){
+ const c=vehicle(0,0,1,0xe9eaf0,true);
+ cars.pop();
+ box(c.body,0x17284b,0,.94,0,2.12,.19,3.6);
+ const red=box(c.body,policeRed,-.36,1.84,.12,.63,.13,.28);
+ const blue=box(c.body,policeBlue,.36,1.84,.12,.63,.13,.28);
+ c.o.visible=false;
+ police.push({c,red,blue,active:false,stuck:0});
+}
+
+function spawnPolice(u,i){
+ const p=focus(),a=(i+1)*1.7;
+ const x=clamp(Math.round((p.x+sin(a)*75)/STEP)*STEP,-456,456);
+ const z=clamp(Math.round((p.z+cos(a)*75)/STEP)*STEP,-456,456);
+ u.c.o.position.set(x,.045,z);
+ u.c.speed=0;
+ u.c.o.visible=true;
+ u.active=true;
+ u.stuck=0;
+}
+
+function updatePolice(dt){
+ if(!wantedLevel){
+  for(const u of police){u.active=false;u.c.o.visible=false}
+  return;
+ }
+ wantedTimer-=dt;
+ const p=focus();
+ let closest=Infinity;
+ for(let i=0;i<police.length;i++){
+  const u=police[i];
+  if(i>=wantedLevel){u.active=false;u.c.o.visible=false;continue}
+  if(!u.active)spawnPolice(u,i);
+  const c=u.c,pos=c.o.position,d=pos.distanceTo(p);
+  if(d>200){spawnPolice(u,i);continue}
+  closest=min(closest,d);
+  u.red.visible=sin(elapsed*15+i)>0;
+  u.blue.visible=!u.red.visible;
+  const rx=Math.round(pos.x/STEP)*STEP;
+  const rz=Math.round(pos.z/STEP)*STEP;
+  let tx=p.x,tz=p.z;
+  if(d>14){
+   if(abs(pos.x-rx)<5&&abs(pos.z-rz)<5){
+    if(abs(p.x-pos.x)>abs(p.z-pos.z))tz=rz;
+    else tx=rx;
+   }else if(abs(pos.x-rx)<abs(pos.z-rz))tx=rx;
+   else tz=rz;
+  }
+  const desired=atan2(-(tx-pos.x),-(tz-pos.z));
+  const turn=angle(c.o.rotation.y,desired);
+  c.o.rotation.y+=clamp(turn,-2.7*dt,2.7*dt);
+  c.steer=clamp(turn,-1,1);
+  const speed=d<3.6?0:abs(turn)>1?5:12+wantedLevel*2.7;
+  c.speed=damp(c.speed,speed,3,dt);
+  const x=pos.x-sin(c.o.rotation.y)*c.speed*dt;
+  const z=pos.z-cos(c.o.rotation.y)*c.speed*dt;
+  if(!blocked(x,z,2)){
+   pos.x=x;
+   pos.z=z;
+   u.stuck=0;
+  }else{
+   u.stuck+=dt;
+   c.speed=0;
+   if(u.stuck>4)spawnPolice(u,i);
+  }
+  rotateWheels(c,dt);
+ }
+ if(closest<5&&(!currentCar||abs(currentCar.speed)<1)){
+  arrestTimer+=dt;
+  if(arrestTimer>3){
+   clearWanted();
+   money=max(0,money-200);
+   $("money").textContent="$ "+money;
+   notify("Штраф • $200");
+  }
+ }else arrestTimer=0;
+ if(wantedTimer<=0&&closest>35){
+  clearWanted();
+  notify("Розыск завершён");
+ }
+}
+
+// МУЛЬТИПЛЕЕР
+
+let peer=null,connection=null,peerPromise=null,networkTimer=0;
+const remotePlayer=person(0,0,0xff5588);
+remotePlayer.o.visible=false;
+const remoteCar=vehicle(0,0,0,0x318cff);
+cars.pop();
+remoteCar.o.visible=false;
+
+const remote={
+ x:0,z:0,yaw:0,speed:0,driving:false,received:false
+};
+
+function status(text){$("netStatus").textContent=text}
+
+function attach(conn){
+ if(connection&&connection.open){conn.close();return}
+ connection=conn;
+ conn.on("open",()=>{
+  status("Друг подключён!");
+  notify("Игрок присоединился");
+  closeOnline();
+ });
+ conn.on("data",data=>{
+  if(connection!==conn)return;
+  if(!data||data.kind!=="position"||
+  !Number.isFinite(data.x)||!Number.isFinite(data.z)||
+  !Number.isFinite(data.yaw)||!Number.isFinite(data.speed))return;
+  remote.x=clamp(data.x,-490,490);
+  remote.z=clamp(data.z,-490,490);
+  remote.yaw=atan2(sin(data.yaw),cos(data.yaw));
+  remote.speed=clamp(data.speed,-45,45);
+  remote.driving=data.driving===true;
+  remote.received=true;
+ });
+ function disconnected(){
+  if(connection!==conn)return;
+  connection=null;
+  remote.received=false;
+  remotePlayer.o.visible=false;
+  remoteCar.o.visible=false;
+  status("Соединение закрыто");
+  notify("Друг отключился");
+ }
+ conn.on("close",disconnected);
+ conn.on("error",disconnected);
+}
+
+function startPeer(){
+ if(peer&&peer.open)return Promise.resolve(peer);
+ if(peerPromise)return peerPromise;
+ peerPromise=new Promise((resolve,reject)=>{
+  function init(){
+   const instance=new Peer();
+   peer=instance;
+   instance.on("open",id=>{
+    $("myID").value=id;
+    status("Комната готова");
+    resolve(instance);
+   });
+   instance.on("connection",attach);
+   instance.on("error",e=>{
+    status("Ошибка сети: "+e.type);
+    peerPromise=null;
+    reject(e);
+   });
+   instance.on("close",()=>{
+    peerPromise=null;
+    peer=null;
+   });
+  }
+  if(window.Peer)init();
+  else{
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+   script.onload=init;
+   script.onerror=()=>{
+    peerPromise=null;
+    reject(new Error("PeerJS unavailable"));
+   };
+   document.head.appendChild(script);
+  }
+ });
+ return peerPromise;
+}
+
+function openOnline(){
+ networkOpen=true;
+ keys.clear();
+ dragging=false;
+ $("online").style.display="flex";
+}
+function closeOnline(){
+ networkOpen=false;
+ $("online").style.display="none";
+ keys.clear();
+}
+
+$("host").onclick=async()=>{
+ status("Создание комнаты...");
+ try{
+  await startPeer();
+  status("Отправь код комнаты другу");
+ }catch(e){status("Не удалось создать комнату")}
+};
+
+$("join").onclick=async()=>{
+ const id=$("friendID").value.trim();
+ if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){
+  status("Проверь код комнаты");
+  return;
+ }
+ try{
+  const instance=await startPeer();
+  if(id===instance.id){status("Это твой собственный код");return}
+  status("Подключение...");
+  attach(instance.connect(id,{reliable:true}));
+ }catch(e){status("Ошибка подключения")}
+};
+
+$("closeOnline").onclick=closeOnline;
+$("myID").onclick=()=>$("myID").select();
+
+function updateNetwork(dt){
+ if(!connection||!connection.open)return;
+ networkTimer+=dt;
+ if(networkTimer>=.05){
+  networkTimer=0;
+  const p=focus();
+  connection.send({
+   kind:"position",x:p.x,z:p.z,
+   yaw:currentCar?currentCar.o.rotation.y:hero.o.rotation.y,
+   speed:currentCar?currentCar.speed:hero.blend*4,
+   driving:!!currentCar
+  });
+ }
+ if(!remote.received)return;
+ remotePlayer.o.visible=!remote.driving;
+ remoteCar.o.visible=remote.driving;
+ const o=remote.driving?remoteCar.o:remotePlayer.o;
+ const d=hypot(o.position.x-remote.x,o.position.z-remote.z);
+ if(d>15){
+  o.position.x=remote.x;
+  o.position.z=remote.z;
+ }else{
+  o.position.x=damp(o.position.x,remote.x,15,dt);
+  o.position.z=damp(o.position.z,remote.z,15,dt);
+ }
+ o.rotation.y+=angle(o.rotation.y,remote.yaw)*(1-Math.exp(-16*dt));
+ if(remote.driving){
+  remoteCar.speed=remote.speed;
+  rotateWheels(remoteCar,dt);
+ }else animatePerson(remotePlayer,abs(remote.speed),dt);
+}
+
+// МИНИ-КАРТА
+
+const ctx=$("radar").getContext("2d");
+
+function minimap(){
+ const p=focus(),scale=.85;
+ const mx=x=>110+(x-p.x)*scale;
+ const mz=z=>110+(z-p.z)*scale;
+ ctx.fillStyle="#20243b";
+ ctx.fillRect(0,0,220,220);
+ ctx.fillStyle="#444966";
+ for(let i=-6;i<=6;i++){
+  ctx.fillRect(mx(i*STEP)-7,0,14,220);
+  ctx.fillRect(0,mz(i*STEP)-7,220,14);
+ }
+ ctx.fillStyle="#31364e";
+ for(const b of nearby(p.x,p.z)){
+  ctx.fillRect(mx(b.min.x),mz(b.min.z),
+  (b.max.x-b.min.x)*scale,(b.max.z-b.min.z)*scale);
+ }
+ function dot(x,z,color,r){
+  const dx=mx(x)-110,dz=mz(z)-110;
+  const k=min(1,98/max(.01,hypot(dx,dz)));
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(110+dx*k,110+dz*k,r,0,PI*2);
+  ctx.fill();
+ }
+ for(const c of cars){
+  if(c!==currentCar&&c.o.position.distanceTo(p)<110){
+   dot(c.o.position.x,c.o.position.z,c.bot?"#aaacc1":"#78bbff",2.5);
+  }
+ }
+ for(const u of police){
+  if(u.active)dot(u.c.o.position.x,u.c.o.position.z,sin(elapsed*15)>0?"#ff4141":"#439bff",4);
+ }
+ if(remote.received)dot(remote.x,remote.z,"#53ff83",6);
+ dot(goal.position.x,goal.position.z,"#ffda53",6);
+ ctx.save();
+ ctx.translate(110,110);
+ ctx.rotate(-(currentCar?currentCar.o.rotation.y:yaw));
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.moveTo(0,-10);
+ ctx.lineTo(-7,7);
+ ctx.lineTo(0,4);
+ ctx.lineTo(7,7);
+ ctx.closePath();
+ ctx.fill();
+ ctx.restore();
+ ctx.fillStyle="#fff";
+ ctx.font="bold 14px Arial";
+ ctx.fillText("N",105,19);
+}
+
+// ИНТЕРФЕЙС
+
+function updateHUD(){
+ const p=focus();
+ let district="Неоновый центр";
+ if(abs(p.x)>430)district="Побережье";
+ else if(p.z< -230)district="Северный район";
+ else if(p.z>230)district="Южная лагуна";
+ else if(p.x< -200)district="Пальмовый пригород";
+ $("district").textContent=district;
+ $("speed").style.display=currentCar?"block":"none";
+ if(currentCar){
+  $("km").textContent=Math.round(abs(currentCar.speed)*3.6);
+  $("health").style.width=currentCar.health+"%";
+  $("health").style.background=
+   currentCar.health>60?"#55ffb0":currentCar.health>30?"#ffca4d":"#ff4545";
+  $("hint").textContent="WASD — вождение · R — ремонт · E — выйти · M — онлайн";
+ }else if(nearestCar()){
+  $("hint").textContent="E — сесть в автомобиль";
+ }else{
+  $("hint").textContent="WASD — движение · Shift — бег · ПКМ — камера · M — онлайн · Esc — меню";
+ }
+}
+
+// НАСТРОЙКИ
+
+let quality=1,view=320;
+
+function graphics(){
+ quality=Number($("quality").value);
+ view=Number($("view").value);
+ sensitivity=Number($("sensitivity").value)*.0005;
+ inversion=$("invert").checked?-1:1;
+ renderer.setPixelRatio(min(devicePixelRatio||1,[.72,1,1.45][quality]));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=quality>0&&$("shadows").checked;
+ const resolution=quality===2?2048:1024;
+ if(sun.shadow.mapSize.x!==resolution){
+  sun.shadow.mapSize.set(resolution,resolution);
+  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ }
+ scene.fog.near=view*.24;
+ scene.fog.far=view;
+ renderer.shadowMap.needsUpdate=true;
+}
+
+function openSettings(){
+ paused=true;
+ dragging=false;
+ keys.clear();
+ $("settings").style.display="flex";
+}
+function closeSettings(){
+ graphics();
+ paused=false;
+ $("settings").style.display="none";
+ previous=performance.now();
+}
+
+function begin(){
+ started=true;
+ paused=false;
+ $("start").style.display="none";
+ $("hud").style.display="block";
+ yaw=targetYaw=0;
+ pitch=targetPitch=.27;
+ notify("ДОБРО ПОЖАЛОВАТЬ В PALM COAST");
+}
+
+$("play").onclick=begin;
+$("onlineButton").onclick=()=>{begin();openOnline()};
+$("settingsButton").onclick=openSettings;
+$("apply").onclick=closeSettings;
+
+// УПРАВЛЕНИЕ
+
+window.addEventListener("keydown",e=>{
+ if(networkOpen){
+  if(e.code==="Escape")closeOnline();
+  return;
+ }
+ if(e.code==="Escape"&&!e.repeat){
+  if(paused)closeSettings();
+  else if(started)openSettings();
+  return;
+ }
+ if(!started||paused)return;
+ if(e.code==="Space")e.preventDefault();
+ keys.add(e.code);
+ if(e.repeat)return;
+ if(e.code==="KeyE")useCar();
+ if(e.code==="KeyM")openOnline();
+ if(e.code==="KeyR"&&currentCar){
+  if(abs(currentCar.speed)>1)notify("Сначала остановись");
+  else{
+   currentCar.health=100;
+   currentCar.speed=0;
+   notify("Автомобиль восстановлен");
+  }
+ }
+ if(e.code==="KeyC"){
+  targetYaw=currentCar?currentCar.o.rotation.y:playerYaw;
+  targetPitch=.27;
+  targetZoom=7;
+ }
+ if(e.code==="KeyI"){
+  inversion*=-1;
+  $("invert").checked=inversion<0;
+  notify(inversion<0?"Инверсия включена":"Инверсия выключена");
+ }
+});
+
+window.addEventListener("keyup",e=>keys.delete(e.code));
+window.addEventListener("blur",()=>{keys.clear();dragging=false});
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+// ИГРОВОЙ ЦИКЛ
+
+let previous=performance.now();
+let uiTime=0,fpsTime=0,frames=0,shadowTime=0;
+
+graphics();
+renderer.shadowMap.autoUpdate=false;
+renderer.shadowMap.needsUpdate=true;
+
+function frame(now){
+ const real=max(0,(now-previous)/1000);
+ previous=now;
+ const dt=min(real,.05);
+ if(!paused){
+  elapsed+=dt;
+  water.uniforms.time.value=elapsed;
+  arrow.position.y=2.8+sin(elapsed*3)*.25;
+  ring.rotation.z+=dt*.4;
+  if(started){
+   if(!networkOpen){
+    if(currentCar)updateCar(dt);
+    else updatePlayer(dt);
+   }
+   updateCity(dt);
+   updatePolice(dt);
+   updateObjects(dt);
+   updateDebris(dt);
+   updateCamera(dt);
+   uiTime+=dt;
+   if(uiTime>.1){
+    uiTime=0;
+    updateMissions();
+    updateHUD();
+    minimap();
+   }
+  }else{
+   camera.position.set(7+sin(elapsed*.15)*4,2.5+sin(elapsed*.25)*.35,5);
+   camera.lookAt(firstCar.o.position.x,1,firstCar.o.position.z);
+   updateCity(dt);
+  }
+  sky.position.copy(camera.position);
+  shadowTime+=dt;
+  if(shadowTime>(quality===2?.03:.075)){
+   shadowTime=0;
+   const p=focus(),x=Math.round(p.x),z=Math.round(p.z);
+   sun.target.position.set(x,0,z);
+   sun.position.set(x-35,58,z-70);
+   renderer.shadowMap.needsUpdate=true;
+  }
+ }
+ if(started)updateNetwork(dt);
+ frames++;
+ fpsTime+=real;
+ if(fpsTime>=.6){
+  $("fps").textContent=Math.round(frames/fpsTime)+" FPS · BETA 7.0 R";
+  frames=fpsTime=0;
+ }
+ renderer.render(scene,camera);
+ requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
