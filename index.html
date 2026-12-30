@@ -3511,6 +3511,978 @@ requestAnimationFrame(frame);
 
 })();
 </script>
+<script>
+(() => {
+const T = window.THREE;
+if (!T || window.palmFX) return;
+window.palmFX = true;
 
+const proto = T.Scene.prototype;
+const old = proto.onBeforeRender;
+
+proto.onBeforeRender = function(r, world, cam) {
+    old.apply(this, arguments);
+
+    if (!cam.isPerspectiveCamera) return;
+    if (!world.children.some(o => o.isDirectionalLight)) return;
+
+    proto.onBeforeRender = old;
+
+    try {
+        install(r, world, cam);
+    } catch (e) {
+        console.error("Palm Coast Graphics:", e);
+    }
+};
+
+function install(r, scene, cam) {
+
+const {min,max,abs,cos,sin,PI} = Math;
+
+// PALM COAST AFTERGLOW
+// GRAPHICS UPDATE 6.1
+
+const sun = scene.children.find(o => o.isDirectionalLight);
+const lamp = scene.children.find(o => o.isHemisphereLight);
+const srgb = r.outputEncoding === T.sRGBEncoding;
+
+if (lamp) {
+    lamp.color.set(0xffe6ff);
+    lamp.groundColor.set(0x916fa7);
+    lamp.intensity = srgb ? 1.55 : .93;
+}
+
+sun.color.set(0xffc68c);
+sun.intensity = srgb ? 1.9 : 1;
+
+// НЕБО И ЗАКАТ
+
+const sky = new T.Mesh(
+    new T.SphereGeometry(1,48,28),
+    new T.ShaderMaterial({
+        side: T.BackSide,
+        depthWrite: false,
+
+        vertexShader: `
+            varying vec3 dir;
+
+            void main() {
+                dir = position;
+                gl_Position =
+                    projectionMatrix *
+                    modelViewMatrix *
+                    vec4(position,1.);
+            }
+        `,
+
+        fragmentShader: `
+            varying vec3 dir;
+
+            void main() {
+                vec3 d = normalize(dir);
+                float h = max(d.y,0.);
+
+                vec3 col = mix(
+                    vec3(1.,.72,.56),
+                    vec3(.99,.38,.54),
+                    smoothstep(.0,.24,h)
+                );
+
+                col = mix(
+                    col,
+                    vec3(.16,.16,.46),
+                    smoothstep(.18,.75,h)
+                );
+
+                float a = length(
+                    d-normalize(vec3(-.04,.138,-1.))
+                );
+
+                col += vec3(.38,.21,.03)*exp(-a*6.);
+
+                col = mix(
+                    col,
+                    vec3(1.,.94,.64),
+                    1.-smoothstep(.075,.077,a)
+                );
+
+                gl_FragColor = vec4(col,1.);
+            }
+        `
+    })
+);
+
+sky.renderOrder = -100;
+scene.add(sky);
+
+// ГЕНЕРАТОР ТЕКСТУР
+
+let seed = 618;
+
+function rnd() {
+    seed = (
+        Math.imul(seed,1664525)+1013904223
+    ) >>> 0;
+
+    return seed / 4294967296;
+}
+
+function tile(n, paint) {
+    const c = document.createElement("canvas");
+
+    c.width = c.height = n;
+
+    paint(c.getContext("2d"));
+
+    const t = new T.CanvasTexture(c);
+
+    if (srgb) t.encoding = T.sRGBEncoding;
+
+    t.wrapS = T.RepeatWrapping;
+    t.wrapT = T.RepeatWrapping;
+
+    t.anisotropy = min(
+        4,
+        r.capabilities.getMaxAnisotropy()
+    );
+
+    return t;
+}
+
+// АСФАЛЬТ
+
+const road = tile(512, g => {
+
+    g.fillStyle = "#49445a";
+    g.fillRect(0,0,512,512);
+
+    for (let i=0; i<58000; i++) {
+        g.fillStyle = rnd()>.5
+            ? "#fff1"
+            : "#0002";
+
+        g.fillRect(
+            rnd()*512,
+            rnd()*512,
+            1+rnd()*2,
+            1.6
+        );
+    }
+
+    // Следы шин
+
+    for (const x of [115,190,322,397]) {
+        const gr = g.createLinearGradient(
+            x-28,0,x+28,0
+        );
+
+        gr.addColorStop(0,"#0000");
+        gr.addColorStop(.5,"#16152b40");
+        gr.addColorStop(1,"#0000");
+
+        g.fillStyle = gr;
+        g.fillRect(x-28,0,56,512);
+    }
+
+    // Разметка дороги
+
+    for (const x of [16,492]) {
+        g.fillStyle = "#ede1d3";
+        g.fillRect(x,0,4,512);
+    }
+
+    g.fillStyle = "#ffbd50";
+
+    for (const x of [249,260]) {
+        g.fillRect(x,0,3,512);
+    }
+
+    for (const x of [89,420]) {
+        for (let i=0; i<512; i+=128) {
+            g.fillStyle = "#efe1cc";
+            g.fillRect(x,i,4,61);
+        }
+    }
+});
+
+// ТРОТУАРЫ
+
+const pavement = tile(512, g => {
+
+    g.fillStyle = "#82788b";
+    g.fillRect(0,0,512,512);
+
+    for (let i=0; i<32; i++) {
+        for (let j=0; j<32; j++) {
+
+            g.fillStyle = [
+                "#cfc0bd",
+                "#cebab8",
+                "#c2b5b4"
+            ][Math.floor(rnd()*3)];
+
+            g.fillRect(i*16,j*16,15,15);
+        }
+    }
+});
+
+// НОВАЯ АРХИТЕКТУРА
+
+const shops = [
+    "SOL HOTEL",
+    "AFTERGLOW",
+    "PALM CAFE",
+    "OCEAN CLUB"
+];
+
+const fronts = shops.map((name,i) => {
+
+    const map = tile(512,g => {
+
+        g.fillStyle = [
+            "#f1bea6",
+            "#a8d7ce",
+            "#f3d9b8",
+            "#afaed4"
+        ][i];
+
+        g.fillRect(0,0,512,512);
+
+        for (let j=0; j<4; j++) {
+
+            const y = j*128;
+
+            g.fillStyle = "#32203640";
+            g.fillRect(0,y,512,17);
+
+            g.fillStyle = "#fff4dd";
+            g.fillRect(0,y+120,512,8);
+
+            for (let k=0; k<6; k++) {
+
+                const x = 6+k*84;
+
+                const grad = g.createLinearGradient(
+                    0,y+20,0,y+105
+                );
+
+                const lit = rnd()<.28;
+
+                grad.addColorStop(
+                    0,
+                    lit ? "#fff0ab" : "#775787"
+                );
+
+                grad.addColorStop(
+                    .58,
+                    lit ? "#ffbf6a" : "#43557a"
+                );
+
+                grad.addColorStop(
+                    1,
+                    lit ? "#c76d56" : "#222641"
+                );
+
+                // Рамы окон
+
+                g.fillStyle = "#38293e";
+                g.fillRect(x,y+21,77,86);
+
+                // Оконные отражения
+
+                g.fillStyle = grad;
+                g.fillRect(x+4,y+26,69,77);
+
+                g.fillStyle = "#ffffff30";
+                g.fillRect(x+6,y+26,13,76);
+
+                g.fillStyle = "#302e47";
+                g.fillRect(x+37,y+25,3,80);
+
+                // Балконы
+
+                if (i%2===0) {
+
+                    g.fillRect(x,y+79,77,4);
+
+                    for (let f=0; f<8; f++) {
+                        g.fillRect(
+                            x+f*10,
+                            y+80,
+                            2,
+                            26
+                        );
+                    }
+                }
+
+                g.fillStyle = "#fff0d9";
+                g.fillRect(x-1,y+107,79,5);
+            }
+        }
+    });
+
+    // Витрины и неоновые вывески
+
+    const shop = tile(512,g => {
+
+        g.scale(1,4);
+
+        const a = g.createLinearGradient(
+            0,0,0,128
+        );
+
+        a.addColorStop(0,"#20213f");
+        a.addColorStop(.58,"#564874");
+        a.addColorStop(1,"#e68676");
+
+        g.fillStyle = a;
+        g.fillRect(0,0,512,128);
+
+        for (let j=0; j<10; j++) {
+
+            const h = 12+rnd()*40;
+
+            g.fillStyle = "#332844";
+            g.fillRect(j*52,128-h,49,h);
+
+            g.fillStyle = "#241e3c";
+            g.fillRect(j*52,0,4,128);
+
+            g.fillStyle = "#ffefb5";
+            g.fillRect(j*52+10,47,33,3);
+        }
+
+        g.fillStyle = "#271933";
+        g.fillRect(0,0,512,36);
+        g.fillRect(0,120,512,8);
+
+        g.fillStyle = i%2
+            ? "#ff82ba"
+            : "#72ffed";
+
+        g.shadowColor = g.fillStyle;
+        g.shadowBlur = 14;
+
+        g.font = "bold 27px Arial";
+        g.textAlign = "center";
+
+        g.fillText(name,256,28);
+        g.fillRect(0,35,512,2);
+    });
+
+    const m = new T.MeshLambertMaterial({
+        map,
+        transparent:false,
+        opacity:1
+    });
+
+    m.onBeforeCompile = s => {
+
+        s.uniforms.shopMap = {
+            value:shop
+        };
+
+        s.vertexShader =
+            "varying float floorY;\n" +
+            s.vertexShader.replace(
+                "#include <uv_vertex>",
+                `
+                float H = length(
+                    modelMatrix[1].xyz
+                );
+
+                #ifdef USE_INSTANCING
+                    H *= length(
+                        instanceMatrix[1].xyz
+                    );
+                #endif
+
+                floorY = uv.y *
+                    max(2.,floor(H/3.5+.5));
+
+                vUv = vec2(
+                    uv.x,
+                    (floorY-1.)*.25
+                );
+                `
+            );
+
+        s.fragmentShader =
+            "uniform sampler2D shopMap;" +
+            "varying float floorY;\n" +
+            s.fragmentShader.replace(
+                "#include <map_fragment>",
+                `
+                vec4 upper = texture2D(
+                    map,vUv
+                );
+
+                vec4 lower = texture2D(
+                    shopMap,
+                    vec2(
+                        vUv.x,
+                        clamp(floorY,.005,.995)
+                    )
+                );
+
+                diffuseColor *= mapTexelToLinear(
+                    mix(
+                        lower,
+                        upper,
+                        step(1.,floorY)
+                    )
+                );
+                `
+            );
+    };
+
+    return m;
+});
+
+// МАТЕРИАЛЫ ПОВЕРХНОСТЕЙ
+
+function floorMat(map,code) {
+
+    const m = new T.MeshLambertMaterial({
+        map
+    });
+
+    m.customProgramCacheKey = () => code;
+
+    m.onBeforeCompile = s => {
+
+        s.vertexShader =
+            s.vertexShader.replace(
+                "#include <uv_vertex>",
+                `
+                vec4 p = vec4(position,1.);
+
+                #ifdef USE_INSTANCING
+                    p = instanceMatrix*p;
+                #endif
+
+                vec2 worldXZ = (
+                    modelMatrix*p
+                ).xz;
+                ` + code
+            );
+    };
+
+    return m;
+}
+
+const street = floorMat(road,`
+
+    #ifdef USE_INSTANCING
+
+        bool wide =
+            instanceMatrix[0].x >
+            instanceMatrix[2].z;
+
+        float width = min(
+            instanceMatrix[0].x,
+            instanceMatrix[2].z
+        );
+
+        vec2 rel =
+            worldXZ-instanceMatrix[3].xz;
+
+        vUv = (
+            wide ? rel.yx : rel
+        ) / width + 0.5;
+
+    #else
+
+        vUv = worldXZ/13.+.5;
+
+    #endif
+`);
+
+street.polygonOffset = true;
+street.polygonOffsetFactor = -2;
+street.polygonOffsetUnits = -4;
+
+const path = floorMat(
+    pavement,
+    "vUv=worldXZ/40.;"
+);
+
+// АНИМИРОВАННЫЙ ОКЕАН
+
+const water = new T.ShaderMaterial({
+
+    uniforms:{
+        time:{value:0}
+    },
+
+    vertexShader:`
+        varying vec3 w;
+
+        void main() {
+
+            vec4 p = vec4(position,1.);
+
+            #ifdef USE_INSTANCING
+                p = instanceMatrix*p;
+            #endif
+
+            w = (modelMatrix*p).xyz;
+
+            gl_Position =
+                projectionMatrix *
+                viewMatrix *
+                vec4(w,1.);
+        }
+    `,
+
+    fragmentShader:`
+        varying vec3 w;
+        uniform float time;
+
+        void main() {
+
+            vec3 d = normalize(
+                w-cameraPosition
+            );
+
+            float sw =
+                sin(w.x*2.+time) +
+                sin(w.z*4.-time*1.6) +
+                sin(w.z*9.+w.x+time);
+
+            vec3 c = mix(
+                vec3(.07,.53,.58),
+                vec3(1.,.53,.52),
+                exp(-abs(d.y)*17.)
+            );
+
+            float glow = pow(
+                max(
+                    0.,
+                    dot(
+                        d,
+                        normalize(vec3(-.04,-.05,-1.))
+                    )
+                ),
+                46.
+            );
+
+            c += vec3(1.,.69,.28) *
+                 glow *
+                 smoothstep(-1.,1.,sw);
+
+            gl_FragColor = vec4(
+                c+.037*sw,
+                1.
+            );
+        }
+    `
+});
+
+// ОБНОВЛЕНИЕ СУЩЕСТВУЮЩЕЙ КАРТЫ
+
+const seen = new Map();
+const M = new T.Matrix4();
+const v = new T.Vector3();
+
+const trunks = [];
+
+let grid = 0;
+
+scene.traverse(o => {
+
+    if (
+        !o.isMesh ||
+        !o.material ||
+        !o.material.color ||
+        o === sky
+    ) return;
+
+    const m = o.material;
+    const c = m.color.getHex();
+    const inst = o.isInstancedMesh;
+
+    if (inst && !o.count) return;
+
+    if (inst) {
+        o.getMatrixAt(0,M);
+    } else {
+        o.updateMatrix();
+        M.copy(o.matrix);
+    }
+
+    v.setFromMatrixScale(M);
+
+    const g = o.geometry.parameters || {};
+
+    const x = v.x*(g.width||1);
+    const h = v.y*(g.height||1);
+    const z = v.z*(g.depth||1);
+
+    // Океан
+
+    if (c===0x329eac && x>300) {
+        o.material = water;
+        return;
+    }
+
+    // Дороги
+
+    if (
+        [
+            0x444456,
+            0x424858,
+            0x30343a
+        ].includes(c) &&
+        max(x,z)>90
+    ) {
+
+        o.material = street;
+
+        if (
+            inst &&
+            abs(min(x,z)-15)<.1
+        ) {
+            grid = 68;
+        }
+
+    } else if (
+
+        [
+            0xdcbfaf,
+            0xdcd2bf,
+            0x777b7d
+        ].includes(c) &&
+        max(x,z)>3
+
+    ) {
+
+        o.material = path;
+
+    } else if (
+
+        x>=8 &&
+        z>=8 &&
+        h>=5 &&
+        o.geometry.type.includes("Box")
+
+    ) {
+
+        if (!seen.has(m)) {
+
+            seen.set(
+                m,
+                fronts[seen.size%4]
+            );
+        }
+
+        o.material = seen.get(m);
+        o.castShadow = true;
+
+    } else if (
+
+        inst &&
+        c===0x93534c
+
+    ) {
+
+        trunks.push(o);
+        o.castShadow = true;
+
+    } else if (
+
+        !inst &&
+        x<5 &&
+        z<6 &&
+        h<3 &&
+        !m.transparent
+
+    ) {
+
+        o.castShadow = true;
+    }
+
+    if (!m.transparent) {
+        o.receiveShadow = true;
+    }
+});
+
+// ПЕШЕХОДНЫЕ ПЕРЕХОДЫ
+
+if (grid) {
+
+    for (const o of scene.children) {
+
+        if (
+            o.isInstancedMesh &&
+            [
+                0x257764,
+                0x42a477
+            ].includes(
+                o.material.color?.getHex()
+            )
+        ) {
+            o.visible = false;
+        }
+    }
+
+    const list = [];
+    const dummy = new T.Object3D();
+
+    function stripe(x,z,w,d) {
+
+        dummy.position.set(x,.023,z);
+        dummy.scale.set(w,.015,d);
+
+        dummy.updateMatrix();
+
+        list.push(dummy.matrix.clone());
+    }
+
+    for (let i=-5; i<=5; i++) {
+        for (let j=-5; j<5; j++) {
+            for (const s of [-1,1]) {
+
+                const x = i*68;
+                const z = j*68+34+s*24;
+
+                for (let k=-6; k<=6; k++) {
+
+                    stripe(
+                        x+k,z,.52,2.1
+                    );
+
+                    stripe(
+                        z,x+k,2.1,.52
+                    );
+                }
+            }
+        }
+    }
+
+    const lines = new T.InstancedMesh(
+        new T.BoxGeometry(),
+        new T.MeshLambertMaterial({
+            color:0xfff0d8
+        }),
+        list.length
+    );
+
+    list.forEach((m,i) => {
+        lines.setMatrixAt(i,m);
+    });
+
+    lines.receiveShadow = true;
+    lines.frustumCulled = false;
+
+    scene.add(lines);
+}
+
+// ДЕТАЛИЗИРОВАННЫЕ ПАЛЬМЫ
+
+const leaf = new T.BufferGeometry();
+
+const verts = [];
+const hues = [];
+
+function triangle(a,b,c,k) {
+
+    verts.push(...a,...b,...c);
+
+    for (let i=0; i<3; i++) {
+        hues.push(
+            .065*k,
+            .43*k,
+            .32*k
+        );
+    }
+}
+
+for (let i=0; i<10; i++) {
+
+    const a = i*PI/5;
+    const L = 2.6+rnd()*1.25;
+    const H = .65+rnd()*1.4;
+
+    const v = (t,w) => [
+
+        cos(a)*L*t-sin(a)*w,
+
+        H*3*t*(1-t) -
+        t*t*.7 -
+        abs(w)*.45,
+
+        sin(a)*L*t+cos(a)*w
+    ];
+
+    for (let k=0; k<8; k++) {
+
+        const t = k/8;
+        const u = t+.125;
+        const w = .39*sin(PI*(t+.06));
+
+        for (const s of [-1,1]) {
+
+            const edge = v(
+                t+.135,
+                w*s
+            );
+
+            triangle(
+                v(t,0),
+                edge,
+                v(u,0),
+                .7+rnd()*.6
+            );
+
+            triangle(
+                v(u,0),
+                edge,
+                v(u+.09,w*s*.92),
+                .75+rnd()*.6
+            );
+        }
+    }
+}
+
+leaf.setAttribute(
+    "position",
+    new T.Float32BufferAttribute(verts,3)
+);
+
+leaf.setAttribute(
+    "color",
+    new T.Float32BufferAttribute(hues,3)
+);
+
+for (const trunk of trunks) {
+
+    const palms = new T.InstancedMesh(
+
+        leaf,
+
+        new T.MeshBasicMaterial({
+            vertexColors:true,
+            side:T.DoubleSide
+        }),
+
+        trunk.count
+    );
+
+    const obj = new T.Object3D();
+
+    for (let i=0; i<trunk.count; i++) {
+
+        trunk.getMatrixAt(i,M);
+
+        obj.position.setFromMatrixPosition(M);
+
+        obj.position.y += M.elements[5]/2;
+
+        obj.rotation.y = rnd()*6;
+        obj.scale.setScalar(.85+rnd()*.4);
+
+        obj.updateMatrix();
+
+        palms.setMatrixAt(i,obj.matrix);
+    }
+
+    palms.frustumCulled = false;
+    palms.castShadow = true;
+
+    trunk.parent.add(palms);
+}
+
+// ДИНАМИЧЕСКИЕ ТЕНИ
+
+scene.add(sun.target);
+
+sun.castShadow = true;
+
+Object.assign(sun.shadow.camera,{
+
+    left:-36,
+    right:36,
+    top:36,
+    bottom:-36,
+
+    near:.5,
+    far:240
+});
+
+sun.shadow.camera.updateProjectionMatrix();
+
+sun.shadow.mapSize.set(1024,1024);
+
+sun.shadow.bias = -.0003;
+sun.shadow.normalBias = .045;
+
+r.shadowMap.type = T.PCFSoftShadowMap;
+
+// ОПТИМИЗАЦИЯ
+
+let last = 0;
+
+function update() {
+
+    const p = cam.position;
+
+    sky.position.copy(p);
+    sky.scale.setScalar(cam.far*.85);
+
+    sky.updateMatrixWorld();
+
+    if (scene.fog) {
+        scene.fog.color.set(0xffb49a);
+    }
+
+    const now = performance.now();
+
+    water.uniforms.time.value = now*.001;
+
+    const quality = document
+        .getElementById("quality")?.value;
+
+    r.shadowMap.enabled =
+        quality!=="low" &&
+        !(+quality<1) &&
+        r.getPixelRatio()>=.9;
+
+    // Обновление теней до 20 раз в секунду
+    // для снижения нагрузки на видеокарту.
+
+    r.shadowMap.autoUpdate = false;
+
+    if (now-last>50 || !last) {
+
+        last = now;
+
+        r.shadowMap.needsUpdate = true;
+
+        const x = Math.round(p.x);
+        const z = Math.round(p.z);
+
+        sun.target.position.set(x,0,z);
+        sun.position.set(x-18,52,z-98);
+
+        sun.target.updateMatrixWorld();
+        sun.updateMatrixWorld();
+    }
+}
+
+scene.onBeforeRender = update;
+
+update();
+
+document.title =
+    "Palm Coast: Afterglow — Beta 6.1";
+
+console.log(
+    "PALM COAST 6.1 — GRAPHICS LOADED"
+);
+
+}
+})();
+</script>
 </body>
 </html>
