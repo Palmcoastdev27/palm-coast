@@ -3776,3 +3776,986 @@ boot().catch(error=>{
  }
 })();
 </script>
+<!-- PALM COAST 14.0 — MULTIPLAYER -->
+<script>
+(() => {
+  if (window.__PC14) return;
+
+  const box = document.createElement('div');
+
+  box.style.cssText = `
+    position:fixed;
+    top:76px;
+    right:14px;
+    z-index:99999;
+    color:white;
+    font:14px Arial;
+    max-width:290px;
+  `;
+
+  box.innerHTML = `
+    <button data-k="toggle">
+      🌐 МУЛЬТИПЛЕЕР (M)
+    </button>
+
+    <div data-k="panel" hidden
+      style="
+        background:#101a27f5;
+        padding:12px;
+        border:1px solid #53677f;
+        border-radius:10px;
+        margin-top:8px;
+      ">
+
+      <b>PALM COAST ONLINE</b>
+
+      <p data-k="status">
+        Подключение к игре...
+      </p>
+
+      <button data-k="host">
+        Создать комнату
+      </button>
+
+      <input
+        data-k="code"
+        placeholder="Код комнаты"
+        autocomplete="off"
+        spellcheck="false"
+        style="
+          box-sizing:border-box;
+          width:100%;
+          margin:8px 0;
+          padding:8px;
+        "
+      >
+
+      <button data-k="join">
+        Войти
+      </button>
+
+      <button data-k="copy">
+        Копировать код
+      </button>
+
+      <button data-k="leave">
+        Выйти
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(box);
+
+  const el = k =>
+    box.querySelector('[data-k="'+k+'"]');
+
+  const status = s =>
+    el('status').textContent = s;
+
+  const toggle = () =>
+    el('panel').hidden = !el('panel').hidden;
+
+  el('toggle').onclick = toggle;
+
+  box.querySelectorAll('button').forEach(b => {
+    b.style.cssText = `
+      cursor:pointer;
+      color:white;
+      background:#22546c;
+      border:0;
+      border-radius:6px;
+      padding:8px;
+      margin:2px;
+    `;
+  });
+
+  // Управление меню
+
+  document.addEventListener('keydown', e => {
+
+    if (
+      e.target?.closest?.(
+        'input, textarea, [contenteditable=true]'
+      )
+    ) return;
+
+    if (
+      e.code === 'KeyM' &&
+      !e.repeat &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toggle();
+    }
+
+  }, true);
+
+  el('code').addEventListener(
+    'keydown',
+    e => e.stopPropagation()
+  );
+
+  // Состояние мультиплеера
+
+  let game;
+  let peer;
+  let conn;
+  let remote;
+  let loader;
+
+  let host = false;
+  let desired = null;
+  let lastSend = 0;
+  let lastSeen = 0;
+  let gen = 0;
+  let timer = 0;
+
+  const randomCode = () =>
+    'pc-' + Array.from(
+      crypto.getRandomValues(
+        new Uint8Array(12)
+      ),
+      n => n.toString(16).padStart(2,'0')
+    ).join('');
+
+  // Загрузка PeerJS
+
+  function loadPeer() {
+
+    if (window.Peer) {
+      return Promise.resolve();
+    }
+
+    if (!loader) {
+
+      loader = new Promise((ok, no) => {
+
+        const s = document.createElement('script');
+
+        s.src =
+          'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+
+        const done = () => clearTimeout(t);
+
+        const t = setTimeout(() => {
+          s.remove();
+          no(Error('PeerJS: тайм-аут'));
+        }, 15000);
+
+        s.onload = () => {
+          done();
+
+          if (window.Peer) {
+            ok();
+          } else {
+            no(Error('PeerJS не загрузился'));
+          }
+        };
+
+        s.onerror = () => {
+          done();
+          s.remove();
+          no(Error('Нет доступа к PeerJS'));
+        };
+
+        document.head.appendChild(s);
+
+      }).catch(e => {
+        loader = null;
+        throw e;
+      });
+
+    }
+
+    return loader;
+
+  }
+
+  // Удаление второго игрока
+
+  function removeRemote() {
+
+    desired = null;
+
+    if (!remote) return;
+
+    game.scene.remove(remote.root);
+
+    remote.root.traverse(o => {
+
+      if (o.geometry) {
+        o.geometry.dispose();
+      }
+
+      if (o.material) {
+        o.material.dispose();
+      }
+
+    });
+
+    remote = null;
+
+  }
+
+  // Выход из комнаты
+
+  function leave() {
+
+    gen++;
+    clearTimeout(timer);
+
+    const old = peer;
+
+    peer = null;
+    conn = null;
+
+    if (old) {
+      old.destroy();
+    }
+
+    removeRemote();
+
+    status(
+      game
+        ? 'Не в комнате'
+        : 'Игра ещё не подключена'
+    );
+
+  }
+
+  // Создание модели второго игрока
+
+  function makeRemote() {
+
+    const L = game.lib;
+
+    const root = new L.Group();
+    const human = new L.Group();
+    const car = new L.Group();
+
+    function part(
+      parent,
+      color,
+      x,y,z,
+      w,h,d
+    ) {
+
+      const mesh = new L.Mesh(
+        new L.BoxGeometry(w,h,d),
+        new L.MeshLambertMaterial({
+          color:color
+        })
+      );
+
+      mesh.position.set(x,y,z);
+
+      parent.add(mesh);
+
+    }
+
+    // Тело персонажа
+
+    part(
+      human,0x346de0,
+      0,1.05,0,
+      .52,.67,.32
+    );
+
+    // Голова
+
+    part(
+      human,0xd1a27f,
+      0,1.54,0,
+      .32,.34,.32
+    );
+
+    // Руки и ноги
+
+    for (const x of [-1,1]) {
+
+      part(
+        human,0x234374,
+        x*.16,.41,0,
+        .22,.68,.23
+      );
+
+      part(
+        human,0x346de0,
+        x*.37,1.03,0,
+        .19,.64,.22
+      );
+
+      part(
+        human,0x22252c,
+        x*.16,.09,.07,
+        .24,.18,.35
+      );
+
+    }
+
+    // Кузов машины второго игрока
+
+    part(
+      car,0x249ecc,
+      0,.57,0,
+      1.95,.56,4.1
+    );
+
+    part(
+      car,0x375c78,
+      0,1.04,-.2,
+      1.55,.55,2.1
+    );
+
+    // Колёса
+
+    for (const x of [-1.02,1.02]) {
+
+      for (const z of [-1.25,1.25]) {
+
+        const w = new L.Mesh(
+          new L.CylinderGeometry(
+            .39,.39,.25,12
+          ),
+          new L.MeshLambertMaterial({
+            color:0x1d2126
+          })
+        );
+
+        w.rotation.z = Math.PI/2;
+
+        w.position.set(x,.39,z);
+
+        car.add(w);
+
+      }
+
+    }
+
+    root.add(human, car);
+
+    car.visible = false;
+    root.visible = false;
+
+    game.scene.add(root);
+
+    return {
+      root,
+      human,
+      car
+    };
+
+  }
+
+  // Подключение игрока
+
+  function bind(c, token) {
+
+    if (conn || token !== gen) {
+      c.close();
+      return;
+    }
+
+    conn = c;
+
+    clearTimeout(timer);
+
+    status('Устанавливаем соединение...');
+
+    timer = setTimeout(() => {
+
+      if (conn === c && !c.open) {
+
+        leave();
+
+        status(
+          'Не удалось соединиться за 25 секунд'
+        );
+
+      }
+
+    },25000);
+
+    // Успешное подключение
+
+    c.on('open', () => {
+
+      if (conn !== c || token !== gen) {
+        return;
+      }
+
+      clearTimeout(timer);
+
+      status('Онлайн: 2 игрока');
+
+      lastSeen = performance.now();
+
+      lastSend = 0;
+
+    });
+
+    // Получение данных второго игрока
+
+    c.on('data', m => {
+
+      if (
+        conn !== c ||
+        !c.open ||
+        !m ||
+        m.t !== 'pc14'
+      ) return;
+
+      const p = m.p;
+
+      if (
+        !Array.isArray(p) ||
+        p.length !== 5 ||
+        !p.slice(0,4).every(
+          n =>
+            Number.isFinite(n) &&
+            Math.abs(n) < 1000000
+        ) ||
+        typeof p[4] !== 'boolean'
+      ) return;
+
+      lastSeen = performance.now();
+
+      desired = p;
+
+      if (!remote) {
+
+        remote = makeRemote();
+
+        remote.root.position.set(
+          p[0],
+          p[1],
+          p[2]
+        );
+
+        remote.root.rotation.y = p[3];
+
+      }
+
+    });
+
+    // Потеря соединения
+
+    const lost = () => {
+
+      if (conn !== c || token !== gen) {
+        return;
+      }
+
+      clearTimeout(timer);
+
+      conn = null;
+
+      removeRemote();
+
+      if (host) {
+
+        status(
+          'Друг отключился. Комната открыта.'
+        );
+
+      } else {
+
+        leave();
+
+        status('Соединение потеряно');
+
+      }
+
+    };
+
+    c.on('close',lost);
+
+    c.on('error',() => {
+      lost();
+      c.close();
+    });
+
+  }
+
+  // Создание комнаты или вход
+
+  async function start(asHost) {
+
+    if (!game) {
+
+      status(
+        'Сначала дождись загрузки города'
+      );
+
+      return;
+
+    }
+
+    const code = asHost
+      ? randomCode()
+      : el('code').value.trim().toLowerCase();
+
+    if (!/^pc-[a-f0-9]{24}$/.test(code)) {
+
+      status('Вставь полный код комнаты');
+
+      return;
+
+    }
+
+    leave();
+
+    const token = gen;
+
+    host = asHost;
+
+    status('Подключение к серверу...');
+
+    try {
+
+      await loadPeer();
+
+      if (token !== gen) return;
+
+      peer = asHost
+        ? new window.Peer(code)
+        : new window.Peer();
+
+      timer = setTimeout(() => {
+
+        if (token === gen) {
+
+          leave();
+
+          status(
+            'Сервер не ответил за 25 секунд'
+          );
+
+        }
+
+      },25000);
+
+      peer.on('open',() => {
+
+        if (token !== gen) return;
+
+        clearTimeout(timer);
+
+        if (asHost) {
+
+          el('code').value = code;
+
+          status(
+            'Комната создана. Отправь код другу.'
+          );
+
+        } else {
+
+          bind(
+            peer.connect(
+              code,
+              {reliable:true}
+            ),
+            token
+          );
+
+        }
+
+      });
+
+      peer.on('connection',c => {
+
+        if (asHost && token === gen) {
+
+          bind(c,token);
+
+        } else {
+
+          c.close();
+
+        }
+
+      });
+
+      peer.on('error',err => {
+
+        if (token !== gen) return;
+
+        leave();
+
+        status(
+          'Ошибка: ' +
+          (err.type || 'сеть') +
+          '. Попробуй снова.'
+        );
+
+      });
+
+      peer.on('disconnected',() => {
+
+        if (
+          token === gen &&
+          !conn?.open
+        ) {
+
+          leave();
+
+          status('Сервер недоступен');
+
+        }
+
+      });
+
+    } catch (e) {
+
+      if (token === gen) {
+
+        leave();
+
+        status(
+          e.message ||
+          'Ошибка подключения'
+        );
+
+      }
+
+    }
+
+  }
+
+  // Кнопки меню
+
+  el('host').onclick = () => start(true);
+
+  el('join').onclick = () => start(false);
+
+  el('leave').onclick = leave;
+
+  el('copy').onclick = async () => {
+
+    el('code').select();
+
+    if (
+      navigator.clipboard &&
+      el('code').value
+    ) {
+
+      try {
+
+        await navigator.clipboard.writeText(
+          el('code').value
+        );
+
+        status('Код скопирован');
+
+      } catch {
+
+        status(
+          'Нажми Ctrl+C, чтобы скопировать код'
+        );
+
+      }
+
+    } else {
+
+      status(
+        'Нажми Ctrl+C, чтобы скопировать код'
+      );
+
+    }
+
+  };
+
+  // Синхронизация игрового мира
+
+  let lastFrame = 0;
+
+  function tick(now) {
+
+    requestAnimationFrame(tick);
+
+    const dt = Math.min(
+      .1,
+      (now - (lastFrame || now))/1000
+    );
+
+    lastFrame = now;
+
+    // Отправляем координаты 20 раз в секунду
+
+    if (
+      conn?.open &&
+      now-lastSend >= 50
+    ) {
+
+      lastSend = now;
+
+      try {
+
+        const p = game.sample();
+
+        if (
+          p &&
+          p.slice(0,4).every(Number.isFinite) &&
+          (conn.dataChannel?.bufferedAmount || 0)
+          < 64000
+        ) {
+
+          conn.send({
+            t:'pc14',
+            p:p
+          });
+
+        }
+
+      } catch (e) {
+
+        console.warn('PC14 sync:',e);
+
+      }
+
+    }
+
+    // Плавное движение другого игрока
+
+    if (remote && desired) {
+
+      const [
+        x,
+        y,
+        z,
+        yaw,
+        driving
+      ] = desired;
+
+      const root = remote.root;
+
+      root.visible =
+        now-lastSeen < 5000;
+
+      remote.car.visible = driving;
+
+      remote.human.visible = !driving;
+
+      const a = 1-Math.exp(-12*dt);
+
+      const distance = Math.hypot(
+        x-root.position.x,
+        y-root.position.y,
+        z-root.position.z
+      );
+
+      if (distance > 100) {
+
+        root.position.set(x,y,z);
+
+      } else {
+
+        root.position.x +=
+          (x-root.position.x)*a;
+
+        root.position.y +=
+          (y-root.position.y)*a;
+
+        root.position.z +=
+          (z-root.position.z)*a;
+
+      }
+
+      // Плавный поворот
+
+      const d = yaw-root.rotation.y;
+
+      root.rotation.y +=
+        Math.atan2(
+          Math.sin(d),
+          Math.cos(d)
+        )*a;
+
+    }
+
+  }
+
+  // Подключение к основной игре
+
+  window.__PC14 = {
+
+    attach(g) {
+
+      if (game) return;
+
+      if (
+        !g.scene?.add ||
+        !g.lib?.Group
+      ) {
+
+        status('Не найдена 3D-сцена');
+
+        return;
+
+      }
+
+      game = g;
+
+      status(
+        'Готово. Создай комнату или войди.'
+      );
+
+      requestAnimationFrame(tick);
+
+    }
+
+  };
+
+  // Совместимость с PALM COAST 13.0
+
+  function bridge() {
+
+    const lib =
+
+      typeof T !== 'undefined' && T.Group
+
+        ? T
+
+        : typeof THREE !== 'undefined'
+
+          ? THREE
+
+          : null;
+
+    const model = v => [
+
+      v?.g,
+      v?.group,
+      v?.mesh,
+      v?.model,
+      v
+
+    ].find(o => o?.position);
+
+    window.__PC14.attach({
+
+      lib,
+
+      scene,
+
+      sample() {
+
+        const drivingNow =
+
+          typeof driving !== 'undefined' &&
+
+          Boolean(driving);
+
+        const human = model(
+
+          typeof player !== 'undefined'
+
+            ? player
+
+            : null
+
+        );
+
+        const vehicle = model(
+
+          typeof auto !== 'undefined'
+
+            ? auto
+
+            : null
+
+        );
+
+        const obj = drivingNow
+          ? vehicle
+          : human;
+
+        const p = obj?.position || (
+
+          typeof pos !== 'undefined'
+
+            ? pos
+
+            : null
+
+        );
+
+        if (!p) return null;
+
+        return [
+
+          p.x,
+          p.y,
+          p.z,
+
+          obj?.rotation?.y || 0,
+
+          drivingNow
+
+        ];
+
+      }
+
+    });
+
+  }
+
+  // Внедрение в существующий сюжет
+
+  if (typeof story === 'function') {
+
+    const original = story.toString();
+
+    story.toString = () =>
+
+      'function(pattern){'+
+
+      '('+original+')(pattern);'+
+
+      '('+bridge.toString()+')();'+
+
+      '}';
+
+  }
+
+  if (typeof scene !== 'undefined') {
+
+    try {
+
+      bridge();
+
+    } catch {
+
+      // Сцена может быть ещё не готова.
+
+    }
+
+  }
+
+  // Проверка запуска
+
+  setTimeout(() => {
+
+    if (!game) {
+
+      status(
+
+        'Сцена не подключилась. ' +
+
+        'Проверь место вставки и версию игры.'
+
+      );
+
+    }
+
+  },20000);
+
+})();
+
+</script>
+<!-- END PALM COAST 14.0 MULTIPLAYER -->
