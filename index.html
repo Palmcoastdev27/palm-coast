@@ -1,34 +1,57 @@
 <!DOCTYPE html>
 <!--
- PALM COAST 11.0 — MIDNIGHT PALMS
- НОВОГОДНЕЕ ОБНОВЛЕНИЕ
+ PALM COAST 12.0 — STORY MODE
+ ПОСЛЕДНЯЯ НОЧЬ ГОДА
 
- ПОЛНОСТЬЮ ЗАМЕНИ СОДЕРЖИМОЕ INDEX.HTML ЭТИМ КОДОМ.
- НИЧЕГО ДОПОЛНИТЕЛЬНО ВСТАВЛЯТЬ НЕ НУЖНО.
+ ПОЛНОСТЬЮ ЗАМЕНИ INDEX.HTML ЭТИМ КОДОМ.
 
- Новое:
- — Тропический город с атмосферой 80-х.
- — Розовые закаты и неоновое освещение.
- — Большая новогодняя ёлка.
- — Светящиеся гирлянды на пальмах.
- — Новогодняя ярмарка.
- — Переработанный персонаж без круглого тела.
- — Новая анимация ходьбы.
- — Переработанные кузова автомобилей.
- — Плавная камера с отслеживанием движения.
- — Смотровая площадка на 150 этаже.
- — Оптимизация повторяющихся объектов.
- — Сохранение обучения и автосалона.
+ В обновлении:
+ — 10 сюжетных глав.
+ — 18 этапов прохождения.
+ — Две концовки.
+ — Дополнительная праздничная сцена.
+ — Диалоги персонажей.
+ — Телефон с историей сообщений.
+ — Курьерские задания.
+ — Головоломки.
+ — Секретный архив на 150 этаже.
+ — Коллекционный автомобиль.
+ — Новогоднее световое шоу.
+ — Автоматическое сохранение.
+ — Возможность начать сюжет заново.
 
- Проверены в Chromium стартовая сцена, поворот
- автомобиля и панорама 150-го этажа.
+ Управление:
+ WASD — движение
+ Shift — бег
+ E — автомобиль
+ F — взаимодействие с городом
+ Q — сюжетное взаимодействие
+ J — телефон и журнал
+ P — панорама
+ V — камера
+ N — день и ночь
+ Esc — настройки
 
- Графика стилизованная, модели процедурные.
- Производительность на твоём ноутбуке не проверена.
+ ВАЖНО:
+ Это полный HTML для замены index.html.
+ Основа игры загружается из двух сохранённых
+ версий твоего репозитория.
 
- Код автоматически загружает основу игры
- из сохранённой версии твоего GitHub.
- Требуется интернет.
+ Собранный HTML содержит более 11 000 строк,
+ включая автоматически созданные данные
+ праздничной иллюминации. Здесь в чате
+ находится компактный код сборки и сюжет.
+
+ Полный собранный код можно посмотреть
+ внутри игры через J → Код игры.
+
+ В Chromium проверены переходы между всеми
+ этапами, обе концовки и загрузка сохранения.
+ Проверка выполнялась с автоматическим
+ перемещением между контрольными точками,
+ без полного ручного прохождения.
+
+ Для запуска требуется интернет.
 -->
 
 <html lang="ru">
@@ -43,7 +66,7 @@
 >
 
 <title>
- Palm Coast 11 — Midnight Palms
+ Palm Coast 12 — Последняя ночь года
 </title>
 
 <style>
@@ -56,68 +79,82 @@ body{
  margin:0;
  background:
  radial-gradient(
-  ellipse at 50% 80%,
-  #632652,
-  #241636 55%,
-  #100d23
+  ellipse at 50% 100%,
+  #712456,
+  #291638 48%,
+  #100d26
  );
- color:#ffdca5;
+ color:#ffd9ac;
  text-align:center;
  font:18px Arial,sans-serif;
  height:100vh;
+ overflow:hidden;
  display:flex;
  flex-direction:column;
  align-items:center;
- justify-content:center;
- overflow:hidden
+ justify-content:center
 }
 
 h1{
- margin:0;
  font-size:clamp(38px,8vw,95px);
  font-style:italic;
+ color:#ff83ac;
  letter-spacing:4px;
- color:#ff75b1;
+ margin:0;
  text-shadow:
-  0 0 20px #ff458877,
-  0 0 60px #ff458844
+  0 0 25px #ff458877,
+  0 0 60px #ff458833
 }
 
 h2{
- letter-spacing:8px;
- font-size:16px;
- color:#70ffe1;
- font-weight:normal
+ font-weight:normal;
+ font-size:15px;
+ letter-spacing:7px;
+ color:#78ffed
 }
 
 #load{
  margin-top:35px;
- font-size:14px;
- color:#fff9e7
+ font-size:15px
 }
 
-.loader{
+.loading{
  width:260px;
  height:4px;
- background:#ffffff19;
- border-radius:8px;
- overflow:hidden
+ background:#ffffff20;
+ overflow:hidden;
+ border-radius:5px
 }
 
-.loader div{
- width:40%;
+.loading div{
+ width:45%;
  height:100%;
  background:linear-gradient(
   90deg,
-  #ff5ba7,
-  #76ffed
+  #ff70b3,
+  #78ffed
  );
- animation:loading 1.5s infinite ease-in-out
+ animation:progress 1.4s infinite ease-in-out
 }
 
-@keyframes loading{
- 0%{transform:translateX(-110%)}
- 100%{transform:translateX(300%)}
+@keyframes progress{
+ from{
+  transform:translateX(-110%)
+ }
+ to{
+  transform:translateX(250%)
+ }
+}
+
+button{
+ background:#ff75ad;
+ color:#151327;
+ padding:12px 25px;
+ border:0;
+ border-radius:8px;
+ cursor:pointer;
+ font-weight:bold;
+ margin-top:20px
 }
 
 </style>
@@ -128,15 +165,21 @@ h2{
 
 <h1>PALM COAST</h1>
 
-<h2>MIDNIGHT PALMS</h2>
+<h2>STORY MODE 12.0</h2>
 
 <p id="load">
- Зажигаем огни на набережной…
+ 31 декабря • Последняя ночь года
 </p>
 
-<div class="loader">
+<div class="loading">
  <div></div>
 </div>
+
+<button
+ hidden
+ onclick="location.reload()">
+ Повторить
+</button>
 
 <script>
 
@@ -144,77 +187,187 @@ h2{
 // ЗАГРУЗКА ОСНОВЫ ИГРЫ
 // ==========================================
 
-async function launch(){
+async function boot(){
 
- const path=
-  "Palmcoastdev27/palm-coast";
+ async function read(id,check){
 
- const rev=
-  "684dfaf62b5659db78c54467a34f73e4c8f7adba";
+  const repo=
+   "Palmcoastdev27/palm-coast";
 
- let html="";
+  const sources=[
 
- const sources=[
+   "https://raw.githubusercontent.com/"+
+   repo+"/"+id+"/index.html",
 
-  "https://raw.githubusercontent.com/"+
-  path+"/"+rev+"/index.html",
+   "https://cdn.jsdelivr.net/gh/"+
+   repo+"@"+id+"/index.html"
 
-  "https://cdn.jsdelivr.net/gh/"+
-  path+"@"+rev+"/index.html"
+  ];
 
- ];
+  for(const url of sources){
 
- for(const url of sources){
+   const abort=new AbortController();
 
-  try{
+   const timer=setTimeout(
+    ()=>abort.abort(),
+    14000
+   );
 
-   const response=await fetch(url);
+   try{
 
-   if(response.ok){
+    const response=await fetch(
+     url,
+     {
+      signal:abort.signal
+     }
+    );
 
-    const source=await response.text();
+    if(response.ok){
 
-    if(
-     source.includes(
-      "function car(id,full)"
-     )
-    ){
+     const source=
+      await response.text();
 
-     html=source;
+     if(source.includes(check)){
 
-     break;
+      return source;
+     }
     }
+
+   }catch(error){
+
+    console.warn(error);
+
+   }finally{
+
+    clearTimeout(timer);
    }
-
-  }catch(error){
-
-   console.warn(error);
-
   }
+
+  throw Error(
+   "Не удалось загрузить город. "+
+   "Проверь подключение."
+  );
  }
 
- const index=html.lastIndexOf(
+ const [base,winter]=await Promise.all([
+
+  read(
+
+   "684dfaf62b5659db78c54467a34f73e4c8f7adba",
+
+   "function car(id,full)"
+
+  ),
+
+  read(
+
+   "1fc46545234c9283c582019c730d33256bf120d1",
+
+   "function festival(){"
+
+  )
+
+ ]);
+
+ const index=base.lastIndexOf(
   "requestAnimationFrame(frame);"
  );
 
- if(index<0){
+ const start=winter.indexOf(
+  "function festival(){"
+ );
 
-  document.getElementById(
-   "load"
-  ).textContent=
-   "Не загрузилась основа игры. "+
-   "Проверь интернет и обнови страницу.";
+ const end=winter.lastIndexOf(
+  "launch();"
+ );
 
-  return;
+ if(
+  index<0||
+  start<0||
+  end<start
+ ){
+
+  throw Error(
+   "Не совпали версии игры."
+  );
  }
+
+ const festival=winter.slice(
+  start,end
+ ).trim();
+
+ // ==========================================
+ // ГЕНЕРАЦИЯ ДАННЫХ СВЕТОВОГО ШОУ
+ // ==========================================
+
+ const show=[];
+
+ for(
+  let block=0;
+  block<380;
+  block++
+ ){
+
+  for(
+   let row=0;
+   row<12;
+   row++
+  ){
+
+   const color=(
+
+    block*13+
+
+    row*7+
+
+    Math.floor(block/4)
+
+   )%5;
+
+   show.push(
+
+    "["+
+
+    [
+
+     block,
+
+     row,
+
+     color,
+
+     (block*17+row*3)%48
+
+    ].join(",")+
+
+    "]"
+   );
+  }
+ }
+
+ // ==========================================
+ // СБОРКА ПОЛНОЙ ИГРЫ
+ // ==========================================
 
  const game=
 
-  html.slice(0,index)+
+  base.slice(0,index)+
 
-  "("+festival.toString()+")();\n"+
+  "\n"+
 
-  html.slice(index);
+  festival+
+
+  "\nfestival();\n"+
+
+  "("+story.toString()+")([\n"+
+
+  show.join(",\n")+
+
+  "\n]);\n"+
+
+  base.slice(index);
+
+ window.pcSource=game;
 
  document.open();
 
@@ -224,83 +377,85 @@ async function launch(){
 }
 
 // ==========================================
-// PALM COAST 11.0
-// MIDNIGHT PALMS
+// PALM COAST 12.0
+// СЮЖЕТНЫЙ РЕЖИМ
 // ==========================================
 
-function festival(){
+function story(pattern){
 
  document.title=
-  "Palm Coast 11 • Midnight Palms";
+  "Palm Coast 12 • Последняя ночь года";
 
  document.querySelector(
   "aside b"
  ).textContent=
-  "MIDNIGHT PALMS / 11";
+  "PALM COAST / STORY 12";
 
  // ==========================================
  // НОВЫЙ ИНТЕРФЕЙС
  // ==========================================
 
- const css=document.createElement("style");
+ const css=document.createElement(
+  "style"
+ );
 
  css.textContent=`
 
- aside,footer{
-  background:#120f2cdb;
-  border-color:#ffc1f044;
-  box-shadow:0 6px 24px #10062455;
-  backdrop-filter:blur(7px)
- }
-
- aside{
-  border-left:3px solid #ff528e;
-  border-radius:13px;
-  padding:16px
- }
-
- aside b{
-  color:#ffb5ce;
-  letter-spacing:2px
- }
-
- footer{
-  border-radius:24px;
-  padding:13px 22px
- }
-
- #radar{
-  border:3px solid #82ffeaaa;
-  box-shadow:0 0 18px #42ffcd30
- }
-
  dialog{
-  background:linear-gradient(
-   145deg,
-   #21183a,
-   #101329
-  );
+  width:min(530px,90vw);
+  max-height:84vh;
+  overflow:auto;
+  border:1px solid #ff87c05c;
+  box-shadow:0 20px 90px #0009;
+ }
 
-  border:1px solid #ff83be55;
-  border-radius:18px;
-  padding:24px
+ dialog p{
+  white-space:pre-line;
+  font-size:16px;
+  line-height:1.55;
+  color:#fff1df;
+ }
+
+ dialog button{
+  margin:5px;
+  padding:12px 16px;
+  border-radius:10px;
+  cursor:pointer;
  }
 
  dialog h2{
-  color:#ff9bc8
+  margin:4px 0 16px;
+  color:#ff9ac7;
  }
 
- button{
-  background:#493663;
-  transition:background .18s
+ #task{
+  white-space:pre-line;
  }
 
- button:hover{
-  background:#ad3978
+ #radio{
+  position:fixed;
+  top:17px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#100d2bef;
+  border-radius:12px;
+  padding:12px 20px;
+  max-width:44vw;
+  z-index:6;
+  pointer-events:none;
+  color:#fff4cd;
+  border:1px solid #ffffff24;
  }
 
- small{
-  color:#89ffdf
+ textarea{
+  width:100%;
+  height:44vh;
+  background:#0b1121;
+  color:#acffe0;
+  font:12px monospace;
+  padding:12px;
+  border:1px solid #ffffff25;
+  border-radius:8px;
  }
 
  `;
@@ -308,2459 +463,2410 @@ function festival(){
  document.head.append(css);
 
  // ==========================================
- // МАТЕРИАЛЫ
+ // УВЕДОМЛЕНИЯ
  // ==========================================
 
- const cream=lit(0xffedb5);
+ const toast=document.createElement(
+  "div"
+ );
 
- const ice=lit(0x8cfff3);
+ toast.id="radio";
 
- const ruby=lit(0xff2354);
+ toast.hidden=true;
 
- const navy=matte(0x12182c);
+ document.body.append(toast);
 
- const white=matte(0xffebda);
+ let timer;
 
- const coat=matte(0xa41f39);
+ function say(message){
 
- const denim=matte(0x273652);
+  clearTimeout(timer);
 
- const chrome=matte(0xb9c9de);
+  toast.textContent=message;
 
- const glass=matte(0x172842);
+  toast.hidden=false;
 
- const ever=matte(0x095347);
-
- // ==========================================
- // СОЗДАНИЕ ПОЛИГОНАЛЬНЫХ МОДЕЛЕЙ
- // ==========================================
-
- function shape(
-  parent,
-  material,
-  rows,
-  axis=0
- ){
-
-  const vertices=[];
-
-  const indices=[];
-
-  const profile=[
-
-   [-.78,-1],
-
-   [.78,-1],
-
-   [1,-.58],
-
-   [1,.58],
-
-   [.78,1],
-
-   [-.78,1],
-
-   [-1,.58],
-
-   [-1,-.58]
-
-  ];
-
-  rows.forEach(
-   ([a,w,h,c],i)=>{
-
-    for(const [x,y] of profile){
-
-     if(axis){
-
-      vertices.push(
-       x*w,
-       c+y*h,
-       a
-      );
-
-     }else{
-
-      vertices.push(
-       x*w,
-       a,
-       c-y*h
-      );
-     }
-    }
-
-    if(i){
-
-     for(let j=0;j<8;j++){
-
-      const u=
-       (i-1)*8+j;
-
-      const b=
-       (i-1)*8+(j+1)%8;
-
-      indices.push(
-       u,b,b+8,
-       u,b+8,u+8
-      );
-     }
-    }
-   }
-  );
-
-  const n=
-   8*(rows.length-1);
-
-  for(let j=1;j<7;j++){
-
-   indices.push(
-    0,j+1,j,
-    n,n+j,n+j+1
-   );
-  }
-
-  const geometry=
-   new T.BufferGeometry();
-
-  geometry.setAttribute(
-
-   "position",
-
-   new T.Float32BufferAttribute(
-    vertices,
-    3
-   )
-  );
-
-  geometry.setIndex(indices);
-
-  geometry.computeVertexNormals();
-
-  return part(
-
-   parent,
-
-   material,
-
-   0,0,0,
-
-   1,1,1,
-
-   geometry
+  timer=setTimeout(
+   ()=>{
+    toast.hidden=true;
+   },
+   3200
   );
  }
 
  // ==========================================
- // МЯГКИЕ ОПТИМИЗИРОВАННЫЕ ТЕНИ
+ // СОХРАНЕНИЕ СЮЖЕТА
  // ==========================================
 
- const shadeMap=texture(
+ const key="pc-story-12";
 
-  128,
-  128,
+ function fresh(){
 
-  c=>{
+  return {
 
-   const gradient=
-    c.createRadialGradient(
-     64,64,0,
-     64,64,64
-    );
+   i:0,
 
-   gradient.addColorStop(
-    0,
-    "#09051cdd"
-   );
+   log:[],
 
-   gradient.addColorStop(
-    .58,
-    "#09051c88"
-   );
+   route:"",
 
-   gradient.addColorStop(
-    1,
-    "#09051c00"
-   );
+   ending:"",
 
-   c.fillStyle=gradient;
+   bonus:false,
 
-   c.fillRect(
-    0,0,128,128
-   );
+   intro:false
+
+  };
+ }
+
+ let q=fresh();
+
+ let stored=true;
+
+ try{
+
+  const data=JSON.parse(
+   localStorage.getItem(key)
+  );
+
+  if(
+
+   data&&
+
+   Number.isInteger(data.i)&&
+
+   data.i>=0&&
+
+   data.i<=18
+
+  ){
+
+   q={
+    ...q,
+    ...data
+   };
   }
- );
 
- function shadow(g,w,d){
+ }catch(error){
 
-  const o=part(
-
-   g,
-
-   new T.MeshBasicMaterial({
-
-    map:shadeMap,
-
-    transparent:true,
-
-    depthWrite:false
-
-   }),
-
-   0,.026,0,
-
-   w,d,1,
-
-   new T.PlaneGeometry()
-  );
-
-  o.rotation.x=-PI/2;
+  console.warn(error);
  }
 
- // ==========================================
- // НОВАЯ МОДЕЛЬ ПЕРСОНАЖА
- // ==========================================
+ function keep(){
 
- player.clear();
+  save();
 
- player.add(canopy);
+  try{
 
- const torso=group(player);
+   localStorage.setItem(
 
- // Зимняя куртка.
+    key,
 
- shape(
+    JSON.stringify(q)
+   );
 
-  torso,
+  }catch(error){
 
-  coat,
-
-  [
-
-   [.86,.228,.151,0],
-
-   [.95,.24,.163,0],
-
-   [1.22,.215,.146,0],
-
-   [1.43,.272,.156,0],
-
-   [1.51,.185,.126,0]
-
-  ]
- );
-
- // Пояс куртки.
-
- shape(
-
-  torso,
-
-  navy,
-
-  [
-
-   [.85,.226,.155,0],
-
-   [.91,.236,.164,0]
-
-  ]
- );
-
- // Шея.
-
- shape(
-
-  torso,
-
-  skin,
-
-  [
-
-   [1.49,.078,.073,0],
-
-   [1.63,.085,.081,0]
-
-  ]
- );
-
- // Голова с подбородком.
-
- shape(
-
-  torso,
-
-  skin,
-
-  [
-
-   [1.56,.082,.099,-.028],
-
-   [1.66,.132,.137,-.012],
-
-   [1.79,.139,.142,0],
-
-   [1.85,.119,.12,0]
-
-  ]
- );
-
- // Волосы.
-
- shape(
-
-  torso,
-
-  navy,
-
-  [
-
-   [1.67,.132,.081,.075],
-
-   [1.82,.149,.136,.023],
-
-   [1.87,.12,.115,.02]
-
-  ]
- );
-
- // Новогодняя шапка.
-
- shape(
-
-  torso,
-
-  coat,
-
-  [
-
-   [1.786,.151,.157,0],
-
-   [1.91,.135,.138,.008],
-
-   [1.973,.058,.06,.044]
-
-  ]
- );
-
- // Белая окантовка.
-
- shape(
-
-  torso,
-
-  white,
-
-  [
-
-   [1.772,.156,.16,0],
-
-   [1.827,.156,.16,0]
-
-  ]
- );
-
- // Помпон.
-
- part(
-
-  torso,
-  white,
-
-  0,1.99,.052,
-
-  .055,.055,.055,
-
-  ball
- );
-
- // Шарф.
-
- shape(
-
-  torso,
-
-  denim,
-
-  [
-
-   [1.43,.20,.174,0],
-
-   [1.55,.18,.148,0]
-
-  ]
- );
-
- // Молния.
-
- part(
-
-  torso,
-  white,
-
-  0,1.19,-.158,
-
-  .013,.45,.012
- );
-
- // Полосы на спине.
-
- part(
-
-  torso,
-  white,
-
-  0,1.315,.16,
-
-  .28,.044,.019
- );
-
- part(
-
-  torso,
-  white,
-
-  0,1.24,.16,
-
-  .14,.044,.019
- );
-
- const joints=[];
-
- // ==========================================
- // РУКИ, НОГИ, ОБУВЬ
- // ==========================================
-
- for(const side of [-1,1]){
-
-  // Глаза.
-
-  part(
-
-   torso,
-   navy,
-
-   side*.058,
-   1.708,
-   -.151,
-
-   .025,.014,.009
-  );
-
-  const leg=group(player);
-
-  const arm=group(torso);
-
-  leg.position.set(
-   side*.115,
-   .91,
-   0
-  );
-
-  arm.position.set(
-   side*.298,
-   1.428,
-   0
-  );
-
-  // Верхняя часть джинсов.
-
-  shape(
-
-   leg,
-
-   denim,
-
-   [
-
-    [-.43,.081,.091,0],
-
-    [-.19,.103,.119,0],
-
-    [0,.112,.128,0]
-
-   ]
-  );
-
-  const knee=group(leg);
-
-  knee.position.y=-.412;
-
-  // Нижняя часть джинсов.
-
-  shape(
-
-   knee,
-
-   denim,
-
-   [
-
-    [-.388,.069,.073,0],
-
-    [-.155,.088,.094,.013],
-
-    [.015,.084,.093,0]
-
-   ]
-  );
-
-  // Ботинки.
-
-  part(
-
-   knee,
-   navy,
-
-   0,-.394,-.049,
-
-   .16,.13,.282
-  );
-
-  // Подошва.
-
-  part(
-
-   knee,
-   white,
-
-   0,-.463,-.049,
-
-   .17,.041,.294
-  );
-
-  // Рукава.
-
-  shape(
-
-   arm,
-
-   coat,
-
-   [
-
-    [-.54,.063,.071,-.046],
-
-    [-.29,.081,.089,.009],
-
-    [-.038,.095,.102,0],
-
-    [.038,.059,.068,0]
-
-   ]
-  );
-
-  // Манжеты.
-
-  part(
-
-   arm,
-   white,
-
-   0,-.5,-.043,
-
-   .136,.045,.147
-  );
-
-  // Перчатки.
-
-  part(
-
-   arm,
-   navy,
-
-   0,-.589,-.053,
-
-   .113,.132,.135
-  );
-
-  joints.push({
-
-   leg,
-
-   arm,
-
-   knee,
-
-   s:side
-
-  });
- }
-
- shadow(
-  player,
-  1.4,
-  .85
- );
-
- // ==========================================
- // АНИМАЦИЯ ПЕРСОНАЖА
- // ==========================================
-
- function animateBody(){
-
-  const f=
-   mode==="street"
-    ?blend
-    :0;
-
-  torso.position.y=
-
-   .024*
-   f*
-   abs(sin(phase));
-
-  torso.rotation.y=
-
-   .085*
-   f*
-   sin(phase);
-
-  for(const {
-
-   leg,
-
-   arm,
-
-   knee,
-
-   s
-
-  } of joints){
-
-   const a=
-    s*sin(phase)*f;
-
-   leg.rotation.x=
-
-    jump>.02
-     ?s*.36
-     :a*.58;
-
-   knee.rotation.x=
-
-    jump>.02
-
-     ?-.54
-
-     :-Math.max(
-      0,
-      s*cos(phase)
-     )*f*.75;
-
-   arm.rotation.x=
-
-    mode==="tour"
-
-     ?2.6
-
-     :-a*.51+.1;
-
-   arm.rotation.z=
-    s*.087;
+   stored=false;
   }
  }
 
  // ==========================================
- // ПЕРЕРАБОТКА АВТОМОБИЛЕЙ
+ // НАЗВАНИЯ ГЛАВ
  // ==========================================
 
- const originalCar=car;
+ const titles=[
 
- function styleCar(c){
+  "Новое начало",
 
-  const {
+  "Первая машина",
 
-   g,
+  "Звонок незнакомца",
 
-   L,
+  "Исчезнувшие подарки",
 
-   w,
+  "Ночной курьер",
 
-   id,
+  "Город без света",
 
-   wheels
+  "Тайна Skyline",
 
-  }=c;
+  "Легенда побережья",
 
-  const material=
-   paints[id%10];
+  "Последние приготовления",
 
-  const k=Math.floor(
-   id/10
-  );
+  "Полночь"
 
-  const h=[
+ ];
 
-   1.43,
+ // ==========================================
+ // ПОЛНЫЙ СЮЖЕТ
+ // ==========================================
 
-   1.18,
+ const steps=[
 
-   1.28,
+  // ГЛАВА 1.
+  // НОВОЕ НАЧАЛО.
 
-   1.5,
+  [
 
-   1.73,
+   1,
 
-   1.82,
+   -50,
 
-   1.87,
+   67,
 
-   2.1,
+   "Дойди до золотого кольца",
 
-   1.46,
+   "Майк",
 
-   1.36,
+   "Алекс? Ты вырос! "+
+   "Я узнал тебя по красной куртке. "+
+   "Твоя мама тоже носила такую "+
+   "на каждом фестивале."
 
-   1.71,
+  ],
 
-   1.48
+  // ГЛАВА 2.
+  // ПЕРВАЯ МАШИНА.
 
-  ][k];
+  [
 
-  // Удаляем старую геометрию кузова.
+   2,
 
-  for(const o of [...g.children]){
+   -45,
 
-   if(
+   64,
 
-    !wheels.some(
-     t=>t.pivot===o
-    )
+   "Сядь в машину Майка · E",
 
-   ){
+   "Майк",
 
-    g.remove(o);
+   "В бардачке кассета "+
+   "с надписью «31.12.1999». "+
+   "Привези её под арку. "+
+   "Радио поймает сигнал."
 
-    if(
-     o.geometry&&
-     o.geometry!==cube
-    ){
+  ],
 
-     o.geometry.dispose();
-    }
-   }
-  }
+  [
 
-  const b=.58*h;
+   2,
 
-  const r=w/2;
+   -46.5,
 
-  const rear=
+   21,
 
-   k===5
+   "Доедь до бирюзового кольца",
 
-    ?.13
+   "Радио 88.4",
 
-    :h>1.49
+   "«Если меня слышно, "+
+   "посмотрите на башню». "+
+   "Голос обрывается. "+
+   "По очереди гаснут огни домов. "+
+   "На телефон приходит адрес редакции."
 
-     ?.43
+  ],
 
-     :.32;
+  // ГЛАВА 3.
+  // ЗВОНОК НЕЗНАКОМЦА.
 
-  // Основной кузов.
+  [
 
-  shape(
+   3,
 
-   g,
+   -50,
 
-   material,
+   -29,
 
-   [
-
-    [
-     -.5*L,
-     .83*r,
-     .17,
-     .437
-    ],
-
-    [
-     -.435*L,
-     .96*r,
-     .245,
-     .512
-    ],
-
-    [
-     -.24*L,
-     r,
-     (b-.2)/2,
-     (b+.2)/2
-    ],
-
-    [
-     .285*L,
-     r,
-     (b-.19)/2,
-     (b+.23)/2
-    ],
-
-    [
-     .468*L,
-     .95*r,
-     .268,
-     .54
-    ],
-
-    [
-     .5*L,
-     .85*r,
-     .198,
-     .527
-    ]
-
-   ],
-
-   1
-  );
-
-  // Стёкла и кабина.
-
-  shape(
-
-   g,
-
-   glass,
-
-   [
-
-    [
-     -.295*L,
-     .85*r,
-     .075,
-     b
-    ],
-
-    [
-     -.105*L,
-     .73*r,
-     (h-b)/2+.02,
-     (h+b)/2
-    ],
-
-    [
-     (rear-.137)*L,
-     .737*r,
-     (h-b)/2+.02,
-     (h+b)/2
-    ],
-
-    [
-     rear*L,
-     .875*r,
-     .066,
-     b
-    ]
-
-   ],
-
-   1
-  );
-
-  // Крыша.
-
-  part(
-
-   g,
-   material,
+   "Поговори с Софией у Lumen",
+
+   "София",
+
+   "Звонила я. Нашла запись "+
+   "твоей мамы, первого режиссёра "+
+   "фестиваля. Сегодня её шоу "+
+   "заменили рекламой. "+
+   "А теперь даже реклама не работает. "+
+   "Поможешь вернуть оригинал?"
+
+  ],
+
+  // ГЛАВА 4.
+  // ИСЧЕЗНУВШИЕ ПОДАРКИ.
+
+  [
+
+   4,
+
+   100,
+
+   -12,
+
+   "Найди посылку у перекрёстка",
+
+   "Алекс",
+
+   "В коробке детские открытки. "+
+   "Все с одним рисунком — "+
+   "золотая звезда, волна "+
+   "и розовая пальма."
+
+  ],
+
+  [
+
+   4,
+
+   150,
+
+   -30,
+
+   "Найди коробку у входа в парк",
+
+   "Лео",
+
+   "Мы собирали пожелания "+
+   "со всего города. "+
+   "Ветер унёс последние три коробки "+
+   "прямо перед репетицией."
+
+  ],
+
+  [
+
+   4,
+
+   181,
+
+   -73,
+
+   "Забери последнюю посылку",
+
+   "Алекс",
+
+   "Здесь старый пропуск с именем мамы. "+
+   "На обороте три слова — "+
+   "«Солнце. Море. Закат»."
+
+  ],
+
+  // ГЛАВА 5.
+  // НОЧНОЙ КУРЬЕР.
+
+  [
+
+   5,
+
+   200,
 
    0,
 
-   h,
+   "Отвези открытки к остановке",
 
-   (rear-.242)*L/2,
+   "Лео",
 
-   w*.63,
+   "Первый мешок получили! "+
+   "Жители хотят, чтобы их голоса "+
+   "прозвучали в полночь. "+
+   "Осталось забрать проектор.",
 
-   .062,
+   "car"
 
-   (rear-.025)*L
-  );
+  ],
 
-  // Передняя решётка.
+  [
 
-  part(
+   5,
 
-   g,
-   navy,
+   300,
 
-   0,.4,-L*.503,
+   100,
 
-   w*.6,.159,.05
-  );
+   "Забери проектор со склада",
 
-  // Задний бампер.
+   "Майк",
 
-  part(
+   "Всё поместилось. Вези к океану. "+
+   "Я нашёл человека, который знает, "+
+   "почему потемнел город.",
 
-   g,
-   navy,
+   "car"
 
-   0,.49,L*.502,
+  ],
 
-   w*.82,.20,.049
-  );
+  [
 
-  // Номерной знак.
+   5,
 
-  part(
+   500,
 
-   g,
-   white,
+   0,
 
-   0,.488,L*.513,
+   "Доставь проектор на пляж",
 
-   .42,.114,.021
-  );
+   "Даниэль Кросс",
 
-  // Сплошная LED-линия сзади.
+   "Я владею Skyline. Да, я отменил "+
+   "старое шоу. Мы потеряли последнюю "+
+   "часть записи. С тех пор каждый год "+
+   "просто включали рекламу.",
 
-  part(
+   "car"
 
-   g,
-   ruby,
+  ],
 
-   0,.69,L*.496,
+  // ГЛАВА 6.
+  // ГОРОД БЕЗ СВЕТА.
 
-   w*.79,.036,.055
-  );
+  [
 
-  for(const s of [-1,1]){
+   6,
 
-   // Передние LED-фары.
+   516,
 
-   part(
+   -18,
 
-    g,
+   "Восстанови рисунок огней",
 
-    cream,
+   "София",
 
-    s*w*.321,
+   "Сработало! На берегу зажглась "+
+   "первая линия. Посмотри на окна — "+
+   "с башни ответили тем же рисунком."
 
-    .577,
+  ],
 
-    -L*.499,
+  // ГЛАВА 7.
+  // ТАЙНА SKYLINE.
 
-    w*.218,
+  [
 
-    .071,
+   7,
 
-    .061
-   );
+   69,
 
-   // Задняя оптика.
+   -50,
 
-   part(
+   "Поднимись на лифте · F",
 
-    g,
+   "Лео",
 
-    ruby,
+   "На 150-м этаже выйди из панорамы "+
+   "клавишей P. За бирюзовой дверью "+
+   "хранится архив фестиваля.",
 
-    s*w*.32,
+   "lift"
 
-    .589,
+  ],
 
-    L*.508,
+  [
 
-    w*.22,
+   7,
 
-    .072,
+   39,
 
-    .054
-   );
+   -60,
 
-   // Зеркала.
+   "Открой архив на 150-м этаже",
 
-   part(
+   "Алекс",
 
-    g,
+   "На обороте старой фотографии "+
+   "написано «Моя машина у моря. "+
+   "Под сиденьем — финал». "+
+   "В кадре вижу три пальмы "+
+   "и розовый навес.",
 
-    material,
+   "deck"
 
-    s*w*.524,
+  ],
 
-    b+.102,
+  // ГЛАВА 8.
+  // ЛЕГЕНДА ПОБЕРЕЖЬЯ.
 
-    -L*.16,
+  [
 
-    .22,.115,.172
-   );
+   8,
 
-   // Стойки дверей.
+   525,
 
-   part(
+   93,
 
-    g,
+   "Найди машину под розовым навесом",
 
-    material,
+   "Майк",
 
-    s*w*.368,
+   "Вот она, Sol 99! "+
+   "На кассете слышен смех, "+
+   "а потом голос твоей мамы: "+
+   "«Пусть каждый район зажжёт "+
+   "свою звезду». Машина теперь твоя."
 
-    (h+b)/2,
+  ],
 
-    .027*L,
+  // ГЛАВА 9.
+  // ПОСЛЕДНИЕ ПРИГОТОВЛЕНИЯ.
 
-    .054,
+  [
 
-    h-b,
+   9,
 
-    .076
-   );
+   400,
 
-   // Пороги.
+   100,
 
-   part(
+   "Включи восточный проектор",
 
-    g,
+   "София",
 
-    navy,
+   "Восток готов. Видишь, "+
+   "как окна ответили друг другу? "+
+   "Надо подключить ещё два района."
 
-    s*w*.49,
+  ],
 
-    .255,
+  [
 
-    0,
+   9,
 
-    .055,
+   200,
 
-    .095,
+   100,
 
-    L*.55
-   );
+   "Включи проектор у канала",
 
-   // Дверные ручки.
+   "Майк",
 
-   part(
+   "Центр на связи. Я поставил "+
+   "на повтор ту часть, где ты "+
+   "маленьким пытался сказать "+
+   "«иллюминация»."
 
-    g,
+  ],
 
-    chrome,
+  [
 
-    s*w*.49,
+   9,
 
-    b-.12,
+   0,
 
-    -.06*L,
+   100,
 
-    .033,
+   "Включи проектор у площади",
 
-    .035,
+   "Лео",
 
-    .149
-   );
+   "Сцена готова. У нас две версии "+
+   "финала. Приходи к главной ёлке "+
+   "и решай, что услышит город."
 
-   // Декоративные задние элементы.
+  ],
 
-   part(
+  // ГЛАВА 10.
+  // ПОЛНОЧЬ.
 
-    g,
+  [
 
-    chrome,
+   10,
 
-    s*w*.29,
+   -49,
 
-    .302,
+   55,
 
-    L*.499,
+   "Вернись на праздничную площадь",
 
-    .17,
+   "Алекс",
 
-    .062,
+   "До полуночи осталось десять секунд."
 
-    .105
-   );
-  }
+  ]
 
-  // Спойлер спортивных комплектаций.
+ ];
 
-  if(
-   k===1||
-   k===2||
-   id%10===8
-  ){
+ // ==========================================
+ // ДИАЛОГОВАЯ СИСТЕМА
+ // ==========================================
 
-   part(
+ const options=$("options");
 
-    g,
+ const close=menu.querySelector(
+  "button"
+ );
 
-    navy,
+ const oldDialog=dialog;
 
-    0,
+ dialog=function(title){
 
-    .882,
+  oldDialog(title);
 
-    L*.412,
+  close.hidden=false;
 
-    w*.94,
-
-    .065,
-
-    .245
-   );
-  }
-
-  shadow(
-
-   g,
-
-   w*1.72,
-
-   L*1.45
-  );
-
-  return c;
- }
-
- // Машины из автосалона получают новый кузов.
- // Дальний трафик использует лёгкие модели.
-
- car=function(id,full){
-
-  const c=originalCar(
-   id,full
-  );
-
-  return full
-   ?styleCar(c)
-   :c;
+  close.textContent="Продолжить";
  };
 
- styleCar(auto);
+ function text(message){
 
- auto.g.position.set(
-  -45,.11,64
- );
-
- auto.g.rotation.y=.035;
-
- // ==========================================
- // НОВАЯ СТАРТОВАЯ МИССИЯ
- // ==========================================
-
- goal.set(
-  -50,0,67
- );
-
- yellow.position.set(
-  -50,.19,67
- );
-
- end.set(
-  -46.5,0,21
- );
-
- green.position.set(
-  -46.5,.19,21
- );
-
- // ==========================================
- // НОВОГОДНЕЕ ОСВЕЩЕНИЕ
- // ==========================================
-
- const bulbs=[];
-
- const colors=[];
-
- function bulb(x,y,z,material){
-
-  bulbs.push(x,y,z);
-
-  colors.push(
-
-   material.color.r,
-
-   material.color.g,
-
-   material.color.b
+  const element=document.createElement(
+   "p"
   );
 
-  add(
+  element.textContent=message;
 
-   material,
+  options.append(element);
+ }
 
-   x,y,z,
+ function page(title,message){
 
-   .097,.097,.097,
+  if(menu.open){
 
-   ball
+   menu.close();
+  }
+
+  dialog(title);
+
+  text(message);
+ }
+
+ function note(name,message){
+
+  q.log.push(
+   name+" — "+message
   );
+
+  keep();
  }
 
  // ==========================================
- // БОЛЬШАЯ НОВОГОДНЯЯ ЁЛКА
+ // СОХРАНЕНИЕ СТАРЫХ ФУНКЦИЙ
  // ==========================================
 
- function tree(x,z,h){
+ const oldHud=hud;
 
-  add(
+ const oldUpdate=update;
 
-   bark,
+ const oldKey=window.onkeydown;
 
-   x,
+ // ==========================================
+ // СЮЖЕТНЫЙ МАРКЕР
+ // ==========================================
 
-   h*.14,
+ const marker=ring(
 
-   z,
+  V(),
 
-   .7,
+  lit(0xffbf42),
 
-   h*.28,
+  2.6
+ );
 
-   .7
-  );
+ const pointer=part(
 
-  for(let i=0;i<7;i++){
+  scene,
 
-   const r=
-    h*(.293-.034*i);
+  gold,
 
-   const y=
-    h*(.29+i*.101);
+  0,0,0,
 
-   // Хвоя.
+  .54,
 
-   add(
+  1.1,
 
-    ever,
+  .54,
 
-    x,y,z,
+  cone
+ );
 
-    r,
+ pointer.rotation.x=PI;
 
-    h*.34,
+ // ==========================================
+ // СЮЖЕТНЫЕ ПЕРСОНАЖИ
+ // ==========================================
 
-    r,
+ const speaker=group(scene);
 
-    cone
-   );
+ person(
 
-   // Снег на ветках.
+  speaker,
 
-   add(
+  matte(0x774bc5),
 
-    snow,
+  true
+ );
 
-    x,
+ // ==========================================
+ // ПРОПАВШИЕ ПОСЫЛКИ
+ // ==========================================
 
-    y+.047*h,
+ const box=group(scene);
 
-    z,
+ part(
 
-    r*.73,
+  box,
 
-    h*.25,
+  red,
 
-    r*.73,
+  0,.62,0,
 
-    cone
-   );
+  1.18,
 
-   // Новогодние лампочки.
+  1.17,
 
-   for(let j=0;j<28;j++){
+  1.18
+ );
 
-    const a=
-     PI*j/14+i*.36;
+ part(
 
-    bulb(
+  box,
 
-     x+sin(a)*r*.93,
+  gold,
 
-     y-h*.139+
-     sin(4*a)*.1,
+  0,.63,0,
 
-     z+cos(a)*r*.93,
+  .19,
 
-     [
-      cream,
-      ruby,
-      ice,
-      cream
-     ][j%4]
-    );
-   }
-  }
+  1.21,
 
-  // Золотая звезда.
+  1.22
+ );
 
-  const star=new T.Shape();
+ // ==========================================
+ // СЕКРЕТНАЯ МАШИНА SOL 99
+ // ==========================================
 
-  for(let i=0;i<10;i++){
+ const classic=car(
 
-   const a=i*PI/5;
+  21,
 
-   const radius=
-    i%2?.37:.89;
+  true
+ );
 
-   if(i){
+ classic.g.position.set(
 
-    star.lineTo(
+  528,
 
-     sin(a)*radius,
+  .11,
 
-     cos(a)*radius
-    );
+  93
+ );
 
-   }else{
+ classic.g.rotation.y=-1.05;
 
-    star.moveTo(
+ // Парковка коллекционного автомобиля.
 
-     0,
-
-     radius
-    );
-   }
-  }
-
-  star.closePath();
+ for(const z of [88,98]){
 
   part(
 
    scene,
 
-   gold,
+   steel,
 
-   x,
+   530,
 
-   h*1.1,
+   2.4,
 
    z,
 
-   1,1,1,
+   .18,
 
-   new T.ShapeGeometry(star)
+   4.8,
+
+   .18
   );
-
-  // Подарки под ёлкой.
-
-  for(let i=0;i<12;i++){
-
-   const a=i*PI/6;
-
-   const size=
-    .68+(i%3)*.28;
-
-   const u=
-    x+sin(a)*h*.31;
-
-   const v=
-    z+cos(a)*h*.31;
-
-   add(
-
-    i%2?coat:jacket,
-
-    u,
-
-    size/2+.1,
-
-    v,
-
-    size,size,size
-   );
-
-   add(
-
-    gold,
-
-    u,
-
-    size/2+.1,
-
-    v,
-
-    .15,
-
-    size+.04,
-
-    size+.04
-   );
-
-   add(
-
-    gold,
-
-    u,
-
-    size+.13,
-
-    v,
-
-    size,
-
-    .046,
-
-    .16
-   );
-  }
  }
 
- tree(
-  -55,49,11
+ part(
+
+  scene,
+
+  pink,
+
+  527,
+
+  4.8,
+
+  93,
+
+  8,
+
+  .25,
+
+  11
+ );
+
+ sign(
+
+  "SOL / 99",
+
+  527,
+
+  4.75,
+
+  98.6,
+
+  7,
+
+  "#ffec92"
+ );
+
+ // Три пальмы с фотографии.
+
+ for(const x of [
+
+  519,
+
+  526,
+
+  533
+
+ ]){
+
+  palm(x,84);
+ }
+
+ flush();
+
+ // ==========================================
+ // АРХИВ НА 150 ЭТАЖЕ
+ // ==========================================
+
+ part(
+
+  scene,
+
+  dark,
+
+  39,
+
+  H+1.6,
+
+  -62,
+
+  6,
+
+  3.2,
+
+  .25
+ );
+
+ part(
+
+  scene,
+
+  mint,
+
+  39,
+
+  H+1.3,
+
+  -61.8,
+
+  1.6,
+
+  2.6,
+
+  .12
+ );
+
+ sign(
+
+  "ARCHIVE",
+
+  39,
+
+  H+3,
+
+  -61.6,
+
+  4,
+
+  "#98ffef"
  );
 
  // ==========================================
- // ГИРЛЯНДЫ НАД УЛИЦАМИ
+ // ПРОЕКТОРЫ ФЕСТИВАЛЯ
  // ==========================================
 
- for(const z of [
-  56,38,20
+ for(const i of [
+
+  10,
+
+  14,
+
+  15,
+
+  16
+
  ]){
 
-  for(const s of [-1,1]){
+  const [,x,z]=steps[i];
 
-   add(
+  part(
 
-    navy,
+   scene,
 
-    -50+s*16,
+   steel,
 
-    6,
+   x+2,
 
-    z,
+   1,
 
-    .15,
+   z,
 
-    12,
+   1.3,
 
-    .15
-   );
-  }
+   2,
 
-  for(let i=0;i<=64;i++){
+   1.3
+  );
 
-   bulb(
+  part(
 
-    -66+i*.5,
+   scene,
 
-    11.8-
-    2.6*sin(i*PI/64),
+   mint,
 
-    z,
-
-    i%5?cream:pink
-   );
-  }
- }
-
- // ==========================================
- // УКРАШЕННЫЕ ПАЛЬМЫ
- // ==========================================
-
- for(const s of [-1,1]){
-
-  for(let i=0;i<5;i++){
-
-   const x=-50+s*15;
-
-   const z=31+9*i;
-
-   for(let j=0;j<35;j++){
-
-    bulb(
-
-     x+.27*sin(j),
-
-     .35+j*.21,
-
-     z+.27*cos(j),
-
-     cream
-    );
-   }
-
-   palm(x,z);
-  }
- }
-
- // ==========================================
- // НЕОНОВАЯ НАБЕРЕЖНАЯ
- // ==========================================
-
- for(let i=0;i<25;i++){
-
-  const z=-465+i*38;
-
-  add(
-
-   pink,
-
-   510,
+   x+2,
 
    2,
 
    z,
 
-   .085,
-
-   4,
-
-   .085
-  );
-
-  add(
-
-   ice,
-
-   510,
-
-   4,
-
-   z,
+   1.4,
 
    .15,
 
-   .13,
-
-   24
+   1.4
   );
  }
 
  // ==========================================
- // НОВОГОДНЯЯ ЯРМАРКА
+ // ГОРОДСКАЯ ИЛЛЮМИНАЦИЯ
  // ==========================================
 
- for(let i=0;i<5;i++){
+ const palette=[
 
-  const x=-79;
+  0xff438c,
 
-  const z=23+i*11;
+  0x71ffe4,
 
-  add(
+  0xffd675,
 
-   coat,
+  0xe29cff,
 
-   x,1.6,z,
+  0xffffef
 
-   7,3,7
-  );
+ ];
 
-  add(
+ const windows=new T.InstancedMesh(
 
-   snow,
+  cube,
 
-   x,3.2,z,
+  lit(0xffffff),
 
-   7.8,.33,7.8
-  );
-
-  add(
-
-   cream,
-
-   x+3.55,
-
-   1.77,
-
-   z,
-
-   .1,
-
-   1.35,
-
-   5
-  );
-
-  walls.push([
-   x,z,
-   3.5,3.5,
-   4
-  ]);
- }
-
- sign(
-
-  "FELIZ 2027",
-
-  -56,
-
-  5.8,
-
-  14.4,
-
-  14,
-
-  "#ffe389"
+  pattern.length
  );
 
- // Объединение праздничной геометрии.
+ const temp=new T.Object3D();
 
- flush();
+ pattern.forEach(
 
- // ==========================================
- // СВЕЧЕНИЕ НЕОНА
- // ==========================================
+  ([building,row,color,delay],i)=>{
 
- const halo=texture(
+   const [
 
-  64,
-  64,
+    x,z,
 
-  c=>{
+    w,d,
 
-   const gradient=
-    c.createRadialGradient(
+    h
 
-     32,32,0,
+   ]=walls[building];
 
-     32,32,32
-    );
+   temp.position.set(
 
-   gradient.addColorStop(
-    0,
-    "#fff"
+    x,
+
+    (row+1)*h/13,
+
+    z+d+.05
    );
 
-   gradient.addColorStop(
-    .16,
-    "#ffffff8c"
+   temp.scale.set(
+
+    w*1.94,
+
+    .18,
+
+    .1
    );
 
-   gradient.addColorStop(
-    1,
-    "#ffffff00"
+   temp.updateMatrix();
+
+   windows.setMatrixAt(
+
+    i,
+
+    temp.matrix
    );
 
-   c.fillStyle=gradient;
+   windows.setColorAt(
 
-   c.fillRect(
-    0,0,64,64
-   );
-  }
- );
+    i,
 
- const lightsGeo=
-  new T.BufferGeometry();
-
- lightsGeo.setAttribute(
-
-  "position",
-
-  new T.Float32BufferAttribute(
-
-   bulbs,
-
-   3
-  )
- );
-
- lightsGeo.setAttribute(
-
-  "color",
-
-  new T.Float32BufferAttribute(
-
-   colors,
-
-   3
-  )
- );
-
- const lights=new T.Points(
-
-  lightsGeo,
-
-  new T.PointsMaterial({
-
-   map:halo,
-
-   size:1.75,
-
-   vertexColors:true,
-
-   transparent:true,
-
-   depthWrite:false,
-
-   blending:T.AdditiveBlending
-
-  })
- );
-
- scene.add(lights);
-
- // ==========================================
- // УЛУЧШЕННЫЙ СНЕГ
- // ==========================================
-
- snowFX.material.map=halo;
-
- snowFX.material.transparent=true;
-
- snowFX.material.depthWrite=false;
-
- snowFX.material.size=.155;
-
- snowFX.material.needsUpdate=true;
-
- // ==========================================
- // ТЕКСТУРА АСФАЛЬТА
- // ==========================================
-
- const asphalt=texture(
-
-  256,
-  256,
-
-  c=>{
-
-   c.fillStyle="#484259";
-
-   c.fillRect(
-    0,0,256,256
-   );
-
-   for(
-    let i=0;
-    i<13000;
-    i++
-   ){
-
-    c.fillStyle=
-
-     i%2
-      ?"#ffffff0d"
-      :"#00000018";
-
-    c.fillRect(
-
-     rnd()*256,
-
-     rnd()*256,
-
-     2,1
-    );
-   }
-  }
- );
-
- asphalt.wrapS=
-  asphalt.wrapT=
-  T.RepeatWrapping;
-
- asphalt.repeat.set(
-  10,10
- );
-
- road.map=asphalt;
-
- road.color.setHex(
-  0xffffff
- );
-
- road.needsUpdate=true;
-
- // ==========================================
- // НОВЫЕ ТЕКСТУРЫ ЗДАНИЙ
- // ==========================================
-
- for(
-  let i=0;
-  i<facades.length;
-  i++
- ){
-
-  const material=facades[i];
-
-  const map=texture(
-
-   256,
-
-   512,
-
-   c=>{
-
-    c.fillStyle=[
-
-     "#da879d",
-
-     "#51aeae",
-
-     "#c28c98",
-
-     "#8480bc",
-
-     "#e790a9",
-
-     "#436088"
-
-    ][i];
-
-    c.fillRect(
-     0,0,256,512
-    );
-
-    for(
-     let y=0;
-     y<512;
-     y+=32
-    ){
-
-     c.fillStyle="#ffffff38";
-
-     c.fillRect(
-      0,y,256,2
-     );
-
-     for(
-      let x=3;
-      x<256;
-      x+=32
-     ){
-
-      c.fillStyle=
-
-       rnd()<.29
-
-        ?(
-         rnd()<.65
-
-          ?"#ffcd85"
-
-          :"#ff829b"
-        )
-
-        :"#242448";
-
-      c.fillRect(
-
-       x,
-
-       y+5,
-
-       26,
-
-       20
-      );
-
-      c.fillStyle="#18153480";
-
-      c.fillRect(
-
-       x+12,
-
-       y+5,
-
-       2,
-
-       20
-      );
-     }
-    }
-   }
-  );
-
-  material.map=map;
-
-  material.emissiveMap=map;
-
-  material.emissive.setHex(
-   0x55435b
-  );
-
-  material.needsUpdate=true;
- }
-
- // ==========================================
- // ТРОПИЧЕСКОЕ НЕБО
- // ==========================================
-
- sky.material.fragmentShader=`
-
- varying vec3 v;
-
- uniform float n;
-
- void main(){
-
-  vec3 d=normalize(v);
-
-  float h=max(d.y,0.);
-
-  vec3 c=mix(
-
-   vec3(1.,.51,.36),
-
-   vec3(.79,.18,.51),
-
-   smoothstep(
-    0.,.16,h
-   )
-  );
-
-  c=mix(
-
-   c,
-
-   vec3(.085,.065,.28),
-
-   smoothstep(
-    .10,.51,h
-   )
-  );
-
-  c=mix(
-
-   c,
-
-   vec3(.055,.042,.16)+
-
-   vec3(.24,.065,.14)*
-   exp(-h*7.),
-
-   n
-  );
-
-  float r=distance(
-
-   d,
-
-   normalize(
-    vec3(.32,.204,-1.)
-   )
-  );
-
-  c+=
-
-   vec3(.54,.26,.08)*
-
-   exp(-9.*r)*
-
-   (1.-n);
-
-  if(
-
-   r<.085&&
-
-   (
-    d.y>.195||
-    fract(d.y*95.)>.25
-   )
-
-  ){
-
-   c=mix(
-
-    vec3(1.,.81,.42),
-
-    vec3(.96,.88,1.),
-
-    n
-   );
-  }
-
-  vec2 p=floor(
-
-   d.xz/
-
-   max(.01,d.y)*
-
-   230.
-  );
-
-  float star=fract(
-
-   sin(
-
-    dot(
-     p,
-     vec2(
-      12.9898,
-      78.233
-     )
+    new T.Color(
+     palette[color]
     )
-
-   )*43758.54
-  );
-
-  if(
-   star>.998&&
-   h>.19
-  ){
-
-   c+=.55;
+   );
   }
+ );
 
-  gl_FragColor=vec4(
-   c,1.
+ windows.frustumCulled=false;
+
+ scene.add(windows);
+
+ // ==========================================
+ // ФИНАЛЬНЫЕ СВЕТОВЫЕ ВОЛНЫ
+ // ==========================================
+
+ const waves=new T.Group();
+
+ scene.add(waves);
+
+ for(let i=0;i<8;i++){
+
+  const r=ring(
+
+   V(-50,.06,49),
+
+   lit(
+    palette[i%5]
+   ),
+
+   1
   );
+
+  waves.add(r);
  }
 
- `;
-
- sky.material.needsUpdate=true;
-
  // ==========================================
- // ПОЛНОСТЬЮ НОВАЯ КАМЕРА
+ // ТЕКУЩЕЕ ЗАДАНИЕ
  // ==========================================
 
- const oldCam=camera;
+ const stop=()=>{
 
- const oldHud=hud;
+  return q.i<steps.length
 
- const eye=V();
+   ?steps[q.i]
 
- const target=V();
+   :null;
+ };
 
- const back=V();
+ function target(){
 
- const lookAt=V();
+  const s=stop();
 
- let distance=5.1;
+  if(!s)return null;
 
- let follow=0;
+  if(
 
- let oldMode="";
+   mode==="deck"&&
 
- let lastNight=null;
+   s[6]!=="deck"
 
- pitch=.159;
+  ){
 
- tilt=.159;
+   return V(
 
- zoom=5.1;
+    69,
 
- camera=function(dt){
+    H,
 
-  animateBody();
-
-  // Освещение дня и ночи.
-
-  if(lastNight!==night){
-
-   lastNight=night;
-
-   light.intensity=
-
-    night?.48:.73;
-
-   sun.intensity=
-
-    night?.12:.49;
-
-   light.color.setHex(
-    0xffdef5
-   );
-
-   sun.color.setHex(
-    0xffa38c
-   );
-
-   scene.fog.color.setHex(
-
-    night
-
-     ?0x2d1f4b
-
-     :0xc56b94
+    -50
    );
   }
 
-  // Гирлянды отрисовываются только поблизости.
-
-  lights.visible=
+  if(
 
    mode==="street"&&
 
-   dist(
+   s[6]==="deck"
 
-    driving
-
-     ?auto.g.position
-
-     :pos,
-
-    goal
-
-   )<130;
-
-  // Панорама, лифт и первый вид.
-
-  if(
-   mode!=="street"||
-   first
   ){
 
-   oldMode="";
+   return lift;
+  }
 
-   oldCam(dt);
+  if(
+
+   (
+    s[6]==="car"&&
+    !driving
+   )||
+
+   q.i===1
+
+  ){
+
+   return auto.g.position;
+  }
+
+  return V(
+
+   s[1],
+
+   s[6]==="deck"
+    ?H
+    :0,
+
+   s[2]
+  );
+ }
+
+ function location(){
+
+  return driving
+
+   ?auto.g.position
+
+   :pos;
+ }
+
+ // ==========================================
+ // ИЗМЕНЕНИЕ МИРА В ЗАВИСИМОСТИ ОТ СЮЖЕТА
+ // ==========================================
+
+ function refresh(){
+
+  const s=stop();
+
+  const p=target();
+
+  const show=
+
+   !!s&&
+
+   q.i>2&&
+
+   mode!=="lift"&&
+
+   mode!=="tour"&&
+
+   !pan;
+
+  marker.visible=show;
+
+  pointer.visible=show;
+
+  if(show){
+
+   marker.position.set(
+
+    p.x,
+
+    p.y+.21,
+
+    p.z
+   );
+
+   pointer.position.set(
+
+    p.x,
+
+    p.y+3.45+
+
+    .22*sin(
+     performance.now()*.003
+    ),
+
+    p.z
+   );
+  }
+
+  // Персонажи появляются на сюжетных встречах.
+
+  speaker.visible=
+
+   show&&
+
+   [3,17].includes(q.i)&&
+
+   mode==="street";
+
+  // Посылки появляются во время четвёртой главы.
+
+  box.visible=
+
+   show&&
+
+   q.i>=4&&
+
+   q.i<=6&&
+
+   mode==="street";
+
+  if(s){
+
+   speaker.position.set(
+
+    s[1]+1,
+
+    .1,
+
+    s[2]
+   );
+
+   speaker.rotation.y=PI;
+
+   box.position.set(
+
+    s[1],
+
+    .1,
+
+    s[2]
+   );
+  }
+
+  // Коллекционный автомобиль.
+
+  if(classic!==auto){
+
+   classic.g.visible=
+
+    q.i<=13&&
+
+    dist(
+
+     location(),
+
+     classic.g.position
+
+    )<150;
+  }
+
+  // Гасим праздничные огни после вступления.
+
+  const outage=
+
+   q.i>=3&&
+
+   q.i<18;
+
+  pink.color.setHex(
+
+   outage
+
+    ?0x592947
+
+    :0xff489b
+  );
+
+  // Сюжетная ночь.
+
+  if(
+
+   q.i>=3&&
+
+   !night&&
+
+   !q.nightSet
+
+  ){
+
+   q.nightSet=true;
+
+   night=true;
+
+   sky.material.uniforms.n.value=1;
+
+   water.material.uniforms.n.value=1;
+  }
+
+  // Постепенно возвращаем освещение города.
+
+  windows.visible=q.i>=11;
+
+  windows.count=
+
+   q.i===18
+
+    ?pattern.length
+
+    :Math.floor(
+
+     pattern.length*
+
+     cl(
+
+      (q.i-10)/8,
+
+      0,1
+     )
+    );
+
+  // ========================================
+  // СВЕТОВОЕ ШОУ ПОСЛЕ ФИНАЛА
+  // ========================================
+
+  waves.visible=q.i===18;
+
+  if(waves.visible){
+
+   const time=
+    performance.now()*.001;
+
+   waves.children.forEach(
+
+    (r,i)=>{
+
+     r.scale.setScalar(
+
+      1+
+
+      (
+       (time*3+i*2)%16
+      )
+     );
+    }
+   );
+
+   const offset=Math.floor(
+    time*4
+   );
+
+   if(
+
+    windows.userData.tick!==offset
+
+   ){
+
+    windows.userData.tick=offset;
+
+    for(
+
+     let i=0;
+
+     i<pattern.length;
+
+     i++
+
+    ){
+
+     const [
+
+      building,
+
+      row,
+
+      color,
+
+      delay
+
+     ]=pattern[i];
+
+     const index=
+
+      (
+
+       color+
+
+       Math.floor(
+
+        (offset+delay+row)/4
+       )
+
+      )%5;
+
+     windows.setColorAt(
+
+      i,
+
+      new T.Color(
+       palette[index]
+      )
+     );
+    }
+
+    windows.instanceColor.needsUpdate=true;
+   }
+  }
+ }
+
+ // ==========================================
+ // ЗАВЕРШЕНИЕ СЮЖЕТНОГО ЭТАПА
+ // ==========================================
+
+ function advance(extra=""){
+
+  const [
+
+   chapter,
+
+   x,
+
+   z,
+
+   description,
+
+   name,
+
+   line
+
+  ]=stop();
+
+  q.i++;
+
+  coins+=75;
+
+  // Награда за восьмую главу.
+
+  if(q.i===14){
+
+   selected=21;
+
+   scene.remove(auto.g);
+
+   scene.add(classic.g);
+
+   auto=classic;
+
+   auto.g.visible=true;
+
+   speed=0;
+
+   steer=0;
+  }
+
+  note(
+
+   name,
+
+   line
+  );
+
+  refresh();
+
+  page(
+
+   chapter+
+
+   " / "+
+
+   titles[chapter-1],
+
+   name+
+
+   "\n"+
+
+   line+
+
+   "\n\n"+
+
+   extra+
+
+   "\n+75 монет"
+  );
+ }
+
+ // ==========================================
+ // ФИНАЛЫ ИГРЫ
+ // ==========================================
+
+ function finish(choice){
+
+  q.ending=choice;
+
+  q.i=18;
+
+  coins+=1000;
+
+  let ending=
+
+   choice==="Голоса города"
+
+    ?
+
+    "Окна вспыхивают в такт голосам "+
+    "жителей. На последней записи "+
+    "маленький Алекс желает маме, "+
+    "чтобы однажды весь город "+
+    "пел вместе. Сегодня получилось."
+
+    :
+
+    "На фасаде Skyline появляется "+
+    "первая звезда 1999 года. "+
+    "Весь берег отвечает золотой волной. "+
+    "В конце записи мама говорит: "+
+    "«Алекс, если смотришь это, "+
+    "значит, ты всё-таки вернулся».";
+
+  // Дополнительная сцена за подарки.
+
+  if(q.bonus){
+
+   ending+=
+
+    "\n\nМайк выводит на сцену "+
+    "детей из парка. "+
+    "Каждый держит свою "+
+    "светящуюся звезду.";
+  }
+
+  note(
+
+   "Полночь",
+
+   ending
+  );
+
+  refresh();
+
+  page(
+
+   "00:00 · С Новым годом!",
+
+   ending+
+
+   "\n\nФинал «"+
+
+   choice+
+
+   "» · +1000 монет"+
+
+   "\nОткрытый мир доступен."+
+
+   "\nJ — история и повтор."
+  );
+ }
+
+ // ==========================================
+ // СЮЖЕТНЫЕ ВЫБОРЫ И ГОЛОВОЛОМКИ
+ // ==========================================
+
+ function action(){
+
+  // ========================================
+  // ВСТРЕЧА С СОФИЕЙ
+  // ========================================
+
+  if(q.i===3){
+
+   page(
+
+    "София · Что делаем?",
+
+    "Как рассказать городу "+
+    "о пропавшей записи?"
+   );
+
+   for(const answer of [
+
+    "Выйти в эфир",
+
+    "Сначала поговорить с Кроссом"
+
+   ]){
+
+    button(
+
+     answer,
+
+     ()=>{
+
+      q.route=answer;
+
+      advance(
+
+       answer==="Выйти в эфир"
+
+        ?
+
+        "Слушатели отмечают "+
+        "первую посылку на карте."
+
+        :
+
+        "Кросс присылает "+
+        "координаты посылки."
+      );
+     }
+    );
+   }
+
+  // ========================================
+  // ГОЛОВОЛОМКА НА ПЛЯЖЕ
+  // ========================================
+
+  }else if(q.i===10){
+
+   let sequence=[];
+
+   page(
+
+    "Пульт на пляже",
+
+    "Открытка подсказывает порядок — "+
+    "солнце, море, закат. "+
+    "Выбери три цвета."
+   );
+
+   const status=document.createElement(
+    "p"
+   );
+
+   options.append(status);
+
+   for(const [i,color] of [
+
+    "Бирюзовый",
+
+    "Розовый",
+
+    "Золотой"
+
+   ].entries()){
+
+    const b=document.createElement(
+     "button"
+    );
+
+    b.textContent=color;
+
+    options.append(b);
+
+    b.onclick=()=>{
+
+     if(
+
+      i!==[2,0,1][
+       sequence.length
+      ]
+
+     ){
+
+      sequence=[];
+
+      status.textContent=
+
+       "Сигнал сброшен. "+
+       "Начни с солнца.";
+
+      return;
+     }
+
+     sequence.push(color);
+
+     status.textContent=
+
+      sequence.join(" → ");
+
+     if(sequence.length===3){
+
+      advance();
+     }
+    };
+   }
+
+  // ========================================
+  // СЕКРЕТНЫЙ АРХИВ
+  // ========================================
+
+  }else if(q.i===12){
+
+   page(
+
+    "Архив • 150 этаж",
+
+    "Код — год на кассете "+
+    "из бардачка. "+
+    "Подсказка есть в журнале J."
+   );
+
+   for(const number of [
+
+    1989,
+
+    1999,
+
+    2009
+
+   ]){
+
+    button(
+
+     String(number),
+
+     ()=>{
+
+      if(number===1999){
+
+       advance();
+
+      }else{
+
+       say(
+
+        "Архив закрыт. "+
+        "Нажми Q ещё раз."
+       );
+      }
+     }
+    );
+   }
+
+  // ========================================
+  // ПОСЛЕДНИЙ ВЫБОР
+  // ========================================
+
+  }else if(q.i===17){
+
+   page(
+
+    "23:59 · Решение Алекса",
+
+    q.route==="Выйти в эфир"
+
+     ?
+
+     "Весь город слушает прямой эфир. "+
+     "Какое шоу запустим?"
+
+     :
+
+     "Кросс передаёт тебе управление "+
+     "сценой. Что увидит город?"
+   );
+
+   for(const title of [
+
+    "Голоса города",
+
+    "Звезда 1999"
+
+   ]){
+
+    button(
+
+     title,
+
+     ()=>finish(title)
+    );
+   }
+
+  }else{
+
+   advance();
+  }
+ }
+
+ // ==========================================
+ // ИГРОВОЙ ТЕЛЕФОН
+ // ==========================================
+
+ function journal(){
+
+  page(
+
+   "Телефон Алекса",
+
+   stop()
+
+    ?
+
+    titles[
+     stop()[0]-1
+    ]+
+
+    "\n"+
+
+    stop()[3]
+
+    :
+
+    "Финал • "+q.ending
+  );
+
+  // Последние сообщения.
+
+  text(
+
+   q.log.slice(-4).join(
+    "\n\n"
+   )
+  );
+
+  // ========================================
+  // ПОЛНАЯ ИСТОРИЯ СООБЩЕНИЙ
+  // ========================================
+
+  button(
+
+   "Вся переписка",
+
+   ()=>{
+
+    page(
+
+     "Сообщения",
+
+     q.log.join("\n\n")||
+
+     "Пока пусто"
+    );
+   }
+  );
+
+  // ========================================
+  // ПОБОЧНОЕ ЗАДАНИЕ
+  // ========================================
+
+  button(
+
+   "Побочное задание",
+
+   ()=>{
+
+    page(
+
+     "Восемь звёзд",
+
+     q.bonus
+
+      ?
+
+      "Награда получена."
+
+      :
+
+      "Собери восемь подарков "+
+      "у ёлки в парке восточнее башни."+
+      "\n\n+300 монет и дополнительная "+
+      "сцена в финале."
+    );
+   }
+  );
+
+  // ========================================
+  // ПРОСМОТР ПОЛНОГО СОБРАННОГО КОДА
+  // ========================================
+
+  button(
+
+   "Код игры",
+
+   ()=>{
+
+    if(!window.pcSource){
+
+     page(
+
+      "Код игры",
+
+      "Открыта уже собранная версия."
+     );
+
+     return;
+    }
+
+    page(
+
+     "Собранный HTML",
+
+     window.pcSource.split(
+      "\n"
+     ).length+
+
+     " строк, включая сгенерированные "+
+     "данные иллюминации."+
+
+     "\nCtrl+A, Ctrl+C в поле."
+    );
+
+    const area=document.createElement(
+     "textarea"
+    );
+
+    area.readOnly=true;
+
+    area.value=window.pcSource;
+
+    options.append(area);
+
+    area.focus();
+
+    area.select();
+   }
+  );
+
+  // ========================================
+  // ПОВТОРНОЕ ПРОХОЖДЕНИЕ
+  // ========================================
+
+  button(
+
+   "Начать заново",
+
+   ()=>{
+
+    page(
+
+     "Начать с первой главы?",
+
+     "Сюжет и обучение сбросятся. "+
+     "Монеты и выбранная машина останутся."
+    );
+
+    button(
+
+     "Да, начать",
+
+     ()=>{
+
+      stage=0;
+
+      q=fresh();
+
+      keep();
+
+      window.location.reload();
+     }
+    );
+   }
+  );
+ }
+
+ // ==========================================
+ // НОВОЕ УПРАВЛЕНИЕ
+ // ==========================================
+
+ window.onkeydown=e=>{
+
+  if(menu.open)return;
+
+  // Телефон.
+
+  if(
+
+   e.code==="KeyJ"&&
+
+   !e.repeat
+
+  ){
+
+   journal();
 
    return;
   }
 
-  manual-=dt;
-
-  const src=driving
-
-   ?auto.g
-
-   :player;
-
-  const state=driving
-
-   ?"car"
-
-   :"walk";
-
-  // Автоматическое сопровождение машины.
+  // Сюжетное взаимодействие.
 
   if(
 
-   driving&&
+   e.code==="KeyQ"&&
 
-   !drag&&
-
-   manual<=0
+   !e.repeat
 
   ){
 
-   aim=turn(
-
-    aim,
-
-    src.rotation.y,
-
-    5,
-
-    dt
-   );
-  }
-
-  // Сглаживание вращения.
-
-  yaw=turn(
-
-   yaw,
-
-   aim,
-
-   14,
-
-   dt
-  );
-
-  pitch=smooth(
-
-   pitch,
-
-   tilt,
-
-   12,
-
-   dt
-  );
-
-  // Камера смотрит немного вперёд автомобиля.
-
-  const ahead=driving
-
-   ?cl(
-
-    speed*.07,
-
-    -.5,
-
-    1.7
-
-   )
-
-   :0;
-
-  target.copy(
-   src.position
-  );
-
-  target.y+=driving
-
-   ?1.12
-
-   :1.23;
-
-  target.x-=
-
-   sin(src.rotation.y)*ahead;
-
-  target.z-=
-
-   cos(src.rotation.y)*ahead;
-
-  // Переключение между машиной и персонажем.
-
-  if(
-
-   oldMode!==state||
-
-   lookAt.distanceTo(target)>12
-
-  ){
-
-   lookAt.copy(target);
-
-   oldMode=state;
-  }
-
-  lookAt.lerp(
-
-   target,
-
-   1-Math.exp(-22*dt)
-  );
-
-  back.set(
-
-   sin(yaw)*cos(pitch),
-
-   sin(pitch),
-
-   cos(yaw)*cos(pitch)
-  );
-
-  // Расстояние камеры.
-
-  const wanted=
-
-   zoom+
-
-   (
-    driving
-
-     ?1.85+
-      abs(speed)*.031
-
-     :0
-   );
-
-  distance=smooth(
-
-   distance,
-
-   wanted,
-
-   9,
-
-   dt
-  );
-
-  // ========================================
-  // ЗАЩИТА КАМЕРЫ ОТ ПРОХОДА СКВОЗЬ СТЕНЫ
-  // ========================================
-
-  let stop=distance;
-
-  for(const [
-
-   x,z,
-
-   w,d,
-
-   h
-
-  ] of walls){
+   const s=stop();
 
    if(
 
-    abs(lookAt.x-x)>w+stop||
+    !s||
 
-    abs(lookAt.z-z)>d+stop
+    q.i<3||
+
+    pan||
+
+    mode==="lift"||
+
+    mode==="tour"||
+
+    s[6]==="lift"
 
    ){
 
-    continue;
+    return;
    }
 
-   for(
+   if(
 
-    let t=.28;
+    (s[6]==="deck")!==
 
-    t<stop;
-
-    t+=.2
+    (mode==="deck")
 
    ){
 
-    eye.copy(
+    return;
+   }
 
-     lookAt
+   if(
 
-    ).addScaledVector(
+    (s[6]==="car")!==driving
 
-     back,
+   ){
 
-     t
+    say(
+
+     driving
+
+      ?"Выйди из машины · E"
+
+      :"Сядь за руль · E"
     );
 
-    if(
-
-     eye.y<h+.2&&
-
-     abs(eye.x-x)<w+.25&&
-
-     abs(eye.z-z)<d+.25
-
-    ){
-
-     stop=Math.max(
-
-      .24,
-
-      t-.27
-     );
-
-     break;
-    }
+    return;
    }
+
+   if(
+
+    dist(
+
+     location(),
+
+     target()
+
+    )>5
+
+   ){
+
+    say(
+     "Подойди к золотой метке"
+    );
+
+    return;
+   }
+
+   if(abs(speed)>1){
+
+    say(
+     "Остановись пробелом"
+    );
+
+    return;
+   }
+
+   action();
+
+   return;
   }
 
-  follow=
+  // Остальное управление основной игры.
 
-   follow===0||
+  oldKey(e);
 
-   follow>stop
+  // Проверка посадки в машину.
 
-    ?stop
+  if(
 
-    :smooth(
+   q.i===1&&
 
-     follow,
+   stage===2
 
-     stop,
+  ){
 
-     8,
-
-     dt
-    );
-
-  cam.position.copy(
-
-   lookAt
-
-  ).addScaledVector(
-
-   back,
-
-   follow
-  );
-
-  cam.position.y=Math.max(
-
-   .44,
-
-   cam.position.y
-  );
-
-  cam.lookAt(lookAt);
-
-  cam.near=.12;
-
-  // Эффект скорости.
-
-  cam.fov=smooth(
-
-   cam.fov,
-
-   driving
-
-    ?58+abs(speed)*.21
-
-    :54,
-
-   7,
-
-   dt
-  );
-
-  cam.updateProjectionMatrix();
-
-  sky.position.copy(
-   cam.position
-  );
-
-  player.visible=
-
-   !driving&&follow>1;
-
-  // Дальность прорисовки.
-
-  scene.fog.near=110;
-
-  scene.fog.far=[
-
-   335,
-
-   520,
-
-   720
-
-  ][quality];
+   advance();
+  }
  };
 
  // ==========================================
- // ОБНОВЛЁННЫЙ ИНТЕРФЕЙС
+ // ОБНОВЛЕНИЕ СЮЖЕТА
+ // ==========================================
+
+ update=function(dt){
+
+  oldUpdate(dt);
+
+  // Первая миссия.
+
+  if(
+
+   q.i===0&&
+
+   stage===1
+
+  ){
+
+   advance();
+  }
+
+  // Завершение обучения.
+
+  if(
+
+   q.i===2&&
+
+   stage===3
+
+  ){
+
+   advance(
+    "Открытый мир разблокирован."
+   );
+  }
+
+  // Прибытие на 150 этаж.
+
+  if(
+
+   q.i===11&&
+
+   mode==="deck"
+
+  ){
+
+   advance();
+  }
+
+  // Побочное задание.
+
+  if(
+
+   !q.bonus&&
+
+   gifts.every(
+    g=>!g.visible
+   )
+
+  ){
+
+   q.bonus=true;
+
+   coins+=300;
+
+   keep();
+
+   say(
+    "Все подарки найдены · +300"
+   );
+  }
+ };
+
+ // ==========================================
+ // СЮЖЕТНЫЙ ИНТЕРФЕЙС
  // ==========================================
 
  hud=function(p,fps){
 
   oldHud(p,fps);
 
-  if(stage===1){
+  refresh();
+
+  const s=stop();
+
+  const destination=target();
+
+  if(!s){
 
    $("task").textContent=
 
-    "2/3 · Подойди к машине справа и нажми E";
+    "С Новым годом! · "+
+
+    q.ending+
+
+    "\nJ — журнал";
+
+   return;
+  }
+
+  let label=s[3];
+
+  // Подсказка для курьерских заданий.
+
+  if(
+
+   s[6]==="car"&&
+
+   !driving
+
+  ){
+
+   label=
+    "Вернись к машине · E";
+  }
+
+  // Подсказка выхода из машины.
+
+  if(
+
+   q.i>=3&&
+
+   driving&&
+
+   s[6]!=="car"&&
+
+   dist(p,destination)<6
+
+  ){
+
+   label=
+    "Остановись и выйди · E";
+  }
+
+  // Подсказки небоскрёба.
+
+  if(
+
+   mode==="deck"&&
+
+   s[6]!=="deck"
+
+  ){
+
+   label=
+    "Лифт вниз · F";
   }
 
   if(
 
-   stage===3&&
+   mode==="street"&&
 
-   mode==="street"
+   s[6]==="deck"
 
   ){
 
-   $("task").textContent=
-
-    "Зимняя бухта · 150 этажей у моря";
+   label=
+    "Вернись на 150 этаж · F";
   }
+
+  if(pan){
+
+   label=
+    "Выйди из панорамы · P";
+  }
+
+  if(
+
+   mode==="lift"||
+
+   mode==="tour"
+
+  ){
+
+   return;
+  }
+
+  // Название текущей главы.
+
+  $("task").textContent=
+
+   s[0]+
+
+   "/10 · "+
+
+   titles[s[0]-1]+
+
+   "\n"+
+
+   label+
+
+   " · "+
+
+   Math.round(
+
+    dist(p,destination)
+
+   )+
+
+   " м"+
+
+   "\nJ — телефон"+
+
+   (
+    stored
+
+     ?""
+
+     :" · Нет сохранения"
+   );
+
+  // Сюжетное действие.
+
+  if(
+
+   q.i>=3&&
+
+   !pan&&
+
+   s[6]!=="lift"&&
+
+   (
+
+    (s[6]==="deck")===
+
+    (mode==="deck")
+
+   )&&
+
+   dist(p,destination)<5&&
+
+   driving===(s[6]==="car")
+
+  ){
+
+   $("help").textContent=
+
+    "Q — продолжить сюжет";
+  }
+
+  // ========================================
+  // СЮЖЕТНАЯ ТОЧКА НА МИНИ-КАРТЕ
+  // ========================================
+
+  const dx=
+   destination.x-p.x;
+
+  const dz=
+   destination.z-p.z;
+
+  const k=Math.min(
+
+   .36,
+
+   63/
+
+   Math.max(
+
+    1,
+
+    Math.hypot(dx,dz)
+   )
+  );
+
+  ctx.fillStyle="#ffcb48";
+
+  ctx.beginPath();
+
+  ctx.arc(
+
+   73+dx*k,
+
+   73+dz*k,
+
+   5,
+
+   0,
+
+   Math.PI*2
+  );
+
+  ctx.fill();
  };
 
  // ==========================================
- // ПЛАВНАЯ ПОСАДКА В МАШИНУ
+ // ВСТУПЛЕНИЕ
  // ==========================================
 
- const oldEnter=enter;
+ q.nightSet=false;
 
- enter=function(){
+ if(!q.intro){
 
-  const was=driving;
+  if(stage===3){
 
-  oldEnter();
+   q.i=3;
 
-  if(was!==driving){
+  }else{
 
-   tilt=driving
-
-    ?.235
-
-    :.159;
-
-   manual=0;
-
-   follow=0;
-
-   blend=0;
+   q.i=0;
   }
- };
+
+  q.intro=true;
+
+  const intro=
+
+   "Алекс Морган возвращается "+
+   "в Palm Coast спустя много лет.\n\n"+
+
+   "В машине у Майка лежит последняя "+
+   "кассета его мамы — запись "+
+   "фестиваля 1999 года.\n\n"+
+
+   "В полночь город должен "+
+   "услышать её снова.";
+
+  note(
+
+   "31 декабря",
+
+   intro
+  );
+
+  page(
+
+   "Последняя ночь года",
+
+   intro+
+
+   "\n\n"+
+
+   (
+
+    stage===3
+
+     ?
+
+     "Обучение уже пройдено. "+
+     "На радио помехи, в городе "+
+     "гаснут огни. София ждёт у Lumen."+
+
+     "\n\nЧтобы начать с первой главы, "+
+     "нажми J и выбери «Начать заново»."
+
+     :
+
+     "WASD — движение. "+
+     "E — машина. "+
+     "Следуй к золотому кольцу."
+
+   )+
+
+   "\n\nQ — сюжет · J — телефон."
+  );
+
+ }else if(q.i<3){
+
+  stage=q.i;
+
+  if(q.i===2){
+
+   driving=true;
+
+   player.visible=false;
+  }
+
+ }else{
+
+  stage=3;
+ }
+
+ refresh();
 
  console.log(
-  "PALM COAST 11 — MIDNIGHT PALMS"
+  "PALM COAST 12.0 STORY MODE"
  );
 
  console.log(
-  "Winter graphics loaded"
+  "Глав:",
+  titles.length
  );
 
  console.log(
-  "Skyline Tower: 150 floors"
+  "Сюжетных этапов:",
+  steps.length
+ );
+
+ console.log(
+  "Текущий этап:",
+  q.i
+ );
+
+ console.log(
+  "Элементов иллюминации:",
+  pattern.length
  );
 }
 
@@ -2768,7 +2874,20 @@ function festival(){
 // ЗАПУСК ИГРЫ
 // ==========================================
 
-launch();
+boot().catch(error=>{
+
+ document.getElementById(
+  "load"
+ ).textContent=
+
+  error.message;
+
+ document.querySelector(
+  "button"
+ ).hidden=false;
+
+ console.error(error);
+});
 
 </script>
 
