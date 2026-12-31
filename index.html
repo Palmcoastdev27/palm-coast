@@ -2893,3 +2893,886 @@ boot().catch(error=>{
 
 </body>
 </html>
+<!-- ==========================================
+ PALM COAST 13.0
+ CITY LIFE EXPANSION
+ AFTERGLOW STUDIO
+=========================================== -->
+
+<script>
+(()=>{
+ const src=story.toString();
+
+ story.toString=()=>`function(pattern){
+    (${src})(pattern);
+    (${cityLife})();
+ }`;
+
+ function cityLife(){
+
+  // ==========================================
+  // СОХРАНЕНИЕ
+  // ==========================================
+
+  const key="pc-life-13";
+
+  let data={
+   homes:[],
+   cars:[],
+   motor:false,
+   neon:false,
+   wins:0,
+   best:0
+  };
+
+  try{
+   Object.assign(
+    data,
+    JSON.parse(localStorage.getItem(key))
+   );
+  }catch{}
+
+  // ==========================================
+  // НЕДВИЖИМОСТЬ
+  // ==========================================
+
+  const homes=[
+   ["Студия у парка",0,100,450],
+   ["Лофт в центре",-200,-100,950],
+   ["Вилла у моря",500,200,1800]
+  ];
+
+  // ==========================================
+  // РАБОТА И СОРЕВНОВАНИЯ
+  // ==========================================
+
+  const jobs=[
+
+   [
+    "Такси",
+    240,
+    [
+     [0,0],
+     [200,0],
+     [200,-100]
+    ]
+   ],
+
+   [
+    "Подарки",
+    390,
+    [
+     [-100,100],
+     [-100,-100],
+     [-300,-100],
+     [-300,100]
+    ]
+   ],
+
+   [
+    "Неоновый круг",
+    650,
+    [
+     [100,100],
+     [300,100],
+     [300,-100],
+     [100,-100],
+     [100,100]
+    ]
+   ]
+  ];
+
+  let task=null;
+  let notice="";
+  let until=0;
+
+  // ==========================================
+  // МАРКЕР ЗАДАНИЯ
+  // ==========================================
+
+  const marker=ring(
+   V(0,0,0),
+   mint,
+   4
+  );
+
+  marker.visible=false;
+
+  // ==========================================
+  // ИНТЕРФЕЙС
+  // ==========================================
+
+  const panel=document.createElement("div");
+
+  panel.style.cssText=`
+   position:fixed;
+   left:50%;
+   top:12px;
+   transform:translateX(-50%);
+   background:#130f2ee6;
+   color:#78ffef;
+   padding:9px 16px;
+   border:1px solid #61ffea66;
+   border-radius:16px;
+   font:bold 13px Arial;
+   text-align:center;
+   pointer-events:none;
+   z-index:10;
+   max-width:42vw;
+  `;
+
+  document.body.append(panel);
+
+  document.title="Palm Coast • City Life 13";
+
+  function tell(s){
+
+   notice=s;
+
+   until=performance.now()+3500;
+  }
+
+  function store(){
+
+   save();
+
+   try{
+
+    localStorage.setItem(
+     key,
+     JSON.stringify(data)
+    );
+
+   }catch{
+
+    tell("Сохранение недоступно");
+   }
+  }
+
+  // ==========================================
+  // ЭКОНОМИКА
+  // ==========================================
+
+  function buy(price,fn){
+
+   if(coins<price){
+
+    return tell(
+     "Не хватает "+
+     (price-coins)+
+     " кр."
+    );
+   }
+
+   coins-=price;
+
+   fn();
+
+   store();
+
+   tell(
+    "Готово · Остаток "+
+    coins+
+    " кр."
+   );
+  }
+
+  // ==========================================
+  // ТЮНИНГ АВТОМОБИЛЯ
+  // ==========================================
+
+  function tune(){
+
+   const g=auto.g;
+
+   if(g.userData.stock13===undefined){
+
+    g.userData.stock13=auto.max;
+   }
+
+   auto.max=
+    g.userData.stock13*
+    (data.motor?1.18:1);
+
+   if(
+    data.neon&&
+    !g.userData.neon13
+   ){
+
+    const material=new T.MeshBasicMaterial({
+     color:0x42fff1
+    });
+
+    for(const side of [-1,1]){
+
+     part(
+      g,
+      material,
+      side*auto.w*.49,
+      .28,
+      0,
+      .055,
+      .06,
+      auto.L*.56
+     );
+    }
+
+    g.userData.neon13=true;
+   }
+  }
+
+  let lastCar=auto;
+
+  tune();
+
+  // ==========================================
+  // НАЧАЛО РАБОТЫ
+  // ==========================================
+
+  function start(i){
+
+   if(task){
+
+    return tell(
+     "Сначала отмени текущий маршрут"
+    );
+   }
+
+   task={
+    i,
+    n:0,
+    time:0
+   };
+
+   point();
+  }
+
+  function point(){
+
+   const [x,z]=jobs[task.i][2][task.n];
+
+   marker.position.set(
+    x,
+    .22,
+    z
+   );
+
+   marker.visible=true;
+  }
+
+  function stopJob(msg){
+
+   task=null;
+
+   marker.visible=false;
+
+   tell(msg);
+  }
+
+  // ==========================================
+  // ОБНОВЛЕНИЕ ЗАДАНИЙ
+  // ==========================================
+
+  function tick(dt){
+
+   if(auto!==lastCar){
+
+    lastCar=auto;
+
+    tune();
+   }
+
+   if(!task)return;
+
+   const t=task;
+
+   const race=t.i===2;
+
+   // Таймер гонки запускается после старта.
+
+   if(race&&t.n){
+
+    t.time+=dt;
+
+    if(t.time>75){
+
+     return stopJob(
+      "Время вышло · B для повтора"
+     );
+    }
+   }
+
+   if(
+    !driving||
+    mode!=="street"
+   ){
+    return;
+   }
+
+   const p=auto.g.position;
+
+   const m=marker.position;
+
+   const distance=Math.hypot(
+    p.x-m.x,
+    p.z-m.z
+   );
+
+   if(distance>5)return;
+
+   // Для работы необходимо остановиться.
+
+   if(
+    !race&&
+    Math.abs(speed)>1
+   ){
+    return;
+   }
+
+   const [name,pay,path]=jobs[t.i];
+
+   if(++t.n<path.length){
+
+    point();
+
+    tell(
+
+     race
+
+      ?"Ворота "+t.n+" пройдены"
+
+      :t.i
+
+       ?"Подарки · следующий адрес"
+
+       :"Пассажир в пути"
+    );
+
+    return;
+   }
+
+   // Сохранение лучшего времени.
+
+   if(
+    race&&
+    (
+     !data.best||
+     t.time<data.best
+    )
+   ){
+
+    data.best=t.time;
+   }
+
+   coins+=pay;
+
+   data.wins++;
+
+   stopJob(
+
+    name+
+
+    " · +"+
+
+    pay+
+
+    " кр."+
+
+    (
+     race
+
+      ?" · "+t.time.toFixed(1)+" с"
+
+      :""
+    )
+   );
+
+   store();
+  }
+
+  // ==========================================
+  // ЛИЧНЫЙ ГАРАЖ
+  // ==========================================
+
+  function garage13(){
+
+   dialog(
+    "Мой гараж · "+
+    coins+
+    " кр."
+   );
+
+   if(!data.cars.includes(auto.id)){
+
+    button(
+
+     "Запомнить эту машину",
+
+     ()=>{
+
+      data.cars.push(auto.id);
+
+      store();
+
+      garage13();
+     }
+    );
+   }
+
+   for(const id of data.cars){
+
+    button(
+
+     names[Math.floor(id/10)]+
+
+     " №"+
+
+     (id%10+1),
+
+     ()=>{
+
+      if(task||driving){
+
+       return tell(
+        "Заверши маршрут и выйди из авто"
+       );
+      }
+
+      if(id===auto.id){
+
+       return tell(
+        "Уже выбрана"
+       );
+      }
+
+      const old=auto;
+
+      auto=car(id,true);
+
+      auto.g.position.copy(
+       old.g.position
+      );
+
+      auto.g.rotation.y=
+       old.g.rotation.y;
+
+      scene.remove(old.g);
+
+      // Освобождение памяти.
+
+      old.g.traverse(o=>{
+
+       if(
+        o.geometry&&
+        o.geometry!==cube&&
+        o.geometry!==wheel
+       ){
+
+        o.geometry.dispose();
+       }
+      });
+
+      selected=id;
+
+      speed=0;
+
+      steer=0;
+
+      tune();
+
+      store();
+
+      tell(
+       "Машина заменена на месте предыдущей"
+      );
+     }
+    );
+   }
+
+   // Улучшения распространяются на коллекцию.
+
+   if(!data.motor){
+
+    button(
+
+     "Мотор +18% к максималке · 500",
+
+     ()=>buy(
+
+      500,
+
+      ()=>{
+
+       data.motor=true;
+
+       tune();
+      }
+     )
+    );
+   }
+
+   if(!data.neon){
+
+    button(
+
+     "Бирюзовый неон · 220",
+
+     ()=>buy(
+
+      220,
+
+      ()=>{
+
+       data.neon=true;
+
+       tune();
+      }
+     )
+    );
+   }
+
+   button("Назад",openLife);
+  }
+
+  // ==========================================
+  // ПОКУПКА НЕДВИЖИМОСТИ
+  // ==========================================
+
+  function housing(){
+
+   dialog(
+    "Недвижимость · "+
+    coins+
+    " кр."
+   );
+
+   homes.forEach(([name,x,z,cost],i)=>{
+
+    if(!data.homes.includes(i)){
+
+     button(
+
+      name+" · "+cost,
+
+      ()=>buy(
+
+       cost,
+
+       ()=>data.homes.push(i)
+      )
+     );
+
+    }else{
+
+     button(
+
+      "К дому · "+name,
+
+      ()=>{
+
+       if(task||driving){
+
+        return tell(
+         "Заверши маршрут и выйди из авто"
+        );
+       }
+
+       if(
+        blocked(x,z,.5)||
+        blocked(x+3,z,2)
+       ){
+
+        return tell(
+         "Подъезд занят"
+        );
+       }
+
+       pos.set(
+        x,
+        0,
+        z
+       );
+
+       auto.g.position.set(
+        x+3,
+        .11,
+        z
+       );
+
+       jump=0;
+
+       vy=0;
+
+       speed=0;
+
+       steer=0;
+
+       tell(
+        name+
+        " · машина рядом"
+       );
+      }
+     );
+    }
+   });
+
+   button("Назад",openLife);
+  }
+
+  // ==========================================
+  // ГЛАВНОЕ МЕНЮ CITY LIFE
+  // ==========================================
+
+  function openLife(){
+
+   dialog(
+
+    "City Life · "+
+
+    coins+
+
+    " кр. · Выполнено "+
+
+    data.wins
+   );
+
+   if(task){
+
+    button(
+
+     "Отменить маршрут",
+
+     ()=>stopJob(
+      "Маршрут отменён"
+     )
+    );
+
+   }else{
+
+    jobs.forEach(([name,pay],i)=>{
+
+     button(
+
+      name+
+
+      " · +"+
+
+      pay+
+
+      (
+       i===2
+
+        ?" · 75 с"+
+
+         (
+          data.best
+
+           ?" · рекорд "+data.best.toFixed(1)
+
+           :""
+         )
+
+        :""
+      ),
+
+      ()=>start(i)
+     );
+    });
+   }
+
+   button(
+
+    "Гараж и тюнинг",
+
+    garage13
+   );
+
+   button(
+
+    "Недвижимость",
+
+    housing
+   );
+
+   button(
+
+    "Закрыть",
+
+    ()=>{}
+   );
+  }
+
+  // ==========================================
+  // УПРАВЛЕНИЕ
+  // ==========================================
+
+  window.addEventListener("keydown",e=>{
+
+   if(
+    e.code!=="KeyB"||
+    e.repeat||
+    menu.open
+   ){
+    return;
+   }
+
+   if(
+    stage!==3||
+    mode!=="street"
+   ){
+
+    return tell(
+     "B доступна на улице после обучения"
+    );
+   }
+
+   if(
+    driving&&
+    Math.abs(speed)>1
+   ){
+
+    return tell(
+     "Сначала остановись"
+    );
+   }
+
+   openLife();
+  });
+
+  // ==========================================
+  // ПОДКЛЮЧЕНИЕ К ИГРОВОМУ ЦИКЛУ
+  // ==========================================
+
+  const prevUpdate=update;
+
+  const prevHud=hud;
+
+  update=function(dt){
+
+   prevUpdate(dt);
+
+   tick(dt);
+  };
+
+  // ==========================================
+  // МИНИ-КАРТА И НАВИГАЦИЯ
+  // ==========================================
+
+  hud=function(p,fps){
+
+   prevHud(p,fps);
+
+   let label=
+
+    "CITY LIFE 13 · B · "+
+
+    coins+
+
+    " кр.";
+
+   if(task){
+
+    const m=marker.position;
+
+    const dx=m.x-p.x;
+
+    const dz=m.z-p.z;
+
+    const d=Math.hypot(dx,dz);
+
+    const k=Math.min(
+
+     .36,
+
+     65/Math.max(1,d)
+    );
+
+    // Бирюзовая точка маршрута.
+
+    ctx.fillStyle="#4effdc";
+
+    ctx.beginPath();
+
+    ctx.arc(
+
+     73+dx*k,
+
+     73+dz*k,
+
+     4,
+
+     0,
+
+     Math.PI*2
+    );
+
+    ctx.fill();
+
+    const [name,,path]=jobs[task.i];
+
+    label=
+
+     name+
+
+     " "+
+
+     (task.n+1)+
+
+     "/"+
+
+     path.length+
+
+     " · "+
+
+     Math.round(d)+
+
+     " м · "+
+
+     (
+
+      !driving
+
+       ?"Сядь в авто"
+
+       :task.i===2
+
+        ?(
+
+          task.n
+
+           ?(75-task.time).toFixed(1)+" с"
+
+           :"Старт в кольце"
+         )
+
+        :"Остановись в кольце"
+
+     )+
+
+     " · B";
+   }
+
+   const text=
+
+    performance.now()<until
+
+     ?notice
+
+     :label;
+
+   if(panel.textContent!==text){
+
+    panel.textContent=text;
+   }
+  };
+
+  console.log(
+   "PALM COAST 13.0 CITY LIFE LOADED"
+  );
+
+  console.log(
+   "AFTERGLOW STUDIO"
+  );
+ }
+})();
+</script>
